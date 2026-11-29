@@ -3,7 +3,7 @@ import type { StundenWind, Tageslicht, Wind, StreckenPunkt } from '@/core/types'
 import { holeOpenMeteoJson } from './openMeteoNetz';
 import { meldeFormatabweichung } from './fehlerbericht';
 
-export const RECHENMODELL = 'ecmwf_ifs025';
+export const RECHENMODELL = 'ecmwf_ifs';
 export const VERGLEICHSMODELL = 'best_match';
 export type WindModell = typeof RECHENMODELL | typeof VERGLEICHSMODELL;
 

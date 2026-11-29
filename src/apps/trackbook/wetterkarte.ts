@@ -311,7 +311,7 @@ function standText(): string {
   if (!feld) return w(stand?.fehler === 'kontingent' ? 'wk.kontingent' : stand?.fehler === 'netz' ? 'wk.keineDaten' : stand?.fehler === 'ohneOrt' ? 'wk.ohneOrt' : 'wk.laedt');
   const quelle = ebene === 'strom'
     ? (feld.reihen.strom ? w('wk.quelleStrom') : w('wk.stromFehlt')) + (messinaImBild() ? ` · ${w('wk.quelleMessina')}` : '')
-    : w(feld.modell === 'ecmwf_ifs025' ? 'wk.quelleEcmwf' : 'wk.quelleStandard');
+    : w(feld.modell.startsWith('ecmwf') ? 'wk.quelleEcmwf' : 'wk.quelleStandard');
   const vor = `${w('wk.stand')} ${uhrzeit(feld.geholt)}`;
   const zusatz = laedt ? ` · ${w('wk.laedt')}` : stand?.fehler === 'kontingent' ? ` · ${w('wk.kontingent')}` : '';
   return `${vor} · ${quelle}${zusatz}`;

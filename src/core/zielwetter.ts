@@ -12,6 +12,8 @@ export interface Stunde {
 
   boeenKn: number | null;
 
+  boeenIconKn?: number | null;
+
   druckHpa?: number | null;
   code: number;
   temperatur: number;

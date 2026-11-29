@@ -20,7 +20,7 @@ export interface WetterFeld {
 
   geholt: number;
 
-  modell: 'ecmwf_ifs025' | 'best_match';
+  modell: 'ecmwf_ifs' | 'ecmwf_ifs025' | 'best_match';
 
   lats: number[];
   lons: number[];

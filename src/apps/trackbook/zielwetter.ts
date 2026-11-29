@@ -211,6 +211,9 @@ export function zeichneZielwetter(o: WetterOrt | null): void {
   const bft = beaufort(kn);
   const boe = s.boeenKn == null ? null : Math.round(s.boeenKn);
   const boeBft = boe == null ? null : beaufort(boe);
+
+  const boeIcon = s.boeenIconKn == null ? null : Math.round(s.boeenIconKn);
+  const iconHoeher = boeIcon != null && boeIcon > (boe ?? kn);
   const r = richtungKurz(s.windAus, sprache);
   const stand = [
     o.ankunft ? wort('zw.ankunft').replace('{uhr}', isoLt(ortszeit(o.ankunft, daten.offsetS))) : null,
@@ -228,7 +231,8 @@ export function zeichneZielwetter(o: WetterOrt | null): void {
       + `<b>${Math.round(v.windKn)}</b><i class="tb-zw-farbig tb-zw-stufe-${stufe(beaufort(Math.round(v.boeenKn ?? v.windKn)))}">${b ?? '–'}</i></div>`;
   }).join('');
   const label = [titel, name, stand, `${wort('zw.aus').replace('{r}', r)} ${kn} kn, ${bft} Bft`,
-    boe != null ? `${wort('zw.boeen')} ${boe} kn` : null, `${himmel}, ${temp}`].filter(Boolean).join('. ');
+    boe != null ? `${wort('zw.boeen')} ${boe} kn` : null,
+    iconHoeher ? wort('zw.boeenIcon').replace('{kn}', String(boeIcon)) : null, `${himmel}, ${temp}`].filter(Boolean).join('. ');
   el.innerHTML = kopf
     + `<p class="tb-hinweis tb-zw-zeit">${escapeHtml(stand)}</p>`
     + `<div class="tb-zw-haupt" role="img" aria-label="${escapeHtml(label)}">`
@@ -237,9 +241,11 @@ export function zeichneZielwetter(o: WetterOrt | null): void {
     + `<span>${escapeHtml(wort('zw.aus').replace('{r}', r))} · ${bft} Bft</span></div>`
     + `<div class="tb-zw-wert"><span class="tb-zw-k">${escapeHtml(wort('zw.boeen'))}</span>`
     + `<b class="tb-zw-farbig tb-zw-stufe-${stufe(boeBft ?? bft)}">${boe ?? '–'}<small>kn</small></b>`
-    + `<span>${boeBft != null ? `${boeBft} Bft` : ''}</span></div></div>`
+    + `<span>${boeBft != null ? `${boeBft} Bft` : ''}</span>`
+    + (iconHoeher ? `<span class="tb-zw-zweitmodell">${escapeHtml(wort('zw.boeenIcon').replace('{kn}', String(boeIcon)))}</span>` : '')
+    + '</div></div>'
     + `<div class="tb-zw-farbig">${bftBalken(bft)}</div>`
     + `<div class="tb-zw-verlauf" aria-hidden="true">${verlauf}</div>`
     + uebersicht(daten, i, sprache, o)
-    + `<p class="tb-zw-quelle">${escapeHtml(wort('zw.quelle'))}: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, ECMWF (CC BY 4.0)</p>`;
+    + `<p class="tb-zw-quelle">${escapeHtml(wort('zw.quelle'))}: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, ECMWF${iconHoeher ? ', DWD ICON-EU' : ''} (CC BY 4.0)</p>`;
 }

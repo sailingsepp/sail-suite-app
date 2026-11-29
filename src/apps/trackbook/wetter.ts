@@ -1,5 +1,5 @@
 import { distNM, relAngle } from '@/core/geo';
-import { windAt } from '@/data/openMeteo';
+import { windAt, RECHENMODELL } from '@/data/openMeteo';
 import { waveAt } from '@/data/marine';
 import { merke, gemerkt } from '@/data/logdb';
 import type { StundenWind, StundenMarine, Wind, Seegang } from '@/core/types';
@@ -105,7 +105,7 @@ async function hole(lat: number, lon: number, fahrtId: string | undefined): Prom
     + `?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}`
     + '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,wind_speed_80m'
 
-    + `&wind_speed_unit=kn&timezone=UTC&forecast_days=${TAGE}&models=ecmwf_ifs025`;
+    + `&wind_speed_unit=kn&timezone=UTC&forecast_days=${TAGE}&models=${RECHENMODELL}&cell_selection=sea`;
 
   const see = 'https://marine-api.open-meteo.com/v1/marine'
     + `?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}`

@@ -28,6 +28,9 @@ async function holeMarine(lat: number, lon: number): Promise<Map<string, Partial
     return null;
   }
 }
+
+export const BOEEN_ZWEITMODELL = 'icon_eu';
+
 const FELDER = [
   'temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'dew_point_2m', 'weather_code', 'is_day',
   'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'pressure_msl', 'precipitation',
@@ -58,7 +61,7 @@ export function reihenAusAntwort(h: Record<string, unknown>): Partial<Record<Fel
 export async function holeStundenwetter(lat: number, lon: number): Promise<Stundenwetter | null> {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}`
     + `&hourly=${FELDER.join(',')}`
-    + `&models=${RECHENMODELL},${VERGLEICHSMODELL}`
+    + `&models=${RECHENMODELL},${VERGLEICHSMODELL},${BOEEN_ZWEITMODELL}`
     + '&wind_speed_unit=kn&timezone=auto&forecast_days=3&past_days=1&cell_selection=sea';
   const marine = holeMarine(lat, lon);
   try {
@@ -78,7 +81,8 @@ export async function holeStundenwetter(lat: number, lon: number): Promise<Stund
       const windKn = n('wind_speed_10m', i), windAus = n('wind_direction_10m', i), code = n('weather_code', i), temperatur = n('temperature_2m', i);
       if (typeof zeit !== 'string' || windKn === null || windAus === null || code === null || temperatur === null) return;
       stunden.push({
-        zeit, windKn, windAus, boeenKn: n('wind_gusts_10m', i), druckHpa: n('pressure_msl', i), code, temperatur,
+        zeit, windKn, windAus, boeenKn: n('wind_gusts_10m', i), boeenIconKn: zahl(h[`wind_gusts_10m_${BOEEN_ZWEITMODELL}`]?.[i]),
+        druckHpa: n('pressure_msl', i), code, temperatur,
         tag: n('is_day', i) !== 0,
         gefuehlt: n('apparent_temperature', i), feuchte: n('relative_humidity_2m', i), taupunkt: n('dew_point_2m', i),
         regenMm: n('precipitation', i), regenWahrsch: n('precipitation_probability', i), wolken: n('cloud_cover', i),
@@ -91,6 +95,8 @@ export async function holeStundenwetter(lat: number, lon: number): Promise<Stund
     return null;
   }
 }
+
+const zahl = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 function seeFelder(m: Partial<Record<MarineFeld, number | null>> | undefined): Partial<Stunde> {
   const v = (f: MarineFeld) => m?.[f] ?? null;
