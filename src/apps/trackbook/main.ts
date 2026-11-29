@@ -40,6 +40,7 @@ import {
   uebernehmeFixe,
   aktualisiereFahrt,
   type Zustand,
+  istNurLesen,
 } from './aufzeichnung';
 import {
   initKarte, zeichneSpur, setzePosition, setzeVorauslinie, entferneVorauslinie, zentriere, karteNeuMessen, sichtbarerAusschnitt,
@@ -418,6 +419,9 @@ function zeichne(z: Zustand): void {
     const knopf = $(id) as HTMLButtonElement | null;
     if (knopf) knopf.disabled = ohneFahrt;
   }
+
+  const albumKnopf = $('btn-foto-album') as HTMLButtonElement | null;
+  if (albumKnopf) albumKnopf.disabled = istNurLesen();
   const antriebKnopf = $('btn-antrieb') as HTMLButtonElement | null;
   if (antriebKnopf) {
     antriebKnopf.disabled = z.betriebsart !== 'laeuft';

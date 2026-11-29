@@ -81,6 +81,10 @@ function nurLesenGesperrt(): boolean {
   return nurLesen;
 }
 
+export function istNurLesen(): boolean {
+  return nurLesen;
+}
+
 export function setzeNurLesen(rueckmeldung: (z: Zustand) => void): void {
   nurLesen = true;
   melde = rueckmeldung;

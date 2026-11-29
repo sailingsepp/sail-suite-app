@@ -46,3 +46,21 @@ export function aufnahmeZeit(
   if (jetzt - lastModified > fensterMs) return jetzt;
   return lastModified;
 }
+
+export const ALBUM_SPIELRAUM_MS = 6 * 3600_000;
+
+export function fahrtZurAufnahme<F extends { id: string; begonnen: number; beendet?: number | null }>(
+  fahrten: readonly F[], t: number, jetzt: number, spielraumMs = ALBUM_SPIELRAUM_MS,
+): F | null {
+  if (!Number.isFinite(t) || t > jetzt + 60_000) return null;
+  let beste: F | null = null, besterAbstand = Infinity;
+  for (const f of fahrten) {
+    const ende = f.beendet ?? jetzt;
+    const abstand = t < f.begonnen ? f.begonnen - t : t > ende ? t - ende : 0;
+    if (abstand < besterAbstand || (abstand === besterAbstand && beste && f.begonnen > beste.begonnen)) {
+      beste = f;
+      besterAbstand = abstand;
+    }
+  }
+  return beste && besterAbstand <= spielraumMs ? beste : null;
+}

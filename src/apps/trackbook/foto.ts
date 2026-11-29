@@ -1,7 +1,8 @@
-import { darfBildSpeichern, bildKennung, aufnahmeZeit } from '@/core/bild';
+import { darfBildSpeichern, bildKennung, aufnahmeZeit, fahrtZurAufnahme } from '@/core/bild';
+import { liesExif, exifZeitpunkt } from '@/core/exif';
 import { verkleinere } from '@/data/bild';
 import {
-  speichereBild, holeBild, speicherZustand, type Bild, type LogEintrag,
+  speichereBild, holeBild, speicherZustand, alleFahrten, ladeFixe, ladeEintraege, type Bild, type LogEintrag,
 } from '@/data/logdb';
 import { aktuelleSprache } from '@/shell/sprache';
 import { initModal, type ModalHandle } from '@/shell/modal';
@@ -152,6 +153,71 @@ export function initFoto(
   };
   const fotoModal = fotoModalEl ? initModal(fotoModalEl, schliesse) : null;
 
+  const albumFeld = $('in-foto-album') as HTMLInputElement | null;
+  $('btn-foto-album')?.addEventListener('click', () => {
+    if (albumFeld) albumFeld.value = '';
+    albumFeld?.click();
+  });
+  albumFeld?.addEventListener('change', () => {
+    const dateien = [...(albumFeld.files ?? [])];
+    albumFeld.value = '';
+    if (dateien.length) void ausAlbum(dateien);
+  });
+
+  async function ausAlbum(dateien: File[]): Promise<void> {
+    const zahl = { neu: 0, ohneZeit: 0, ohneFahrt: 0, doppelt: 0, fehler: 0 };
+    let voll = false;
+    const fahrten = await alleFahrten();
+    const geraeteZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const jetzt = Date.now();
+    const laufend = fahrtJetzt()?.id ?? null;
+    const fixeJe = new Map<string, Promise<{ t: number; lat: number; lon: number }[]>>();
+    const zeitenJe = new Map<string, Promise<Set<number>>>();
+    meldung(wort('foto.albumLaeuft').replace('{n}', String(dateien.length)));
+    for (const datei of dateien) {
+      try {
+
+        const exif = liesExif(await datei.slice(0, 256 * 1024).arrayBuffer());
+        if (!exif.aufnahme) { zahl.ohneZeit++; continue; }
+
+        const t = Math.round(exifZeitpunkt(exif.aufnahme, geraeteZone) / 1000) * 1000;
+        const fahrt = fahrtZurAufnahme(fahrten, t, jetzt);
+        if (!fahrt) { zahl.ohneFahrt++; continue; }
+        if (!zeitenJe.has(fahrt.id)) {
+          zeitenJe.set(fahrt.id, ladeEintraege(fahrt.id).then((l) => new Set(l.filter((e) => e.art === 'foto').map((e) => e.t))));
+        }
+        const zeiten = await zeitenJe.get(fahrt.id)!;
+        if (zeiten.has(t)) { zahl.doppelt++; continue; }
+
+        const { blob, breite, hoehe } = await verkleinere(datei);
+        const speicher = await speicherZustand();
+        if (!darfBildSpeichern(speicher.belegt, speicher.kontingent, blob.size).ok) { voll = true; break; }
+
+        let ort = fahrt.id === laufend ? ortZu(t) : null;
+        if (!ort) {
+          if (!fixeJe.has(fahrt.id)) fixeJe.set(fahrt.id, ladeFixe(fahrt.id));
+          ort = naechsterOrt(await fixeJe.get(fahrt.id)!, t);
+        }
+        if (!ort && exif.gps) ort = exif.gps;
+
+        const bild: Bild = { id: bildKennung(t), fahrt: fahrt.id, t, blob, breite, hoehe, bytes: blob.size };
+        await speichereBild(bild);
+        eintragen({ fahrt: fahrt.id, t, art: 'foto', lat: ort?.lat ?? null, lon: ort?.lon ?? null, bild: bild.id });
+        zeiten.add(t);
+        zahl.neu++;
+      } catch {
+        zahl.fehler++;
+      }
+    }
+    const teile = [wort('foto.albumNeu').replace('{n}', String(zahl.neu))];
+    if (zahl.doppelt) teile.push(wort('foto.albumDoppelt').replace('{n}', String(zahl.doppelt)));
+    if (zahl.ohneZeit) teile.push(wort('foto.albumOhneZeit').replace('{n}', String(zahl.ohneZeit)));
+    if (zahl.ohneFahrt) teile.push(wort('foto.albumOhneFahrt').replace('{n}', String(zahl.ohneFahrt)));
+    if (zahl.fehler) teile.push(wort('foto.albumFehler').replace('{n}', String(zahl.fehler)));
+    if (voll) teile.push(wort('foto.speicherVoll'));
+    meldung(teile.join(' · '), zahl.neu === 0 || voll || zahl.fehler > 0, 15_000);
+  }
+
   $('btn-foto-ok')?.addEventListener('click', () => {
     const text = ($('in-foto-text') as HTMLTextAreaElement | null)?.value.trim() ?? '';
     if (offenerEintrag && text) textNachtragen(offenerEintrag, text);
@@ -162,11 +228,20 @@ export function initFoto(
   $('btn-foto-gross-weg')?.addEventListener('click', schliesseFotoGross);
 }
 
-function meldung(text: string, warnung = false): void {
+function naechsterOrt(fixe: readonly { t: number; lat: number; lon: number }[], t: number): { lat: number; lon: number } | null {
+  let beste: { t: number; lat: number; lon: number } | null = null;
+  for (const f of fixe) if (!beste || Math.abs(f.t - t) < Math.abs(beste.t - t)) beste = f;
+  return beste && Math.abs(beste.t - t) <= 5 * 60_000 ? { lat: beste.lat, lon: beste.lon } : null;
+}
+
+let meldungUhr = 0;
+
+function meldung(text: string, warnung = false, dauerMs = 8000): void {
   const zeile = $('tb-foto-meldung') as HTMLElement | null;
   if (!zeile) return;
   zeile.hidden = false;
   zeile.className = warnung ? 'tb-hinweis warn' : 'tb-hinweis';
   zeile.textContent = text;
-  window.setTimeout(() => { zeile.hidden = true; }, 8000);
+  window.clearTimeout(meldungUhr);
+  meldungUhr = window.setTimeout(() => { zeile.hidden = true; }, dauerMs);
 }

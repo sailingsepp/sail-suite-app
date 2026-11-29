@@ -78,7 +78,10 @@ function liesTiff(d: DataView, start: number): ExifAngaben {
   let aufnahme: ExifAngaben['aufnahme'] = null;
   const zeit = text(exif.get(0x9003)) ?? text(ifd0.get(0x0132));
   const m = zeit?.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
-  if (m && m[1] !== '0000') {
+
+  const imBereich = m && +m[1]! > 1990 && +m[2]! >= 1 && +m[2]! <= 12 && +m[3]! >= 1 && +m[3]! <= 31
+    && +m[4]! < 24 && +m[5]! < 60 && +m[6]! < 61;
+  if (m && imBereich) {
     const versatz = text(exif.get(0x9011))?.match(/^([+-])(\d{2}):(\d{2})$/);
     aufnahme = {
       jahr: +m[1]!, monat: +m[2]!, tag: +m[3]!, stunde: +m[4]!, minute: +m[5]!, sekunde: +m[6]!,

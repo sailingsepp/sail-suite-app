@@ -7,7 +7,7 @@
 <meta name="author" content="Sepp">
 <meta name="description" content="TörnNavLog: zeichnet Position, Fahrt und Kurs auf und macht daraus ein Logbuch. Teil der Segler-Suite &quot;Sail-Suite&quot;. © 2026 by Sepp.">
 <meta name="application-name" content="Sail-Suite">
-<meta name="app-version" content="6.10.0">
+<meta name="app-version" content="6.11.0">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -313,6 +313,7 @@
     <div class="tb-zeile">
       <button type="button" class="btn tb-gross tb-akzent-rand" id="btn-eintrag" disabled data-icon="stift"><span data-i18n="btn.eintrag">Eintrag</span></button>
       <button type="button" class="btn tb-gross tb-akzent-rand" id="btn-foto" disabled data-icon="kamera"><span data-i18n="btn.foto">Foto</span></button>
+      <button type="button" class="btn tb-gross tb-akzent-rand" id="btn-foto-album" data-icon="import"><span data-i18n="btn.album">Album</span></button>
       <button type="button" class="btn tb-gross tb-akzent-rand" id="btn-antrieb" disabled data-icon="segel"><span data-i18n="btn.segel">Unter Segeln</span></button>
     </div>
 
@@ -326,6 +327,8 @@
     </div>
 
     <input type="file" id="in-foto" accept="image/*" capture="environment" hidden>
+
+    <input type="file" id="in-foto-album" accept="image/*" multiple hidden>
     <p class="tb-hinweis" id="tb-foto-meldung" hidden></p>
   </div>
 

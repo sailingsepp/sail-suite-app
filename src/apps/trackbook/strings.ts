@@ -163,6 +163,13 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'eintrag.abbrechen': 'Verwerfen',
 
     'btn.foto': 'Foto',
+    'btn.album': 'Album',
+    'foto.albumLaeuft': 'Fotos aus dem Album: {n} werden gelesen …',
+    'foto.albumNeu': 'Ins Log eingetragen: {n}',
+    'foto.albumDoppelt': 'schon im Log: {n}',
+    'foto.albumOhneZeit': 'ohne Aufnahmezeit: {n}',
+    'foto.albumOhneFahrt': 'keine Fahrt zu dieser Zeit: {n}',
+    'foto.albumFehler': 'nicht lesbar: {n}',
 
     'menu.statistik': 'Bericht des Navigators',
     'statistik.titel': 'Bericht aus dem Büro des Navigators',
@@ -1015,6 +1022,13 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'eintrag.abbrechen': 'Discard',
 
     'btn.foto': 'Photo',
+    'btn.album': 'Album',
+    'foto.albumLaeuft': 'Photos from the album: reading {n} …',
+    'foto.albumNeu': 'Added to the log: {n}',
+    'foto.albumDoppelt': 'already in the log: {n}',
+    'foto.albumOhneZeit': 'no capture time: {n}',
+    'foto.albumOhneFahrt': 'no passage at that time: {n}',
+    'foto.albumFehler': 'unreadable: {n}',
 
     'menu.statistik': "Navigator's report",
     'statistik.titel': "Report from the navigator's office",
