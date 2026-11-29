@@ -50,6 +50,10 @@ export default defineConfig({
     sourcemap: true,
     assetsDir: 'app-assets',
     rollupOptions: {
+      output: {
+        assetFileNames: (a) => (/\.traineddata\.gz$/.test(a.names[0] ?? '')
+          ? 'app-assets/ocr-4.0.0_best_int/[name][extname]' : 'app-assets/[name]-[hash][extname]'),
+      },
       input: {
         start: fileURLToPath(new URL('./index.html', import.meta.url)),
         coursecast: fileURLToPath(new URL('./coursecast/index.html', import.meta.url)),

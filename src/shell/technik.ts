@@ -7,7 +7,7 @@ import { darfBildSpeichern } from '@/core/bild';
 import { escapeHtml } from '@/core/html';
 import { nf } from '@/core/time';
 import {
-  baueIndex, suche, seitenText, ohneTextAnteil, titelAusDateiname, normalisiere,
+  baueIndex, suche, seitenText, ohneTextAnteil, titelAusDateiname, normalisiere, seiteOhneText, ocrMassstab,
   type Suchindex, type Treffer,
 } from '@/core/handbuchSuche';
 import {
@@ -254,11 +254,51 @@ async function indexiere(): Promise<void> {
       seite.cleanup();
       if (n % 5 === 0 || n === dok.numPages) setzeStatus(wort('technik.fortschritt', { n, von: dok.numPages }));
     }
+
+    const ohne = seiten.filter((s) => seiteOhneText(s.text));
+    let ocrSeiten = 0;
+    if (ohne.length) {
+      setzeStatus(wort('technik.ocrLaedt'));
+      let ocr: Awaited<ReturnType<typeof import('@/data/ocr').starteTexterkennung>> | null = null;
+      try {
+        ocr = await (await import('@/data/ocr')).starteTexterkennung();
+      } catch {
+        ocr = null;
+        setzeStatus(wort('technik.ocrFehlt'), true);
+      }
+      if (ocr) {
+        try {
+          for (let k = 0; k < ohne.length; k++) {
+            if (abbrechen) { setzeStatus(wort('technik.abgebrochen')); return; }
+            setzeStatus(wort('technik.ocrFortschritt', { n: k + 1, von: ohne.length }));
+            const s = ohne[k]!;
+            const seite = await dok.getPage(s.seite);
+            const basis = seite.getViewport({ scale: 1 });
+            const viewport = seite.getViewport({ scale: ocrMassstab(basis.width, basis.height) });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(viewport.width);
+            canvas.height = Math.round(viewport.height);
+            const ctx = canvas.getContext('2d')!;
+
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await seite.render({ canvasContext: ctx, viewport, canvas }).promise;
+            const text = (await ocr.erkenne(canvas)).replace(/\s+/g, ' ').trim();
+            canvas.width = 0;
+            canvas.height = 0;
+            seite.cleanup();
+            if (!seiteOhneText(text)) { s.text = text; ocrSeiten++; }
+          }
+        } finally {
+          await ocr.beende().catch(() => {});
+        }
+      }
+    }
     let seitenNamen: string[] | null = null;
     try { seitenNamen = await dok.getPageLabels(); } catch { seitenNamen = null; }
     const h: Handbuch = {
       id, titel, geraet, yacht, dateiname: f.name, bytes: f.size, seiten: dok.numPages,
-      seitenNamen, ohneText: ohneTextAnteil(seiten), angelegt: Date.now(),
+      seitenNamen, ohneText: ohneTextAnteil(seiten), ocrSeiten, angelegt: Date.now(),
     };
     try { await navigator.storage?.persist?.(); } catch {  }
     if (!(await speichereHandbuch(h, seiten, f))) { setzeStatus(wort('technik.speichernFehler'), true); return; }
@@ -266,6 +306,7 @@ async function indexiere(): Promise<void> {
     await ladeListe();
     zeigeFormular(null);
     setzeStatus(wort('technik.gespeichert', { titel, n: h.seiten })
+      + (ocrSeiten ? ' ' + wort('technik.ocrErgebnis', { n: ocrSeiten }) : '')
       + (h.ohneText >= OHNE_TEXT_AB ? ' ' + wort('technik.ohneTextLang') : ''), h.ohneText >= OHNE_TEXT_AB);
     planeSuche();
   } catch (err) {

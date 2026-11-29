@@ -15,6 +15,8 @@ export interface Handbuch {
   seitenNamen?: string[] | null;
 
   ohneText: number;
+
+  ocrSeiten?: number;
   angelegt: number;
 }
 

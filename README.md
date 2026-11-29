@@ -6,10 +6,10 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.3.4 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.7.5 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.9.2 | Automatic logbook and backup navigation on the phone already on board |
-| **VoyageBook** · TörnBuch | 5.1.11 | Voyage, crew list, crew kitty, statistics and PDFs |
+| **VoyagePlan** · Törnplanung | 5.4.0 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.8.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.10.0 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyageBook** · TörnBuch | 5.2.0 | Voyage, crew list, crew kitty, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
 
@@ -1338,7 +1338,10 @@ The formulas and methods behind the suite's figures, kept current with the code.
 ### Equipment manuals (VoyageBook)
 
 - **Text per page** from the PDF's text layer (PDF.js); a word hyphenated at a
-  line end is joined again.
+  line end is joined again. A page with fewer than 5 words counts as scanned
+  and is read by text recognition when the manual is added: rendered at
+  300 dpi (at most 12 million pixels), Tesseract with the LSTM model only,
+  German and English, automatic page segmentation.
 - **Normalisation**: lower case, ß → ss, diacritics removed; words are runs of
   letters and digits, single letters dropped; common German and English
   function words ignored in the query.

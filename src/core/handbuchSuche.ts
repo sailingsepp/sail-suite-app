@@ -332,9 +332,23 @@ export function auszug(text: string, markiere: ReadonlySet<string>): Ausschnitt[
   return raus;
 }
 
+export const MIN_WOERTER_TEXT = 5;
+
+export function seiteOhneText(text: string): boolean {
+  return woerter(text).length < MIN_WOERTER_TEXT;
+}
+
 export function ohneTextAnteil(seiten: readonly { text: string }[]): number {
   if (!seiten.length) return 1;
-  return seiten.filter((s) => woerter(s.text).length < 5).length / seiten.length;
+  return seiten.filter((s) => seiteOhneText(s.text)).length / seiten.length;
+}
+
+export const OCR_DPI = 300;
+export const OCR_MAX_PIXEL = 12_000_000;
+export function ocrMassstab(breitePt: number, hoehePt: number): number {
+  const dpi = OCR_DPI / 72;
+  const flaeche = breitePt * hoehePt * dpi * dpi;
+  return flaeche > OCR_MAX_PIXEL ? dpi * Math.sqrt(OCR_MAX_PIXEL / flaeche) : dpi;
 }
 
 export function titelAusDateiname(name: string): string {
