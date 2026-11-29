@@ -6,10 +6,10 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.4.3 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.8.3 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **VoyagePlan** · Törnplanung | 5.5.0 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.9.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
 | **SailPilot** · TörnNavLog | 6.13.1 | Automatic logbook and backup navigation on the phone already on board |
-| **VoyageBook** · TörnBuch | 5.2.3 | Voyage, crew list, crew kitty, statistics and PDFs |
+| **VoyageBook** · TörnBuch | 5.2.4 | Voyage, crew list, crew kitty, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
 
@@ -648,7 +648,9 @@ The formulas and methods behind the suite's figures, kept current with the code.
 - **Region and regional climatology**: named sailing areas by rectangles,
   otherwise the IHO S-23 sea area. Regional winds and thunderstorm climatology
   of the Adriatic and the Ionian apply only inside the rectangle AND sea area
-  28g or 28f; outside all areas the rectangle decides.
+  28g or 28f; outside all areas the rectangle decides. The region name of a
+  voyage follows the same rule: where the sea area contradicts the Adriatic or
+  Ionian rectangle, the sea area names it.
 - **Reef before dark**: judged over the route points in the dark phases (mean
   wind from **11 kn** or gusts from the first reef, 16 kn, on displayed knots);
   without a route point in the dark, the values of the whole passage.
@@ -1324,6 +1326,11 @@ The formulas and methods behind the suite's figures, kept current with the code.
   marinas of the chart within 30 NM by great-circle distance, with true
   bearing; the same name within 0.3 NM counts once. The way is then computed
   as for Go to.
+- **Place search** (SailPilot tool, map field in CourseCast and VoyagePlan):
+  the best Nominatim match for the text (from 3 characters, 400 ms after the
+  last keystroke) is the centre; listed are up to 10 harbours and marinas of
+  the chart within 6 NM of it by great-circle distance, the same name within
+  0.3 NM once.
 - **Position in words** (SailPilot, below the coordinates): the reference
   is the chart name with the smallest weighted distance within 15 NM
   (distance divided by 1.5 for capes, 1.3 for islets and islands up to 1 km²,

@@ -26,7 +26,7 @@ import { addLocationSearch } from '@/ui/search';
 import { holeAktivenToern, holeEtappen, holeCrew } from '@/data/toernApi';
 import { TITLE, DESCRIPTION, STRINGS, TOUR_STEPS } from './strings';
 import { app, wort, $, wunschlisteEins, wunschlisteZwei, toernBeschreibung, setzeToern } from './kontext';
-import { initRaender, zeigeRaender } from './raender';
+import { initRaender, zeigeRaender, rahmenAenderbar, setzeHafen } from './raender';
 import { initPlanung, zeigePlanung, zeigeWunschlisten, zeigePlanFixierungen } from './planungBedienung';
 import { initHandplan, renderListe, setzeZeichenWerkzeuge, ausServerdaten, wochentabelleNeuZeichnen, zeichnetGerade } from './handplan';
 import { initAutomatik, setzeZweiteOptionSichtbarkeit, zeigeGespeicherteAutomatik, automatikNeuZeichnen } from './automatik';
@@ -78,7 +78,11 @@ if (karte) {
   einFingerScrollt(karte);
 
   seekartenNamen(karte, seekarteAuf(karte), { netz: () => navigator.onLine });
-  addLocationSearch(karte);
+
+  addLocationSearch(karte, [
+    { text: () => wort('suche.alsStart'), aus: () => !rahmenAenderbar(), tun: (h) => void setzeHafen('start', h) },
+    { text: () => wort('suche.alsRueckgabe'), aus: () => !rahmenAenderbar(), tun: (h) => void setzeHafen('rueckgabe', h) },
+  ]);
 
   addVtgEbene(karte);
 

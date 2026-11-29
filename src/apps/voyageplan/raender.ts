@@ -119,7 +119,6 @@ export function zeigeRaender(): void {
 }
 
 async function waehleHafen(praefix: 'start' | 'rueckgabe'): Promise<void> {
-  const feld = praefix === 'start' ? 'start_hafen' : 'rueckgabe_hafen';
   const bisher = praefix === 'start' ? app.toern?.start_hafen : app.toern?.rueckgabe_hafen;
   const wahl = await oeffneLiegeplatzWahl({
     titel: wort(praefix === 'start' ? 'raender.startTitel' : 'raender.rueckgabeTitel'),
@@ -127,6 +126,16 @@ async function waehleHafen(praefix: 'start' | 'rueckgabe'): Promise<void> {
     vorbelegung: bisher ?? null,
   });
   if (!wahl) return;
+  await setzeHafen(praefix, wahl);
+}
+
+export function rahmenAenderbar(): boolean {
+  return !!app.toern && !app.nurLesen;
+}
+
+export async function setzeHafen(praefix: 'start' | 'rueckgabe', wahl: { name: string; lat: number; lon: number; land: string | null }): Promise<void> {
+  if (!rahmenAenderbar()) return;
+  const feld = praefix === 'start' ? 'start_hafen' : 'rueckgabe_hafen';
   const hafen: ToernHafen = { name: wahl.name, lat: wahl.lat, lon: wahl.lon };
 
   const revier = await revierFuerToern({

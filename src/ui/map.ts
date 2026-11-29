@@ -17,6 +17,7 @@ import { addStandortStart } from './standortStart';
 import { addVtgEbene } from '@/map/vtg';
 import { objektFensterAuf } from '@/map/objektFenster';
 import { aktuelleSprache } from '@/shell/sprache';
+import { STRINGS } from './strings';
 
 export interface DunkelMarker {
   beginn: Date;
@@ -180,7 +181,11 @@ export class RouteMap {
       },
     });
     new RadarKnopf({ position: 'topright' }).addTo(this.map);
-    addLocationSearch(this.map);
+
+    addLocationSearch(this.map, [
+      { text: () => STRINGS[aktuelleSprache()]['search.start'] ?? 'Start', tun: (h) => this.setzeStart(h.lat, h.lon) },
+      { text: () => STRINGS[aktuelleSprache()]['search.ziel'] ?? 'Ziel', aus: () => this.route.length === 0, tun: (h) => this.setzeZiel(h.lat, h.lon) },
+    ]);
     addScaleControl(this.map);
     addGraticule(this.map);
 
@@ -209,6 +214,18 @@ export class RouteMap {
     else this.route.push({ lat, lon, marker: null });
     this.redrawPoints();
     this.map.setView([lat, lon], Math.max(this.map.getZoom(), 13));
+    void this.pruefeRoute();
+  }
+
+  setzeZiel(lat: number, lon: number): void {
+    if (this.route.length === 0) return;
+    if (this.route.length === 1) this.route.push({ lat, lon, marker: null });
+    else {
+      const ziel = this.route[this.route.length - 1]!;
+      ziel.lat = lat; ziel.lon = lon;
+    }
+    this.redrawPoints();
+    this.map.fitBounds(L.latLngBounds(this.route.map((p) => [p.lat, p.lon] as [number, number])), { padding: [30, 30], maxZoom: 13 });
     void this.pruefeRoute();
   }
 

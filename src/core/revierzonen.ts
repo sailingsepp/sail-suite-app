@@ -40,7 +40,7 @@ export function toernRevierText(
 }
 
 export function seegebietName(lat: number, lon: number, sprache: 'de' | 'en' = 'de'): string | null {
-  const revier = revierVonPunkt(lat, lon);
+  const revier = namensRevier(lat, lon);
   if (revier && revier !== 'westmed') return REVIER_NAMEN[revier][sprache];
   const g = meeresgebietAm(lat, lon);
   if (g) return sprache === 'en' ? g.en.charAt(0).toUpperCase() + g.en.slice(1) : g.de;
@@ -48,9 +48,19 @@ export function seegebietName(lat: number, lon: number, sprache: 'de' | 'en' = '
 }
 
 export function seegebietSchluessel(lat: number, lon: number): string | null {
-  const revier = revierVonPunkt(lat, lon);
+  const revier = namensRevier(lat, lon);
   if (revier && revier !== 'westmed') return revier;
   return meeresgebietAm(lat, lon)?.id ?? revier;
+}
+
+const IHO_ZUM_KASTEN: Partial<Record<Revier, string>> = { adria: '28g', ionisch: '28f' };
+
+function namensRevier(lat: number, lon: number): Revier | null {
+  const revier = revierVonPunkt(lat, lon);
+  const soll = revier ? IHO_ZUM_KASTEN[revier] : undefined;
+  if (!soll) return revier;
+  const g = meeresgebietAm(lat, lon);
+  return g && g.id !== soll ? 'westmed' : revier;
 }
 
 export function revierNachgezogen(
