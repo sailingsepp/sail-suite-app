@@ -6,7 +6,7 @@ import { ausschnittStand, bereiteZellen, kartenIndex, ladeLandImGebiet, landRing
 import { ladeSeekartenObjekte, ortsflaechenJetzt, pistenJetzt, stegeJetzt, strassenJetzt, type Steg } from '@/data/seekartenObjekte';
 import { ORTE_AB_ZOOM, STRASSEN_AB_ZOOM, type StrassenKlasse } from '@/core/seekartenObjekte';
 import { FLACH, HOEHEN_GLAETTEN_MAX_M, RELIEF_NACHT, RELIEF_TAG, linienFuerZoom, reliefPunkt } from '@/core/hoehen';
-import { bereiteHoehenBilder, hoehenJetzt, ladeHoehenImGebiet } from '@/data/hoehenKacheln';
+import { bereiteHoehenBilder, hoehenJetzt, hoehenStand, ladeHoehenImGebiet } from '@/data/hoehenKacheln';
 import {
   FLAECHEN_AB_ZOOM, GLAETTEN_AB_ZOOM, HAFEN_PUFFER_M, LINIE_AB_ZOOM, TIEFEN_NACHT, TIEFEN_TAG, ZAHL_NEU_AB_GRAD, aufrechterWinkel, bandFarbe,
   aufZellrand, glaetteTiefenzug, kurvenBefehle,
@@ -564,10 +564,13 @@ export function seekartenEbene(farben: () => KartenFarben, pane: string, netz: (
       const x0 = coords.x * KACHEL_PX, y0 = coords.y * KACHEL_PX, z = coords.z;
       const [n, w] = grad(x0, y0, z), [s, o] = grad(x0 + KACHEL_PX, y0 + KACHEL_PX, z);
       const box: Box = { swLat: s, swLon: w, neLat: n, neLon: o };
+
+      let gemaltMit = '';
       const male = () => {
 
         leinwand.style.width = `${seite}px`; leinwand.style.height = `${seite}px`;
         if (!leinwand.width) return;
+        if (z >= RELIEF_AB_ZOOM) gemaltMit = hoehenStand(box, reliefStufe(z));
         const ctx = leinwand.getContext('2d');
         if (ctx) zeichne(ctx, x0, y0, z, box, farben(), skala, (gedreht * Math.PI) / 180);
       };
@@ -588,9 +591,10 @@ export function seekartenEbene(farben: () => KartenFarben, pane: string, netz: (
         if (ausschnittStand(box) !== 'fehlt') this.fire('load');
 
         if (z >= RELIEF_AB_ZOOM && !farben().basis && ausschnittStand(box) !== 'aussen') {
-          const neu = await ladeHoehenImGebiet(box, netz()).catch(() => false);
-          const bilder = await bereiteHoehenBilder(box, reliefStufe(z)).catch(() => false);
-          if ((neu || bilder) && leinwand.width) male();
+          await ladeHoehenImGebiet(box, netz()).catch(() => false);
+          await bereiteHoehenBilder(box, reliefStufe(z)).catch(() => false);
+
+          if (leinwand.width && hoehenStand(box, reliefStufe(z)) !== gemaltMit) male();
         }
 
         if (z >= TIEFEN_AB_ZOOM && ausschnittStand(box) !== 'aussen'

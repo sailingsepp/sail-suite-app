@@ -187,6 +187,13 @@ export function hoehenJetzt(landName: string, stufe: 'z10' | 'z12'): { linien: L
   return { linien: z.linien, bild: z.bilder[stufe] ?? null };
 }
 
+export function hoehenStand(b: Box, stufe: 'z10' | 'z12'): string {
+  return landKachelnFuerBox(b).map((k) => {
+    const z = zellen.get(hName(k.name));
+    return !z ? '-' : z.bilder[stufe] ? 'B' : 'L';
+  }).join('');
+}
+
 export function _vergessen(): void {
   db = null; offen = null; index = null; zellen.clear(); unterwegs.clear(); entpackt.clear();
 }

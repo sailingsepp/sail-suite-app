@@ -6,10 +6,10 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.4.0 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.8.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.11.1 | Automatic logbook and backup navigation on the phone already on board |
-| **VoyageBook** · TörnBuch | 5.2.0 | Voyage, crew list, crew kitty, statistics and PDFs |
+| **VoyagePlan** · Törnplanung | 5.4.1 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.8.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.11.2 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyageBook** · TörnBuch | 5.2.1 | Voyage, crew list, crew kitty, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
 
