@@ -3,10 +3,8 @@ import { aktuelleSprache, aufSprachwechsel } from '@/shell/sprache';
 import { STRINGS } from './strings';
 import { escapeHtml } from '@/core/html';
 import { nf } from '@/core/time';
-import { boxUm } from '@/core/landumfahrung';
-import { naechsteHaefen } from '@/core/nothafen';
-import { sucheOrtsvorschlaege, type OrtsVorschlag } from '@/data/ortssuche';
-import { ladeSeekartenObjekte, namenJetzt } from '@/data/seekartenObjekte';
+import type { OrtsVorschlag } from '@/data/ortssuche';
+import { haefenZumOrt, UMKREIS_SM } from '@/data/hafensuche';
 import './search.css';
 
 export interface SuchAktion {
@@ -19,9 +17,6 @@ export interface SuchAktion {
 
 const MIN_ZEICHEN = 3;
 const DEBOUNCE_MS = 400;
-
-const UMKREIS_SM = 6;
-const ANZAHL = 10;
 
 interface Hafen { name: string; lat: number; lon: number; sm: number }
 
@@ -123,18 +118,10 @@ export function addLocationSearch(map: L.Map, aktionen: readonly SuchAktion[] = 
         if (!navigator.onLine) { zeigeText(wort('search.ohneNetz')); return; }
         zeigeText(wort('search.sucht'));
         try {
-          const t = await sucheOrtsvorschlaege(query, ab.signal, 5, aktuelleSprache());
-          if (ab.signal.aborted) return;
-          um = t[0] ?? null;
-          treffer = [];
-          if (um) {
-
-            const box = boxUm([um], UMKREIS_SM);
-            await ladeSeekartenObjekte(box, navigator.onLine).catch(() => false);
-            if (ab.signal.aborted) return;
-            treffer = naechsteHaefen(um, namenJetzt(box).map((x) => ({ lat: x[0], lon: x[1], art: x[2], name: x[3] })), ANZAHL, UMKREIS_SM)
-              .map((h) => ({ name: h.name, lat: h.lat, lon: h.lon, sm: h.sm }));
-          }
+          const e = await haefenZumOrt(query, ab.signal, aktuelleSprache(), navigator.onLine);
+          if (!e || ab.signal.aborted) return;
+          um = e.um;
+          treffer = e.haefen;
           aktiv = -1;
           gewaehlt = null;
           render();

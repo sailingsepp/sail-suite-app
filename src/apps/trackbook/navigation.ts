@@ -7,8 +7,9 @@ import { distNM, bearingDeg } from '@/core/geo';
 import { vtgAnnaeherung, vtgFreigeben, type VtgGebiet } from '@/core/vtgNaehe';
 import { VTG_FLAECHEN, vtgInBox } from '@/core/messinaVtg';
 import { verkehrJetzt, namenJetzt, ladeSeekartenObjekte } from '@/data/seekartenObjekte';
-import { naechsteHaefen, NOTHAFEN_MAX_SM, type Nothafen } from '@/core/nothafen';
-import { boxUm } from '@/core/landumfahrung';
+import { naechsteHaefen, NOTHAFEN_MAX_SM, abstandVonYacht, ORTSSUCHE_ROUTE_MAX_SM, type Nothafen } from '@/core/nothafen';
+import { kuestenlinienUmGebiet } from '@/data/overpass';
+import { boxUm, randFuer } from '@/core/landumfahrung';
 import { liesNavUrl, ohneNavParameter } from '@/core/navUebergabe';
 import { positionText } from '@/core/koordinaten';
 import type { Punkt } from '@/core/types';
@@ -37,7 +38,8 @@ import {
   setzeKartenklick, zeichneAktiveRoute, zeichnePlan, zeichneGefahren, zeichneMessung, zeichneMob,
   zeichneAnkerVorschau, zeigePunkte, zeichneGriffe, zeichneUntiefe, zeichneOrtMarke, type GriffAktionen,
 } from './navkarte';
-import { sucheOrtsvorschlaege, type OrtsVorschlag } from '@/data/ortssuche';
+import type { OrtsVorschlag } from '@/data/ortssuche';
+import { haefenZumOrt, UMKREIS_SM as ORTS_UMKREIS_SM } from '@/data/hafensuche';
 import { darfLoeschen, fuegeEin, loescheWegpunkt, verschiebe } from '@/core/routeBearbeiten';
 import { macheWischbar, wischZeile, type Wischliste } from '@/shell/wischListe';
 import { zielname } from '@/shell/zielname';
@@ -984,14 +986,29 @@ function panelGeheZu(): string {
 }
 
 const ORTSSUCHE_WARTEN_MS = 400;
-
-const ORTS_UMKREIS_SM = 6;
-const ORTS_ANZAHL = 10;
 interface OrtsHafen { anzeige: string; lat: number; lon: number; sm: number }
 const orts = {
   anfrage: '', um: null as OrtsVorschlag | null, treffer: [] as OrtsHafen[], laedt: false, fehler: false,
   gewaehlt: null as OrtsHafen | null, uhr: 0, abbruch: null as AbortController | null,
+
+  yacht: [] as ({ sm: number; art: 'luft' | 'route' } | null | undefined)[],
 };
+
+async function ortsAbstaende(um: Punkt, haefen: readonly OrtsHafen[], ab: AbortSignal): Promise<void> {
+  const boot = an.position();
+  orts.yacht = haefen.map(() => (boot ? undefined : null));
+  if (!boot || !haefen.length) return;
+  if (distNM(boot.lat, boot.lon, um.lat, um.lon) > ORTSSUCHE_ROUTE_MAX_SM) { orts.yacht = haefen.map(() => null); return; }
+  const box = boxUm([boot, um], randFuer(boot, um) + ORTS_UMKREIS_SM);
+  const k = await kuestenlinienUmGebiet(box.swLat, box.swLon, box.neLat, box.neLon).catch(() => null);
+  for (let i = 0; i < haefen.length; i++) {
+    if (ab.aborted) return;
+    const h = haefen[i]!;
+    orts.yacht[i] = abstandVonYacht(boot, { lat: h.lat, lon: h.lon }, k?.linien ?? null);
+    if (werkzeug === 'ortssuche' && !orts.gewaehlt) zeichnePanel();
+    await new Promise((r) => setTimeout(r, 0));
+  }
+}
 function panelOrtssuche(): string {
   setzeKartenklick(null);
   zeigeHinweis(null);
@@ -1016,8 +1033,16 @@ function panelOrtssuche(): string {
     + ` placeholder="${esc(wort('nav.ortPlatzhalter'))}" aria-label="${esc(wort('nav.t.ortssuche'))}" value="${esc(orts.anfrage)}">`
     + (status ? `<p class="tb-nav-leise" role="status">${esc(status)}</p>` : '') + kopf
     + `<div class="tb-nav-ortsuche-liste">${orts.treffer.map((t, i) =>
-      `<button type="button" class="tb-nav-k" data-aktion="ort:${i}">${esc(t.anzeige)}<small>${esc(`${nf(t.sm, 1, sprache())} ${smEinheit()}`)}</small></button>`,
+      `<button type="button" class="tb-nav-k" data-aktion="ort:${i}">${esc(t.anzeige)}<small>${esc(ortsZeile(t, orts.yacht[i]))}</small></button>`,
     ).join('')}</div>`;
+}
+
+function ortsZeile(t: OrtsHafen, y: { sm: number; art: 'luft' | 'route' } | null | undefined): string {
+  const de = sprache();
+  const zumOrt = wort('nav.ortVomOrt').replace('{sm}', nf(t.sm, 1, de)).replace('{e}', smEinheit());
+  if (y === undefined) return `${zumOrt} · ${wort('nav.ortYachtRechnet')}`;
+  if (!y) return zumOrt;
+  return `${zumOrt} · ${wort(y.art === 'route' ? 'nav.ortYachtRoute' : 'nav.ortYachtLuft').replace('{sm}', nf(y.sm, 1, de)).replace('{e}', smEinheit())}`;
 }
 function ortssucheEingabe(text: string): void {
   orts.anfrage = text;
@@ -1030,20 +1055,14 @@ function ortssucheEingabe(text: string): void {
     orts.laedt = true;
     orts.fehler = false;
     zeichnePanel();
-    void sucheOrtsvorschlaege(text, ab.signal, 8, sprache()).then(async (t) => {
-      if (ab.signal.aborted || orts.anfrage !== text) return;
-      const um = t[0] ?? null;
-      let haefen: OrtsHafen[] = [];
-      if (um) {
-
-        const box = boxUm([um], ORTS_UMKREIS_SM);
-        await ladeSeekartenObjekte(box, istOnline()).catch(() => false);
-        if (ab.signal.aborted || orts.anfrage !== text) return;
-        haefen = naechsteHaefen(um, namenJetzt(box).map((x) => ({ lat: x[0], lon: x[1], art: x[2], name: x[3] })), ORTS_ANZAHL, ORTS_UMKREIS_SM)
-          .map((h) => ({ anzeige: h.name, lat: h.lat, lon: h.lon, sm: h.sm }));
-      }
+    void haefenZumOrt(text, ab.signal, sprache(), istOnline()).then((e) => {
+      if (!e || ab.signal.aborted || orts.anfrage !== text) return;
+      const um = e.um;
+      const haefen: OrtsHafen[] = e.haefen.map((h) => ({ anzeige: h.name, lat: h.lat, lon: h.lon, sm: h.sm }));
       orts.um = um;
       orts.treffer = haefen;
+      orts.yacht = [];
+      if (um) void ortsAbstaende(um, haefen, ab.signal);
     }).catch(() => {
       if (!ab.signal.aborted) orts.fehler = true;
     }).finally(() => {

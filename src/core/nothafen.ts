@@ -1,4 +1,5 @@
 import { bearingDeg, distNM } from './geo';
+import { landStreckeSm, umfahreLand } from './landumfahrung';
 import type { Punkt } from './types';
 
 export const NOTHAFEN_MAX_SM = 30;
@@ -27,4 +28,21 @@ export function naechsteHaefen(
     if (aus.length >= n) break;
   }
   return aus;
+}
+
+export const ORTSSUCHE_ROUTE_MAX_SM = 60;
+
+const KAI_SM = 0.1;
+
+export function abstandVonYacht(
+  boot: Punkt, ziel: Punkt, kueste: readonly [Punkt, Punkt][] | null,
+): { sm: number; art: 'luft' | 'route' } | null {
+  if (!kueste) return null;
+  const luft = distNM(boot.lat, boot.lon, ziel.lat, ziel.lon);
+  const frei = Math.min(landStreckeSm(boot, ziel, kueste), landStreckeSm(ziel, boot, kueste)) <= KAI_SM;
+  if (frei) return { sm: luft, art: 'luft' };
+  if (luft > ORTSSUCHE_ROUTE_MAX_SM) return null;
+  const u = umfahreLand(boot, ziel, kueste);
+  if (!u) return null;
+  return { sm: u.sm, art: u.umfahren ? 'route' : 'luft' };
 }

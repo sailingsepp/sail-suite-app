@@ -6,9 +6,9 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.5.0 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.9.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.13.1 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyagePlan** · Törnplanung | 5.5.1 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.9.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.14.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.4 | Voyage, crew list, crew kitty, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -1327,10 +1327,13 @@ The formulas and methods behind the suite's figures, kept current with the code.
   bearing; the same name within 0.3 NM counts once. The way is then computed
   as for Go to.
 - **Place search** (SailPilot tool, map field in CourseCast and VoyagePlan):
-  the best Nominatim match for the text (from 3 characters, 400 ms after the
-  last keystroke) is the centre; listed are up to 10 harbours and marinas of
-  the chart within 6 NM of it by great-circle distance, the same name within
-  0.3 NM once.
+  of up to 5 Nominatim matches for the text (from 3 characters, 400 ms after
+  the last keystroke) the first with harbours or marinas of the chart within
+  6 NM is the centre; listed are up to 10 of them by great-circle distance, the
+  same name within 0.3 NM once. Distance from the yacht (SailPilot): the
+  great-circle distance when the straight line crosses no more than 0.1 NM of
+  land (measured from either end), otherwise the length of the way around land
+  up to 60 NM great-circle distance, otherwise none.
 - **Position in words** (SailPilot, below the coordinates): the reference
   is the chart name with the smallest weighted distance within 15 NM
   (distance divided by 1.5 for capes, 1.3 for islets and islands up to 1 km²,
