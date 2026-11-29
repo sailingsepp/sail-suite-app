@@ -985,10 +985,12 @@ function panelGeheZu(): string {
 
 const ORTSSUCHE_WARTEN_MS = 400;
 
-const ORTS_TRENNER = ', ';
+const ORTS_UMKREIS_SM = 6;
+const ORTS_ANZAHL = 10;
+interface OrtsHafen { anzeige: string; lat: number; lon: number; sm: number }
 const orts = {
-  anfrage: '', treffer: [] as OrtsVorschlag[], laedt: false, fehler: false, gewaehlt: null as OrtsVorschlag | null,
-  uhr: 0, abbruch: null as AbortController | null,
+  anfrage: '', um: null as OrtsVorschlag | null, treffer: [] as OrtsHafen[], laedt: false, fehler: false,
+  gewaehlt: null as OrtsHafen | null, uhr: 0, abbruch: null as AbortController | null,
 };
 function panelOrtssuche(): string {
   setzeKartenklick(null);
@@ -998,7 +1000,7 @@ function panelOrtssuche(): string {
     const boot = an.position();
     const abstand = boot ? `${nf(distNM(boot.lat, boot.lon, g.lat, g.lon), 1, sprache())} ${smEinheit()} · ${kursRw(bearingDeg(boot.lat, boot.lon, g.lat, g.lon), sprache())}` : '';
     return `<p class="tb-nav-ort-gewaehlt">${esc(g.anzeige)}</p>`
-      + `<p class="tb-nav-leise">${esc([g.land, abstand].filter(Boolean).join(' · '))}</p>`
+      + `<p class="tb-nav-leise">${esc([orts.um?.anzeige, orts.um?.land, abstand].filter(Boolean).join(' · '))}</p>`
       + `<div class="tb-nav-ortsuche-liste">${knopf('ortKarte', wort('nav.ortKarte'))}${knopf('ortRoute', wort('nav.ortRoute'))}`
       + `${knopf('ortGehezu', wort('nav.ortGehezu'), 'primaer', !boot)}${knopf('ortNeu', wort('nav.ortNeu'))}</div>`
       + (boot ? '' : `<p class="tb-nav-leise">${esc(wort('nav.keinePos'))}</p>`);
@@ -1006,31 +1008,42 @@ function panelOrtssuche(): string {
   const status = !istOnline() ? wort('nav.ortOhneNetz')
     : orts.laedt ? wort('nav.ortSucht')
     : orts.fehler ? wort('nav.ortFehler')
-    : orts.anfrage.trim().length >= 3 && !orts.treffer.length ? wort('nav.ortKeine') : '';
+    : orts.anfrage.trim().length >= 3 && !orts.um ? wort('nav.ortKeine')
+    : orts.um && !orts.treffer.length ? wort('nav.ortKeineHaefen').replace('{sm}', String(ORTS_UMKREIS_SM)).replace('{ort}', orts.um.anzeige) : '';
+  const kopf = orts.um && orts.treffer.length
+    ? `<h3 class="tb-nav-nothafen-titel">${esc(wort('nav.ortUm').replace('{ort}', [orts.um.anzeige, orts.um.land].filter(Boolean).join(', ')))}</h3>` : '';
   return `<input type="text" inputmode="search" class="tb-nav-ortsuche-feld" data-ortssuche enterkeyhint="search" autocomplete="off"`
     + ` placeholder="${esc(wort('nav.ortPlatzhalter'))}" aria-label="${esc(wort('nav.t.ortssuche'))}" value="${esc(orts.anfrage)}">`
-    + (status ? `<p class="tb-nav-leise" role="status">${esc(status)}</p>` : '')
-    + `<div class="tb-nav-ortsuche-liste">${orts.treffer.map((t, i) => {
-
-      const k = t.istOrt ? -1 : t.anzeige.indexOf(ORTS_TRENNER);
-      const [ort, name] = k >= 0 ? [t.anzeige.slice(0, k), t.anzeige.slice(k + ORTS_TRENNER.length)] : [t.anzeige, ''];
-      return `<button type="button" class="tb-nav-k" data-aktion="ort:${i}">${esc(name || ort)}<small>${esc([name ? ort : '', t.land].filter(Boolean).join(' · '))}</small></button>`;
-    }).join('')}</div>`;
+    + (status ? `<p class="tb-nav-leise" role="status">${esc(status)}</p>` : '') + kopf
+    + `<div class="tb-nav-ortsuche-liste">${orts.treffer.map((t, i) =>
+      `<button type="button" class="tb-nav-k" data-aktion="ort:${i}">${esc(t.anzeige)}<small>${esc(`${nf(t.sm, 1, sprache())} ${smEinheit()}`)}</small></button>`,
+    ).join('')}</div>`;
 }
 function ortssucheEingabe(text: string): void {
   orts.anfrage = text;
   window.clearTimeout(orts.uhr);
   orts.abbruch?.abort();
-  if (text.trim().length < 3) { orts.treffer = []; orts.laedt = false; orts.fehler = false; zeichnePanel(); return; }
+  if (text.trim().length < 3) { orts.treffer = []; orts.um = null; orts.laedt = false; orts.fehler = false; zeichnePanel(); return; }
   orts.uhr = window.setTimeout(() => {
     const ab = new AbortController();
     orts.abbruch = ab;
     orts.laedt = true;
     orts.fehler = false;
     zeichnePanel();
-    void sucheOrtsvorschlaege(text, ab.signal, 8, sprache()).then((t) => {
+    void sucheOrtsvorschlaege(text, ab.signal, 8, sprache()).then(async (t) => {
       if (ab.signal.aborted || orts.anfrage !== text) return;
-      orts.treffer = t;
+      const um = t[0] ?? null;
+      let haefen: OrtsHafen[] = [];
+      if (um) {
+
+        const box = boxUm([um], ORTS_UMKREIS_SM);
+        await ladeSeekartenObjekte(box, istOnline()).catch(() => false);
+        if (ab.signal.aborted || orts.anfrage !== text) return;
+        haefen = naechsteHaefen(um, namenJetzt(box).map((x) => ({ lat: x[0], lon: x[1], art: x[2], name: x[3] })), ORTS_ANZAHL, ORTS_UMKREIS_SM)
+          .map((h) => ({ anzeige: h.name, lat: h.lat, lon: h.lon, sm: h.sm }));
+      }
+      orts.um = um;
+      orts.treffer = haefen;
     }).catch(() => {
       if (!ab.signal.aborted) orts.fehler = true;
     }).finally(() => {
@@ -1041,7 +1054,7 @@ function ortssucheEingabe(text: string): void {
   }, ORTSSUCHE_WARTEN_MS);
 }
 
-function routeZumOrt(o: OrtsVorschlag): void {
+function routeZumOrt(o: { anzeige: string; lat: number; lon: number }): void {
   const ziel = { lat: o.lat, lon: o.lon };
   const name = o.anzeige;
   const benenne = () => {
