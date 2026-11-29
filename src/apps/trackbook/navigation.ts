@@ -759,14 +759,14 @@ function zeigeHinweis(text: string | null): void {
 
 let toastUhr = 0;
 
-const toastSchlange: string[] = [];
+const toastSchlange: { text: string; ms: number }[] = [];
 
-export function meldeKurz(text: string): void { toast(text); }
-function toast(text: string): void {
+export function meldeKurz(text: string, ms = 3500): void { toast(text, ms); }
+function toast(text: string, ms = 3500): void {
   const el = $('tb-nav-toast');
   if (!el) return;
   if (!el.hidden) {
-    if (el.textContent !== text && !toastSchlange.includes(text) && toastSchlange.length < 3) toastSchlange.push(text);
+    if (el.textContent !== text && !toastSchlange.some((x) => x.text === text) && toastSchlange.length < 3) toastSchlange.push({ text, ms });
     return;
   }
   el.textContent = text;
@@ -775,8 +775,8 @@ function toast(text: string): void {
   toastUhr = window.setTimeout(() => {
     el.hidden = true;
     const naechste = toastSchlange.shift();
-    if (naechste) toast(naechste);
-  }, 3500);
+    if (naechste) toast(naechste.text, naechste.ms);
+  }, ms);
 }
 
 function zeichnePanel(): void {

@@ -7,6 +7,8 @@ import {
 import { aktuelleSprache } from '@/shell/sprache';
 import { initModal, type ModalHandle } from '@/shell/modal';
 import { STRINGS } from './strings';
+import { meldeKurz } from './navigation';
+import { datumKurz, uhrLt } from '@/core/time';
 
 const $ = (id: string) => document.getElementById(id);
 const wort = (schluessel: string): string =>
@@ -107,11 +109,6 @@ export function initFoto(
   async function nimmAuf(datei: File, exifT?: number): Promise<void> {
     const ziel = fahrtJetzt();
     if (!ziel) return;
-
-    if (exifT !== undefined && (await ladeEintraege(ziel.id)).some((e) => e.art === 'foto' && e.t === exifT)) {
-      meldung(wort('foto.albumNeu').replace('{n}', '0') + ' · ' + wort('foto.albumDoppelt').replace('{n}', '1'), true);
-      return;
-    }
     const stand = $('tb-foto-stand');
     const zeigeStand = (text: string, warnung = false) => {
       if (!stand) return;
@@ -121,6 +118,11 @@ export function initFoto(
 
     try {
       const { blob, breite, hoehe } = await verkleinere(datei);
+
+      if (exifT !== undefined && await schonImLog(ziel.id, exifT, blob)) {
+        meldung(wort('foto.albumNeu').replace('{n}', '0') + ' · ' + wort('foto.albumDoppelt').replace('{n}', '1'), true, 15_000);
+        return;
+      }
       const speicher = await speicherZustand();
       const platz = darfBildSpeichern(speicher.belegt, speicher.kontingent, blob.size);
       if (!platz.ok) {
@@ -185,7 +187,16 @@ export function initFoto(
     const jetzt = Date.now();
     const laufend = fahrtJetzt()?.id ?? null;
     const fixeJe = new Map<string, Promise<{ t: number; lat: number; lon: number }[]>>();
-    const zeitenJe = new Map<string, Promise<Set<number>>>();
+
+    const dieserLauf: { fahrt: string; t: number; daten: Uint8Array }[] = [];
+    const imLauf = async (fahrt: string, t: number, blob: Blob): Promise<boolean> => {
+      const gleich = dieserLauf.filter((x) => x.fahrt === fahrt && x.t === t && x.daten.length === blob.size);
+      if (!gleich.length) return false;
+      const neu = new Uint8Array(await blob.arrayBuffer());
+      return gleich.some((x) => x.daten.every((b, i) => b === neu[i]));
+    };
+
+    const ohneFahrtZeiten: string[] = [];
     meldung(wort('foto.albumLaeuft').replace('{n}', String(dateien.length)));
     for (const datei of dateien) {
       try {
@@ -195,14 +206,15 @@ export function initFoto(
 
         const t = Math.round(exifZeitpunkt(exif.aufnahme, geraeteZone) / 1000) * 1000;
         const fahrt = fahrtZurAufnahme(fahrten, t, jetzt);
-        if (!fahrt) { zahl.ohneFahrt++; continue; }
-        if (!zeitenJe.has(fahrt.id)) {
-          zeitenJe.set(fahrt.id, ladeEintraege(fahrt.id).then((l) => new Set(l.filter((e) => e.art === 'foto').map((e) => e.t))));
+        if (!fahrt) {
+          zahl.ohneFahrt++;
+          const a = exif.aufnahme, d = new Date(Date.UTC(a.jahr, a.monat - 1, a.tag, a.stunde, a.minute));
+          if (ohneFahrtZeiten.length < 3) ohneFahrtZeiten.push(`${datumKurz(d, aktuelleSprache())} ${uhrLt(d)}`);
+          continue;
         }
-        const zeiten = await zeitenJe.get(fahrt.id)!;
-        if (zeiten.has(t)) { zahl.doppelt++; continue; }
-
         const { blob, breite, hoehe } = await verkleinere(datei);
+        if (await schonImLog(fahrt.id, t, blob) || await imLauf(fahrt.id, t, blob)) { zahl.doppelt++; continue; }
+
         const speicher = await speicherZustand();
         if (!darfBildSpeichern(speicher.belegt, speicher.kontingent, blob.size).ok) { voll = true; break; }
 
@@ -216,7 +228,7 @@ export function initFoto(
         const bild: Bild = { id: bildKennung(t), fahrt: fahrt.id, t, blob, breite, hoehe, bytes: blob.size };
         await speichereBild(bild);
         eintragen({ fahrt: fahrt.id, t, art: 'foto', lat: ort?.lat ?? null, lon: ort?.lon ?? null, bild: bild.id });
-        zeiten.add(t);
+        dieserLauf.push({ fahrt: fahrt.id, t, daten: new Uint8Array(await blob.arrayBuffer()) });
         zahl.neu++;
       } catch {
         zahl.fehler++;
@@ -225,7 +237,10 @@ export function initFoto(
     const teile = [wort('foto.albumNeu').replace('{n}', String(zahl.neu))];
     if (zahl.doppelt) teile.push(wort('foto.albumDoppelt').replace('{n}', String(zahl.doppelt)));
     if (zahl.ohneZeit) teile.push(wort('foto.albumOhneZeit').replace('{n}', String(zahl.ohneZeit)));
-    if (zahl.ohneFahrt) teile.push(wort('foto.albumOhneFahrt').replace('{n}', String(zahl.ohneFahrt)));
+    if (zahl.ohneFahrt) {
+      teile.push(wort('foto.albumOhneFahrt').replace('{n}', String(zahl.ohneFahrt))
+        + ` (${ohneFahrtZeiten.join(', ')}${zahl.ohneFahrt > ohneFahrtZeiten.length ? ' …' : ''})`);
+    }
     if (zahl.fehler) teile.push(wort('foto.albumFehler').replace('{n}', String(zahl.fehler)));
     if (voll) teile.push(wort('foto.speicherVoll'));
     meldung(teile.join(' · '), zahl.neu === 0 || voll || zahl.fehler > 0, 15_000);
@@ -239,6 +254,21 @@ export function initFoto(
 
   $('btn-foto-weg')?.addEventListener('click', schliesse);
   $('btn-foto-gross-weg')?.addEventListener('click', schliesseFotoGross);
+}
+
+async function schonImLog(fahrt: string, t: number, blob: Blob): Promise<boolean> {
+  let neu: Uint8Array | null = null;
+  for (const e of await ladeEintraege(fahrt)) {
+    if (e.art !== 'foto' || e.t !== t || !e.bild) continue;
+    const b = await holeBild(e.bild);
+    if (!b) return true;
+    if (b.blob.size !== blob.size) continue;
+
+    neu ??= new Uint8Array(await blob.arrayBuffer());
+    const alt = new Uint8Array(await b.blob.arrayBuffer());
+    if (alt.every((x, i) => x === neu![i])) return true;
+  }
+  return false;
 }
 
 function naechsterOrt(fixe: readonly { t: number; lat: number; lon: number }[], t: number): { lat: number; lon: number } | null {
@@ -255,6 +285,8 @@ function meldung(text: string, warnung = false, dauerMs = 8000): void {
   zeile.hidden = false;
   zeile.className = warnung ? 'tb-hinweis warn' : 'tb-hinweis';
   zeile.textContent = text;
+
+  if (dauerMs > 8000) meldeKurz(text, dauerMs);
   window.clearTimeout(meldungUhr);
   meldungUhr = window.setTimeout(() => { zeile.hidden = true; }, dauerMs);
 }
