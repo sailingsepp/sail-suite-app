@@ -14,6 +14,8 @@ export interface WetterJetzt {
 
   windAus: number;
   boeenKn: number | null;
+
+  boeenIconKn?: number | null;
 }
 
 export {
@@ -22,8 +24,8 @@ export {
 import { himmelAus, himmelText, richtungAusgeschrieben, himmelBild, windBild, bftBalken } from '@/map/wetterbild';
 
 const T = {
-  de: { titel: 'Wetter an der Yacht', vorhersage: 'Vorhersage', quelle: 'Quelle', aus: 'aus', boeen: 'Böen bis' },
-  en: { titel: 'Weather at the yacht', vorhersage: 'Forecast', quelle: 'Source', aus: 'from', boeen: 'gusts up to' },
+  de: { titel: 'Wetter an der Yacht', vorhersage: 'Vorhersage', quelle: 'Quelle', aus: 'aus', boeen: 'Böen bis', icon: 'ICON-EU' },
+  en: { titel: 'Weather at the yacht', vorhersage: 'Forecast', quelle: 'Source', aus: 'from', boeen: 'gusts up to', icon: 'ICON-EU' },
 } as const;
 
 export function wetterKachel(w: WetterJetzt, sprache: Sprache): string {
@@ -37,11 +39,15 @@ export function wetterKachel(w: WetterJetzt, sprache: Sprache): string {
   const richtung = kn >= 1 ? `${t.aus} ${richtungAusgeschrieben(w.windAus, sprache)}` : '';
   const boeen = w.boeenKn != null && Math.round(w.boeenKn) > kn + 2 ? `${t.boeen} ${Math.round(w.boeenKn)} kn` : '';
 
+  const iconKn = w.boeenIconKn == null ? null : Math.round(w.boeenIconKn);
+  const icon = iconKn != null && iconKn > Math.max(w.boeenKn == null ? 0 : Math.round(w.boeenKn), kn + 2)
+    ? `${t.icon} ${iconKn} kn` : '';
+
   const uhr = `${w.zeit.slice(11, 13)}${w.zeit.slice(14, 16)} LT`;
   const himmel = himmelText(h, w.tag, sprache);
   const temp = `${nf(Math.round(w.temperatur), 0, sprache)} °C`;
   const zeileWind = [name.charAt(0).toUpperCase() + name.slice(1), richtung].filter(Boolean).join(' ');
-  const label = [himmel, temp, `${zeileWind}, ${kn} kn (${kmh} km/h, ${bft} Bft)`, boeen].filter(Boolean).join('. ');
+  const label = [himmel, temp, `${zeileWind}, ${kn} kn (${kmh} km/h, ${bft} Bft)`, boeen, icon].filter(Boolean).join('. ');
   return `<h2>${escapeHtml(t.titel)}</h2>`
     + `<p class="st-unter st-wetter-stand">${escapeHtml(`${t.vorhersage} · ${uhr}`)}</p>`
     + `<div class="st-wetter" role="img" aria-label="${escapeHtml(label)}">`
@@ -50,8 +56,8 @@ export function wetterKachel(w: WetterJetzt, sprache: Sprache): string {
     + `<div class="st-wetter-teil">${windBild(w.windAus, bft, sprache)}<div><b class="st-wetter-gross">${kn} <small>kn</small></b>`
     + `<span>${kmh} km/h</span><span>${bft} Bft</span></div></div></div>`
     + bftBalken(bft)
-    + `<p class="st-wetter-satz">${escapeHtml([zeileWind, boeen].filter(Boolean).join(' · '))}</p>`
-    + `<p class="st-wetter-quelle">${escapeHtml(t.quelle)}: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, ECMWF (CC BY 4.0)</p>`;
+    + `<p class="st-wetter-satz">${escapeHtml([zeileWind, boeen, icon].filter(Boolean).join(' · '))}</p>`
+    + `<p class="st-wetter-quelle">${escapeHtml(t.quelle)}: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, ECMWF${icon ? ', DWD ICON-EU' : ''} (CC BY 4.0)</p>`;
 }
 
 export function wetterZurStunde(w: Stundenwetter, t: number): WetterJetzt | null {
