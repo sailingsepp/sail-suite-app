@@ -12,6 +12,10 @@ Third-party components keep their own licences:
 - Tesseract language data for German and English (npm @tesseract.js-data/deu
   and /eng 1.0.0, MIT; the integer version of tesseract-ocr/tessdata_best,
   Apache License 2.0), shipped with the apps for text recognition.
+- WebAssembly decoders of PDF.js (pdfjs-dist 6.3.289, folder wasm/), shipped with
+  the apps for scanned and JPEG 2000 pages: JBIG2 from PDFium (BSD-3-Clause),
+  OpenJPEG (BSD-2-Clause), qcms (MIT), Mozilla bindings (Apache License 2.0,
+  BSD-2-Clause, MIT); licence texts in public/THIRD-PARTY-LICENSES-pdfjs-wasm.txt.
 - MS33558C typeface by Studio Di Lena (src/assets/fonts/MS33558C.otf, digits in
   TörnNavLog, unmodified): Creative Commons Attribution-NoDerivatives 4.0
   International (CC BY-ND 4.0), see src/assets/fonts/MS33558C-LICENSE.txt.

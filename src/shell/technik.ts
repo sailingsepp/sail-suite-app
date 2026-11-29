@@ -1,4 +1,4 @@
-import { ladePdfjs } from './handbuch';
+import { ladePdfjs, pdfWasmUrl } from './handbuch';
 import { initModal, type ModalHandle } from './modal';
 import { aktuelleSprache, aufSprachwechsel } from './sprache';
 import { woerter } from './strings';
@@ -242,7 +242,7 @@ async function indexiere(): Promise<void> {
   let aufgabe: PdfAufgabe | null = null;
   try {
     const lib = await ladePdfjs();
-    aufgabe = lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) });
+    aufgabe = lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), wasmUrl: pdfWasmUrl() });
     const dok = await aufgabe.promise;
     const id = handbuchKennung();
     const seiten: SeitenEintrag[] = [];
@@ -257,6 +257,8 @@ async function indexiere(): Promise<void> {
 
     const ohne = seiten.filter((s) => seiteOhneText(s.text));
     let ocrSeiten = 0;
+
+    let ocrFehlt = false;
     if (ohne.length) {
       setzeStatus(wort('technik.ocrLaedt'));
       let ocr: Awaited<ReturnType<typeof import('@/data/ocr').starteTexterkennung>> | null = null;
@@ -264,6 +266,7 @@ async function indexiere(): Promise<void> {
         ocr = await (await import('@/data/ocr')).starteTexterkennung();
       } catch {
         ocr = null;
+        ocrFehlt = true;
         setzeStatus(wort('technik.ocrFehlt'), true);
       }
       if (ocr) {
@@ -307,6 +310,7 @@ async function indexiere(): Promise<void> {
     zeigeFormular(null);
     setzeStatus(wort('technik.gespeichert', { titel, n: h.seiten })
       + (ocrSeiten ? ' ' + wort('technik.ocrErgebnis', { n: ocrSeiten }) : '')
+      + (ocrFehlt ? ' ' + wort('technik.ocrFehlt') : '')
       + (h.ohneText >= OHNE_TEXT_AB ? ' ' + wort('technik.ohneTextLang') : ''), h.ohneText >= OHNE_TEXT_AB);
     planeSuche();
   } catch (err) {
@@ -425,7 +429,7 @@ async function zeichneSeite(): Promise<void> {
     if (!ansicht.aufgabe) {
       const blob = await ladeDatei(h.id);
       if (!blob) throw new Error('Datei fehlt');
-      ansicht.aufgabe = lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
+      ansicht.aufgabe = lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), wasmUrl: pdfWasmUrl() });
     }
     const dok = await ansicht.aufgabe.promise;
     const seite = await dok.getPage(ansicht.seite);

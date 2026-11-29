@@ -2,6 +2,9 @@ import { defineConfig, type Plugin } from 'vite';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
 
+/** Fassung von pdfjs-dist für den Ordner seiner WebAssembly-Dekoder (E1029). */
+const PDFJS_FASSUNG = (JSON.parse(readFileSync(fileURLToPath(new URL('./node_modules/pdfjs-dist/package.json', import.meta.url)), 'utf8')) as { version: string }).version;
+
 const LADEBILD_APPS = ['/coursecast/index.html', '/trackbook/index.html', '/voyagebook/index.html', '/voyageplan/index.html'];
 const LADEBILD_WEG_DOM = `<script>document.addEventListener('DOMContentLoaded', function () {
   var l = document.getElementById('ladebild'); if (!l) return;
@@ -51,8 +54,14 @@ export default defineConfig({
     assetsDir: 'app-assets',
     rollupOptions: {
       output: {
-        assetFileNames: (a) => (/\.traineddata\.gz$/.test(a.names[0] ?? '')
-          ? 'app-assets/ocr-4.0.0_best_int/[name][extname]' : 'app-assets/[name]-[hash][extname]'),
+        // Fester Name, wo die Bibliothek die Datei selbst unter ihrem Namen sucht: Tesseract-Sprachdaten (E1022),
+        // PDF.js-Dekoder (E1029; Ordner je PDF.js-Fassung, damit ein Update keine alten Dateien aus dem Speicher nimmt).
+        assetFileNames: (a) => {
+          const n = a.names[0] ?? '';
+          if (/\.traineddata\.gz$/.test(n)) return 'app-assets/ocr-4.0.0_best_int/[name][extname]';
+          if (/^(jbig2|openjpeg|qcms_bg)\.wasm$/.test(n)) return `app-assets/pdfjs-${PDFJS_FASSUNG}/[name][extname]`;
+          return 'app-assets/[name]-[hash][extname]';
+        },
       },
       input: {
         start: fileURLToPath(new URL('./index.html', import.meta.url)),

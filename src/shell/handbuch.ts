@@ -4,7 +4,18 @@ import { aktuelleSprache } from './sprache';
 
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
+import jbig2Url from 'pdfjs-dist/wasm/jbig2.wasm?url';
+import openjpegUrl from 'pdfjs-dist/wasm/openjpeg.wasm?url';
+import qcmsUrl from 'pdfjs-dist/wasm/qcms_bg.wasm?url';
+
 type PdfJs = typeof import('pdfjs-dist');
+
+export function pdfWasmUrl(): string {
+  const ordner = (u: string) => u.slice(0, u.lastIndexOf('/') + 1);
+  const a = ordner(jbig2Url);
+  if (ordner(openjpegUrl) !== a || ordner(qcmsUrl) !== a) throw new Error('PDF.js-Dekoder in verschiedenen Ordnern');
+  return new URL(a, location.href).href;
+}
 
 let pdfjsPromise: Promise<PdfJs> | null = null;
 export function ladePdfjs(): Promise<PdfJs> {
@@ -114,7 +125,7 @@ async function zeichnePdf(href: string): Promise<void> {
   seiten.textContent = en ? 'Loading …' : 'Lädt …';
   try {
     const lib = await ladePdfjs();
-    const dok = await lib.getDocument({ url: href }).promise;
+    const dok = await lib.getDocument({ url: href, wasmUrl: pdfWasmUrl() }).promise;
     seiten.textContent = '';
 
     const zielBreite = seiten.clientWidth || 320;
