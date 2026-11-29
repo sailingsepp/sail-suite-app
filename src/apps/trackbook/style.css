@@ -1442,6 +1442,23 @@ html:not(.nav-an) #tb-karte .tb-voraus-marke { opacity: .6; }
   background: var(--panel); color: var(--text); border: 1px solid var(--amber); font-size: 12px; font-weight: 700; line-height: 16px;
 }
 
+.tb-nav-ort { position: relative; }
+.tb-nav-ort-punkt {
+  position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--teal); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); box-sizing: border-box;
+}
+.tb-nav-ort-text {
+  position: absolute; left: 22px; top: 0; white-space: nowrap; padding: 1px 6px; border-radius: 6px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); font-size: 13px; font-weight: 700; line-height: 18px;
+}
+.tb-nav-ortsuche-feld { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.tb-nav-ortsuche-feld::placeholder { color: var(--muted); }
+.tb-nav-ortsuche-liste { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.tb-nav-ortsuche-liste .tb-nav-k { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.tb-nav-ortsuche-liste .tb-nav-k small { display: block; color: var(--muted); font-weight: 400; }
+.tb-nav-ort-gewaehlt { font-weight: 700; margin: 6px 0 2px; overflow-wrap: anywhere; }
+
 .tb-zielwetter { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 10px; margin: 0 0 14px; }
 .tb-zielwetter[hidden] { display: none; }
 .tb-zielwetter h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }

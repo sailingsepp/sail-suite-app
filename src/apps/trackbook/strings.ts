@@ -513,7 +513,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
  <b>Eigene Seekarte</b>: Land, Küste, Stege und Molen, Ortsflächen und Hauptstraßen an der Küste, ausgewiesene Ankerplätze, Namen von Häfen, Marinas, Orten, Inseln, Gipfeln und Kaps, Flugplätze mit ICAO-Kennung, Pisten und Windräder im Küstenstreifen von 20&nbsp;km, Fährlinien und Verkehrstrennungsgebiete aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), einmal die Woche je Revier vorgerechnet; ob ein Flugplatz METAR meldet, aus der Stationsliste des <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA Aviation Weather Center</a> (gemeinfrei), beim Vorrechnen; das METAR selbst beim Antippen des Flugplatzes von dort über den eigenen Server; Gipfel nach der Sichtweite 2,07&nbsp;·&nbsp;√h sm aus Bowditch, <i>The American Practical Navigator</i>, Art. 2202.<br>
  <b>Tiefen der Seekarte</b> (Tiefenlinien 5, 10, 20, 50 m, Einfärbung nach Tiefe): <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a> Digital Terrain Model 2024 (doi:10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>, einmal vorgerechnet; von EMODnet nicht zur Navigation freigegeben.<br>
  <b>Höhen der eigenen Seekarte</b> (Höhenschichten, Schummerung, Höhenlinien im Küstenstreifen): NASA Shuttle Radar Topography Mission (SRTM) Global 1 arc second, Version 3 (<a href="https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003" target="_blank" rel="noopener">SRTMGL1.003</a>). SRTM data (SRTMGL1V003) courtesy of the NASA EOSDIS Land Processes Distributed Active Archive Center (LP DAAC). Distributed by <a href="https://doi.org/10.5069/G9445JDF" target="_blank" rel="noopener">OpenTopography</a>. Einmal vorgerechnet.<br>
- <b>Ortsnamen</b>: <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> (OpenStreetMap-Daten, ODbL), für Ankerplätze und Häfen.<br>
+ <b>Ortsnamen</b>: <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> (OpenStreetMap-Daten, ODbL), für Ankerplätze und Häfen und das Werkzeug „Ortssuche“.<br>
  <b>Seegebiet / Zuständigkeit</b> (Feld „Revier" in Anlage 9): <a href="https://marineregions.org/" target="_blank" rel="noopener">Marine Regions</a> (VLIZ), CC&nbsp;BY. Eine wissenschaftliche Zusammenstellung, keine amtliche Grenzfestlegung.<br>
     <b>Meeresgebiete</b> (Logeintrag beim Wechsel, etwa „Ionisches Meer erreicht“): Grenzen nach <a href="https://iho.int/en/standards-and-specifications" target="_blank" rel="noopener">IHO S-23</a> „Limits of Oceans and Seas“ (3. Ausgabe 1953), als Flächen von <a href="https://marineregions.org/" target="_blank" rel="noopener">Marine Regions</a> (VLIZ, Ebene IHO Sea Areas), CC&nbsp;BY&nbsp;4.0; vereinfacht auf rund 1 km und am Gerät gespeichert.<br>
     <b>Meerengen und Kanäle</b> (Einfahrt, Ausfahrt, Querung, Entlang): Flächen <code>natural=strait</code> aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), abgerufen über Nominatim, vereinfacht auf rund 100 m; die Inselstraßen am Südrand der Ägäis nach OpenStreetMap und dem Gazetteer von Marine Regions.<br>
@@ -628,6 +628,18 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'nav.aufKurs': 'auf Kurs',
     'nav.w.route': 'Route',
     'nav.w.gehezu': 'Gehe zu',
+    'nav.w.ortssuche': 'Ortssuche',
+    'nav.t.ortssuche': 'Ortssuche',
+    'nav.ortPlatzhalter': 'Ort, Hafen oder Marina',
+    'nav.ortSucht': 'Suche …',
+    'nav.ortKeine': 'Keine Treffer',
+    'nav.ortFehler': 'Suche nicht erreichbar',
+    'nav.ortOhneNetz': 'Ohne Netz keine Ortssuche',
+    'nav.ortKarte': 'Auf Karte anzeigen',
+    'nav.ortRoute': 'Route dorthin',
+    'nav.ortGehezu': 'Gehe zu',
+    'nav.ortNeu': 'Andere Suche',
+    'nav.ortRouteErsetzt': 'Die aktive Route beenden und eine neue Route planen?',
     'nav.w.messen': 'Messen',
     'nav.w.chrono': 'Chrono', 'nav.chrono.timer': 'Timer', 'nav.chrono.stoppuhr': 'Stoppuhr',
     'nav.w.anker': 'Anker',
@@ -1391,7 +1403,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
  <b>Own nautical chart</b>: land, coastline, piers and moles, built-up areas and main roads along the coast, designated anchorages, names of harbours, marinas, towns, islands, peaks and capes, airfields with ICAO code, runways and wind turbines within 20&nbsp;km of the coast, ferry routes and traffic separation schemes from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), precomputed once a week per cruising area; whether an airfield reports METAR from the station list of the <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA Aviation Weather Center</a> (public domain), at precomputation; the METAR itself, when the airfield is tapped, from there through our own server; peaks by the visibility range 2.07&nbsp;·&nbsp;√h nm from Bowditch, <i>The American Practical Navigator</i>, Art. 2202.<br>
  <b>Chart depths</b> (depth contours 5, 10, 20, 50 m, depth shading): <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a> Digital Terrain Model 2024 (doi:10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>, precomputed once; not released for navigation by EMODnet.<br>
  <b>Elevation of the own chart</b> (layer tints, hill shading, contour lines in the coastal strip): NASA Shuttle Radar Topography Mission (SRTM) Global 1 arc second, version 3 (<a href="https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003" target="_blank" rel="noopener">SRTMGL1.003</a>). SRTM data (SRTMGL1V003) courtesy of the NASA EOSDIS Land Processes Distributed Active Archive Center (LP DAAC). Distributed by <a href="https://doi.org/10.5069/G9445JDF" target="_blank" rel="noopener">OpenTopography</a>. Precomputed once.<br>
- <b>Place names</b>: <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> (OpenStreetMap data, ODbL), for anchorages and harbours.<br>
+ <b>Place names</b>: <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> (OpenStreetMap data, ODbL), for anchorages and harbours and the “Find place” tool.<br>
  <b>Sea area / jurisdiction</b> (the "Region" field in Annex 9): <a href="https://marineregions.org/" target="_blank" rel="noopener">Marine Regions</a> (VLIZ), CC&nbsp;BY. A scientific compilation, not an official boundary determination.<br>
     <b>Sea areas</b> (log entry on a change, e.g. “Entered the Ionian Sea”): limits after <a href="https://iho.int/en/standards-and-specifications" target="_blank" rel="noopener">IHO S-23</a> “Limits of Oceans and Seas” (3rd edition 1953), as areas from <a href="https://marineregions.org/" target="_blank" rel="noopener">Marine Regions</a> (VLIZ, layer IHO Sea Areas), CC&nbsp;BY&nbsp;4.0; simplified to about 1 km and stored on the device.<br>
     <b>Straits and channels</b> (entered, left, crossed, along): <code>natural=strait</code> areas from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), retrieved via Nominatim, simplified to about 100 m; the island straits on the southern edge of the Aegean after OpenStreetMap and the Marine Regions gazetteer.<br>
@@ -1506,6 +1518,18 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'nav.aufKurs': 'on track',
     'nav.w.route': 'Route',
     'nav.w.gehezu': 'Go to',
+    'nav.w.ortssuche': 'Find place',
+    'nav.t.ortssuche': 'Find place',
+    'nav.ortPlatzhalter': 'Place, harbour or marina',
+    'nav.ortSucht': 'Searching …',
+    'nav.ortKeine': 'No results',
+    'nav.ortFehler': 'Search not available',
+    'nav.ortOhneNetz': 'No place search without a connection',
+    'nav.ortKarte': 'Show on chart',
+    'nav.ortRoute': 'Route there',
+    'nav.ortGehezu': 'Go to',
+    'nav.ortNeu': 'New search',
+    'nav.ortRouteErsetzt': 'End the active route and plan a new one?',
     'nav.w.messen': 'Measure',
     'nav.w.chrono': 'Chrono', 'nav.chrono.timer': 'Timer', 'nav.chrono.stoppuhr': 'Stopwatch',
     'nav.w.anker': 'Anchor',

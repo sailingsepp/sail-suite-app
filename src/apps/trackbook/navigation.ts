@@ -3,7 +3,7 @@ import { icon, type IconName } from '@/shell/icons';
 import { initModal } from '@/shell/modal';
 import { kursGrad, kursRw, nf, rwZeichen, uhrLtVon, hhmmInZone } from '@/core/time';
 import { leseZahl } from '@/core/kompendium';
-import { distNM } from '@/core/geo';
+import { distNM, bearingDeg } from '@/core/geo';
 import { vtgAnnaeherung, vtgFreigeben, type VtgGebiet } from '@/core/vtgNaehe';
 import { VTG_FLAECHEN, vtgInBox } from '@/core/messinaVtg';
 import { verkehrJetzt, namenJetzt, ladeSeekartenObjekte } from '@/data/seekartenObjekte';
@@ -35,8 +35,9 @@ import { STAATSNAMEN } from '@/briefing/seegebiet';
 import type { Zustand } from './aufzeichnung';
 import {
   setzeKartenklick, zeichneAktiveRoute, zeichnePlan, zeichneGefahren, zeichneMessung, zeichneMob,
-  zeichneAnkerVorschau, zeigePunkte, zeichneGriffe, zeichneUntiefe, type GriffAktionen,
+  zeichneAnkerVorschau, zeigePunkte, zeichneGriffe, zeichneUntiefe, zeichneOrtMarke, type GriffAktionen,
 } from './navkarte';
+import { sucheOrtsvorschlaege, type OrtsVorschlag } from '@/data/ortssuche';
 import { darfLoeschen, fuegeEin, loescheWegpunkt, verschiebe } from '@/core/routeBearbeiten';
 import { macheWischbar, wischZeile, type Wischliste } from '@/shell/wischListe';
 import { zielname } from '@/shell/zielname';
@@ -76,10 +77,10 @@ export interface NavAnbindung {
 }
 
 type Modus = 'log' | 'nav';
-type Werkzeug = 'route' | 'gehezu' | 'messen' | 'anker' | 'rueckweg' | 'wetter' | 'karten' | 'log' | 'chrono' | 'karte';
+type Werkzeug = 'route' | 'gehezu' | 'ortssuche' | 'messen' | 'anker' | 'rueckweg' | 'wetter' | 'karten' | 'log' | 'chrono' | 'karte';
 const WERKZEUGE: { w: Werkzeug; icon: IconName }[] = [
 
-  { w: 'route', icon: 'route' }, { w: 'gehezu', icon: 'zielpunkt' }, { w: 'wetter', icon: 'wind' }, { w: 'karte', icon: 'karten' },
+  { w: 'route', icon: 'route' }, { w: 'gehezu', icon: 'zielpunkt' }, { w: 'ortssuche', icon: 'lupe' }, { w: 'wetter', icon: 'wind' }, { w: 'karte', icon: 'karten' },
   { w: 'messen', icon: 'messen' }, { w: 'chrono', icon: 'stoppuhr' }, { w: 'anker', icon: 'anker' }, { w: 'rueckweg', icon: 'rueckweg' },
 ];
 
@@ -799,12 +800,19 @@ function zeichnePanel(): void {
   if (w === 'route' && route && !plan && wischtGerade()) return;
   if (w === 'route') html = route && !plan ? panelAktiv() : panelPlan();
   else if (w === 'gehezu') html = panelGeheZu();
+  else if (w === 'ortssuche') html = panelOrtssuche();
   else if (w === 'messen') html = panelMessen();
   else if (w === 'anker') html = panelAnker();
   else if (w === 'rueckweg') html = panelRueckweg();
   else if (w === 'wetter') { wetterPanel(inhalt, wetterAnbindung); return; }
   else html = panelKarten();
+
+  const fokus = document.activeElement instanceof HTMLInputElement && document.activeElement.dataset['ortssuche'] !== undefined;
   inhalt.innerHTML = html;
+  if (fokus) {
+    const feld = inhalt.querySelector<HTMLInputElement>('input[data-ortssuche]');
+    if (feld) { feld.focus(); feld.setSelectionRange(feld.value.length, feld.value.length); }
+  }
 }
 
 const knopf = (aktion: string, text: string, klasse = '', aus = false) =>
@@ -973,6 +981,103 @@ function panelGeheZu(): string {
     + `<p class="tb-nav-gehezu-punkt">${icon('zielpunkt')}<span>${esc(wort('nav.zielTippen'))}</span></p>`
     + nothafenHtml()
     + `<p class="tb-nav-leise">${esc(wort('nav.gehezuText'))}</p>${route ? `<p class="tb-nav-box orange">${esc(wort('nav.gehezuErsetzt'))}</p>` : ''}`;
+}
+
+const ORTSSUCHE_WARTEN_MS = 400;
+
+const ORTS_TRENNER = ', ';
+const orts = {
+  anfrage: '', treffer: [] as OrtsVorschlag[], laedt: false, fehler: false, gewaehlt: null as OrtsVorschlag | null,
+  uhr: 0, abbruch: null as AbortController | null,
+};
+function panelOrtssuche(): string {
+  setzeKartenklick(null);
+  zeigeHinweis(null);
+  const g = orts.gewaehlt;
+  if (g) {
+    const boot = an.position();
+    const abstand = boot ? `${nf(distNM(boot.lat, boot.lon, g.lat, g.lon), 1, sprache())} ${smEinheit()} · ${kursRw(bearingDeg(boot.lat, boot.lon, g.lat, g.lon), sprache())}` : '';
+    return `<p class="tb-nav-ort-gewaehlt">${esc(g.anzeige)}</p>`
+      + `<p class="tb-nav-leise">${esc([g.land, abstand].filter(Boolean).join(' · '))}</p>`
+      + `<div class="tb-nav-ortsuche-liste">${knopf('ortKarte', wort('nav.ortKarte'))}${knopf('ortRoute', wort('nav.ortRoute'))}`
+      + `${knopf('ortGehezu', wort('nav.ortGehezu'), 'primaer', !boot)}${knopf('ortNeu', wort('nav.ortNeu'))}</div>`
+      + (boot ? '' : `<p class="tb-nav-leise">${esc(wort('nav.keinePos'))}</p>`);
+  }
+  const status = !istOnline() ? wort('nav.ortOhneNetz')
+    : orts.laedt ? wort('nav.ortSucht')
+    : orts.fehler ? wort('nav.ortFehler')
+    : orts.anfrage.trim().length >= 3 && !orts.treffer.length ? wort('nav.ortKeine') : '';
+  return `<input type="text" inputmode="search" class="tb-nav-ortsuche-feld" data-ortssuche enterkeyhint="search" autocomplete="off"`
+    + ` placeholder="${esc(wort('nav.ortPlatzhalter'))}" aria-label="${esc(wort('nav.t.ortssuche'))}" value="${esc(orts.anfrage)}">`
+    + (status ? `<p class="tb-nav-leise" role="status">${esc(status)}</p>` : '')
+    + `<div class="tb-nav-ortsuche-liste">${orts.treffer.map((t, i) => {
+
+      const k = t.istOrt ? -1 : t.anzeige.indexOf(ORTS_TRENNER);
+      const [ort, name] = k >= 0 ? [t.anzeige.slice(0, k), t.anzeige.slice(k + ORTS_TRENNER.length)] : [t.anzeige, ''];
+      return `<button type="button" class="tb-nav-k" data-aktion="ort:${i}">${esc(name || ort)}<small>${esc([name ? ort : '', t.land].filter(Boolean).join(' · '))}</small></button>`;
+    }).join('')}</div>`;
+}
+function ortssucheEingabe(text: string): void {
+  orts.anfrage = text;
+  window.clearTimeout(orts.uhr);
+  orts.abbruch?.abort();
+  if (text.trim().length < 3) { orts.treffer = []; orts.laedt = false; orts.fehler = false; zeichnePanel(); return; }
+  orts.uhr = window.setTimeout(() => {
+    const ab = new AbortController();
+    orts.abbruch = ab;
+    orts.laedt = true;
+    orts.fehler = false;
+    zeichnePanel();
+    void sucheOrtsvorschlaege(text, ab.signal, 8, sprache()).then((t) => {
+      if (ab.signal.aborted || orts.anfrage !== text) return;
+      orts.treffer = t;
+    }).catch(() => {
+      if (!ab.signal.aborted) orts.fehler = true;
+    }).finally(() => {
+      if (orts.abbruch !== ab) return;
+      orts.laedt = false;
+      if (werkzeug === 'ortssuche') zeichnePanel();
+    });
+  }, ORTSSUCHE_WARTEN_MS);
+}
+
+function routeZumOrt(o: OrtsVorschlag): void {
+  const ziel = { lat: o.lat, lon: o.lon };
+  const name = o.anzeige;
+  const benenne = () => {
+    if (!plan) return;
+    plan.zielName = name;
+    const letzter = plan.punkte[plan.punkte.length - 1];
+    if (plan.punkte.length >= 2 && letzter) letzter.name = name;
+  };
+  schliesseWerkzeug();
+  werkzeug = 'route';
+  if (route && !window.confirm(wort('nav.ortRouteErsetzt'))) { werkzeug = 'ortssuche'; zeichneAlles(); return; }
+  if (route) navStopp();
+  werkzeug = 'route';
+  if (bootFuerPlan()) {
+    neuerPlan(false, false);
+    zielGetippt(ziel);
+    benenne();
+    zeichneAlles();
+    return;
+  }
+
+  plan = {
+    punkte: [], quelle: 'route', zielName: name, daten: null, pruefung: null, ohneWeg: false, rechnet: false,
+    flachste: null, meldung: null, startFest: true, startSucht: true,
+  };
+  const lauf = plan;
+  zeichneAlles();
+  void gpsEinmal().then((pos) => (pos ? startAusPosition(pos) : null)).catch(() => null).then((s) => {
+    lauf.startSucht = false;
+    if (plan !== lauf) return;
+    if (!s) { toast(wort('nav.startOhneGps')); zeichneAlles(); return; }
+    lauf.punkte = [{ ...s.punkt, name: wort(s.ausfahrt ? 'nav.ausfahrt' : 'nav.eigenePos') }];
+    zielGetippt(ziel);
+    benenne();
+    zeichneAlles();
+  });
 }
 
 let nothaefen: Nothafen[] = [];
@@ -1937,6 +2042,11 @@ export function initNavigation(anbindung: NavAnbindung): void {
     aktion(k.dataset['aktion']!);
   });
 
+  $('tb-nav-panel-inhalt')?.addEventListener('input', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el.dataset?.['ortssuche'] !== undefined) ortssucheEingabe(el.value);
+  });
+
   $('tb-nav-panel-inhalt')?.addEventListener('change', (e) => {
     const el = (e.target as Element).closest<HTMLInputElement>('input[data-feld]');
     if (!el) return;
@@ -1962,6 +2072,29 @@ export function initNavigation(anbindung: NavAnbindung): void {
 }
 
 function aktion(a: string): void {
+
+  if (a.startsWith('ort:')) {
+    orts.gewaehlt = orts.treffer[Number(a.slice('ort:'.length))] ?? null;
+    if (orts.gewaehlt) zeichneOrtMarke({ lat: orts.gewaehlt.lat, lon: orts.gewaehlt.lon, name: orts.gewaehlt.anzeige });
+    zeichnePanel();
+    return;
+  }
+  if (a === 'ortNeu') { orts.gewaehlt = null; zeichneOrtMarke(null); zeichnePanel(); return; }
+  if (a === 'ortKarte' && orts.gewaehlt) {
+    const o = orts.gewaehlt;
+    zeichneOrtMarke({ lat: o.lat, lon: o.lon, name: o.anzeige });
+    werkzeugZu();
+    zeigePunkte([{ lat: o.lat, lon: o.lon }]);
+    return;
+  }
+  if (a === 'ortRoute' && orts.gewaehlt) { const o = orts.gewaehlt; zeichneOrtMarke(null); routeZumOrt(o); return; }
+  if (a === 'ortGehezu' && orts.gewaehlt) {
+    const o = orts.gewaehlt;
+    zeichneOrtMarke(null);
+    werkzeugZu();
+    geheZuGetippt({ lat: o.lat, lon: o.lon }, o.anzeige);
+    return;
+  }
 
   if (a.startsWith('nothafen:')) {
     const h = nothaefen[Number(a.slice('nothafen:'.length))];

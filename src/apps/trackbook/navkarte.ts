@@ -25,6 +25,7 @@ let messEbene: L.LayerGroup | null = null;
 let mobEbene: L.LayerGroup | null = null;
 let ankerEbene: L.LayerGroup | null = null;
 let untiefeEbene: L.LayerGroup | null = null;
+let ortEbene: L.LayerGroup | null = null;
 let klick: ((p: Punkt) => void) | null = null;
 
 let klickArt: 'tipp' | 'punkt' = 'tipp';
@@ -39,6 +40,7 @@ function karte(): L.Map | null {
     ebene = L.layerGroup().addTo(k);
     gefahrEbene = L.layerGroup().addTo(k);
     untiefeEbene = L.layerGroup().addTo(k);
+    ortEbene = L.layerGroup().addTo(k);
     planEbene = L.layerGroup().addTo(k);
     messEbene = L.layerGroup().addTo(k);
     ankerEbene = L.layerGroup().addTo(k);
@@ -207,6 +209,16 @@ export function zeichneUntiefe(u: { lat: number; lon: number; text: string } | n
     interactive: false, keyboard: false, zIndexOffset: 500,
     icon: L.divIcon({ className: 'tb-nav-untiefe', html: `<span class="tb-nav-untiefe-raute"></span><span class="tb-nav-untiefe-text">${u.text}</span>`, iconSize: [20, 20], iconAnchor: [10, 10] }),
   }).addTo(untiefeEbene);
+}
+
+export function zeichneOrtMarke(o: { lat: number; lon: number; name: string } | null): void {
+  if (!karte() || !ortEbene) return;
+  ortEbene.clearLayers();
+  if (!o) return;
+  L.marker(ll(o), {
+    interactive: false, keyboard: false, zIndexOffset: 600,
+    icon: L.divIcon({ className: 'tb-nav-ort', html: `<span class="tb-nav-ort-punkt"></span><span class="tb-nav-ort-text">${escapeHtml(o.name)}</span>`, iconSize: [20, 20], iconAnchor: [10, 10] }),
+  }).addTo(ortEbene);
 }
 
 export interface MessZiehen {
