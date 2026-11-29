@@ -545,6 +545,8 @@ function zeichne(ctx: CanvasRenderingContext2D, x0: number, y0: number, z: numbe
 
 export interface Seekarte { ebene: L.GridLayer; neuZeichnen: () => void }
 
+const GELAENDE_WARTEN_MS = 150;
+
 const NOCHMAL_MS = [5_000, 20_000, 60_000];
 
 export function seekartenEbene(farben: () => KartenFarben, pane: string, netz: () => boolean = () => navigator.onLine,
@@ -576,7 +578,20 @@ export function seekartenEbene(farben: () => KartenFarben, pane: string, netz: (
       };
       maler.set(leinwand, male);
 
-      if (ausschnittStand(box) === 'bereit') male();
+      const warBereit = ausschnittStand(box) === 'bereit';
+      let erstesMalen: Promise<void> = Promise.resolve();
+      if (warBereit) {
+
+        const stufe = reliefStufe(z);
+        if (z >= RELIEF_AB_ZOOM && !farben().basis && hoehenStand(box, stufe).includes('L')) {
+          let gemalt = false;
+          let fertig: () => void = () => {};
+          erstesMalen = new Promise((ok) => { fertig = ok; });
+          const einmal = () => { if (gemalt) return; gemalt = true; male(); fertig(); };
+          const uhr = window.setTimeout(einmal, GELAENDE_WARTEN_MS);
+          void bereiteHoehenBilder(box, stufe).catch(() => false).then(() => { window.clearTimeout(uhr); einmal(); });
+        } else male();
+      }
       window.setTimeout(() => {
 
         leinwand.style.width = `${seite}px`; leinwand.style.height = `${seite}px`;
@@ -587,12 +602,13 @@ export function seekartenEbene(farben: () => KartenFarben, pane: string, netz: (
         if (ausschnittStand(box) === 'aussen') await kartenIndex(netz()).catch(() => null);
         if (ausschnittStand(box) === 'fehlt') await ladeLandImGebiet(box, netz()).catch(() => false);
         if (!leinwand.isConnected && leinwand.width === 0) return;
-        male();
+        if (!warBereit) male();
         if (ausschnittStand(box) !== 'fehlt') this.fire('load');
 
         if (z >= RELIEF_AB_ZOOM && !farben().basis && ausschnittStand(box) !== 'aussen') {
           await ladeHoehenImGebiet(box, netz()).catch(() => false);
           await bereiteHoehenBilder(box, reliefStufe(z)).catch(() => false);
+          await erstesMalen;
 
           if (leinwand.width && hoehenStand(box, reliefStufe(z)) !== gemaltMit) male();
         }

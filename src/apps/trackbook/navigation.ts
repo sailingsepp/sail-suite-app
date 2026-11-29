@@ -47,7 +47,7 @@ import { grenzenEntlang, fortschrittSm, grenzStand, type Grenzuebergang } from '
 import { zoneAn, warneGrenzeVoraus, loggeGrenze } from './seegrenze';
 import { istOnline } from './netz';
 import { seekartenNamen } from '@/map/seekartenNamen';
-import { zentriere, seezeichenAn, setzeSeezeichen, sichtbarerAusschnitt, karteZiehenNeu, karteObjekt, seekarteObjekt, kartenWinkel, radarObjekt, luftbildObjekt, kartenStil, setzeKartenStil } from './karte';
+import { zentriere, folgeNicht, seezeichenAn, setzeSeezeichen, sichtbarerAusschnitt, karteZiehenNeu, karteObjekt, seekarteObjekt, kartenWinkel, radarObjekt, luftbildObjekt, kartenStil, setzeKartenStil } from './karte';
 import { oeffneSeewetter } from './seewetter';
 import { stoppeTon } from './ton';
 import { sage, verwirf } from './ansage';
@@ -2116,6 +2116,8 @@ function aktion(a: string): void {
     const o = orts.gewaehlt;
     zeichneOrtMarke({ lat: o.lat, lon: o.lon, name: o.anzeige });
     werkzeugZu();
+
+    folgeNicht();
     zeigePunkte([{ lat: o.lat, lon: o.lon }]);
     return;
   }
