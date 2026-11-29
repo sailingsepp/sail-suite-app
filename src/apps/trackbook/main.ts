@@ -415,13 +415,13 @@ function zeichne(z: Zustand): void {
   }
 
   const ohneFahrt = z.betriebsart === 'gestoppt';
-  for (const id of ['btn-wetter-zeile', 'btn-ais-zeile', 'btn-eintrag', 'btn-foto']) {
+  for (const id of ['btn-wetter-zeile', 'btn-ais-zeile', 'btn-eintrag']) {
     const knopf = $(id) as HTMLButtonElement | null;
     if (knopf) knopf.disabled = ohneFahrt;
   }
 
-  const albumKnopf = $('btn-foto-album') as HTMLButtonElement | null;
-  if (albumKnopf) albumKnopf.disabled = istNurLesen();
+  const fotoKnopf = $('btn-foto') as HTMLButtonElement | null;
+  if (fotoKnopf) fotoKnopf.disabled = istNurLesen();
   const antriebKnopf = $('btn-antrieb') as HTMLButtonElement | null;
   if (antriebKnopf) {
     antriebKnopf.disabled = z.betriebsart !== 'laeuft';

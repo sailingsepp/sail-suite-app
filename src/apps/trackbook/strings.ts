@@ -163,8 +163,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'eintrag.abbrechen': 'Verwerfen',
 
     'btn.foto': 'Foto',
-    'btn.album': 'Album',
-    'foto.albumLaeuft': 'Fotos aus dem Album: {n} werden gelesen …',
+    'foto.albumLaeuft': 'Fotos: {n} werden gelesen …',
     'foto.albumNeu': 'Ins Log eingetragen: {n}',
     'foto.albumDoppelt': 'schon im Log: {n}',
     'foto.albumOhneZeit': 'ohne Aufnahmezeit: {n}',
@@ -1022,8 +1021,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'eintrag.abbrechen': 'Discard',
 
     'btn.foto': 'Photo',
-    'btn.album': 'Album',
-    'foto.albumLaeuft': 'Photos from the album: reading {n} …',
+    'foto.albumLaeuft': 'Photos: reading {n} …',
     'foto.albumNeu': 'Added to the log: {n}',
     'foto.albumDoppelt': 'already in the log: {n}',
     'foto.albumOhneZeit': 'no capture time: {n}',

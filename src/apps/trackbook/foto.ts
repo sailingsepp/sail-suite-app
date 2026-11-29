@@ -88,16 +88,30 @@ export function initFoto(
     feld?.click();
   });
 
+  const FRISCH_MS = 10 * 60_000;
   feld?.addEventListener('change', () => {
-    const datei = feld.files?.[0];
-    if (!datei) return;
-    void nimmAuf(datei);
+    const dateien = [...(feld.files ?? [])];
     feld.value = '';
+    if (!dateien.length) return;
+    void (async () => {
+      if (dateien.length === 1 && fahrtJetzt()) {
+        const zeit = await exifZeit(dateien[0]!);
+        const jetzt = Date.now();
+        if (zeit === null) { await nimmAuf(dateien[0]!); return; }
+        if (zeit <= jetzt + 60_000 && jetzt - zeit <= FRISCH_MS) { await nimmAuf(dateien[0]!, zeit); return; }
+      }
+      await ausAlbum(dateien);
+    })();
   });
 
-  async function nimmAuf(datei: File): Promise<void> {
+  async function nimmAuf(datei: File, exifT?: number): Promise<void> {
     const ziel = fahrtJetzt();
     if (!ziel) return;
+
+    if (exifT !== undefined && (await ladeEintraege(ziel.id)).some((e) => e.art === 'foto' && e.t === exifT)) {
+      meldung(wort('foto.albumNeu').replace('{n}', '0') + ' · ' + wort('foto.albumDoppelt').replace('{n}', '1'), true);
+      return;
+    }
     const stand = $('tb-foto-stand');
     const zeigeStand = (text: string, warnung = false) => {
       if (!stand) return;
@@ -115,7 +129,7 @@ export function initFoto(
         return;
       }
 
-      const t = aufnahmeZeit(datei.lastModified, Date.now());
+      const t = exifT ?? aufnahmeZeit(datei.lastModified, Date.now());
       const ort = ortZu(t) ?? ziel.position;
       const bild: Bild = {
         id: bildKennung(t), fahrt: ziel.id, t, blob, breite, hoehe, bytes: blob.size,
@@ -153,16 +167,15 @@ export function initFoto(
   };
   const fotoModal = fotoModalEl ? initModal(fotoModalEl, schliesse) : null;
 
-  const albumFeld = $('in-foto-album') as HTMLInputElement | null;
-  $('btn-foto-album')?.addEventListener('click', () => {
-    if (albumFeld) albumFeld.value = '';
-    albumFeld?.click();
-  });
-  albumFeld?.addEventListener('change', () => {
-    const dateien = [...(albumFeld.files ?? [])];
-    albumFeld.value = '';
-    if (dateien.length) void ausAlbum(dateien);
-  });
+  async function exifZeit(datei: File): Promise<number | null> {
+    try {
+      const exif = liesExif(await datei.slice(0, 256 * 1024).arrayBuffer());
+      if (!exif.aufnahme) return null;
+      return Math.round(exifZeitpunkt(exif.aufnahme, Intl.DateTimeFormat().resolvedOptions().timeZone) / 1000) * 1000;
+    } catch {
+      return null;
+    }
+  }
 
   async function ausAlbum(dateien: File[]): Promise<void> {
     const zahl = { neu: 0, ohneZeit: 0, ohneFahrt: 0, doppelt: 0, fehler: 0 };

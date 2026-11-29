@@ -619,7 +619,7 @@ function chronoBaumInhalt(): string {
   ).join('');
 }
 
-const LOG_KNOEPFE = ['btn-eintrag', 'btn-foto', 'btn-foto-album', 'btn-ais-zeile', 'btn-wetter-zeile', 'btn-wachwechsel'];
+const LOG_KNOEPFE = ['btn-eintrag', 'btn-foto', 'btn-ais-zeile', 'btn-wetter-zeile', 'btn-wachwechsel'];
 function logBaumInhalt(): string {
   return LOG_KNOEPFE.map((id) => {
     const el = $(id) as HTMLButtonElement | null;
