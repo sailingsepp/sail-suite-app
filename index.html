@@ -663,7 +663,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyagebook" title="Version 5.2.8">v5.2.8</span>
+          <span class="app-version" data-app="voyagebook" title="Version 5.2.9">v5.2.9</span>
         </span>
       </a>
     </li>
@@ -694,7 +694,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyageplan" title="Version 5.6.2">v5.6.2</span>
+          <span class="app-version" data-app="voyageplan" title="Version 5.6.3">v5.6.3</span>
         </span>
       </a>
     </li>
@@ -722,7 +722,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="coursecast" title="Version 5.12.3">v5.12.3</span>
+          <span class="app-version" data-app="coursecast" title="Version 5.12.4">v5.12.4</span>
         </span>
       </a>
     </li>
@@ -757,7 +757,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="trackbook" title="Version 6.18.1">v6.18.1</span>
+          <span class="app-version" data-app="trackbook" title="Version 6.18.2">v6.18.2</span>
         </span>
       </a>
     </li>
@@ -2194,6 +2194,7 @@
       emailUngueltig: 'Die E-Mail-Adresse sieht nicht gültig aus.',
       nichtsGeaendert: 'Es ist nichts zu ändern: Neues Passwort oder neue E-Mail eintragen.',
       passwortGeaendert: 'Das Passwort ist geändert. Andere Geräte, auf denen das Konto angemeldet war, sind abgemeldet.',
+      googleNachPasswortGetrennt: 'Die Google-Anmeldung ist getrennt. Im Kontomenü lässt sie sich wieder verknüpfen.',
       emailLinkGesendet: 'An die eingetragene Adresse ist ein Bestätigungslink unterwegs. Sie gilt, sobald du ihn öffnest (24 Stunden lang). Keine Mail da? Im Spam-Ordner nachsehen.',
       emailLinkFehler: 'Die Bestätigungsmail ließ sich gerade nicht senden. Bitte später erneut versuchen.',
       emailKeine: 'Noch keine Konto-E-Mail hinterlegt: Ein Link aus „Passwort vergessen“ ginge an die E-Mail im Profil.',
@@ -2277,6 +2278,7 @@
       emailUngueltig: 'The email address does not look valid.',
       nichtsGeaendert: 'Nothing to change: enter a new password or a new email.',
       passwortGeaendert: 'Your password has been changed. Other devices that were signed in to the account have been signed out.',
+      googleNachPasswortGetrennt: 'Google sign-in has been unlinked. You can link it again in the account menu.',
       emailLinkGesendet: 'A confirmation link is on its way to the address entered. It applies once you open the link (valid for 24 hours). No email? Check your spam folder.',
       emailLinkFehler: 'The confirmation email could not be sent right now. Please try again later.',
       emailKeine: 'No account email on file yet: a link from “Forgot password” would go to the email in your profile.',
@@ -3033,6 +3035,7 @@
         if (!j) return;
         var teile = [];
         if (j.passwortGeaendert) teile.push(TEXT('passwortGeaendert'));
+        if (j.googleGetrennt) teile.push(TEXT('googleNachPasswortGetrennt'));
         if (emailNeu) teile.push(TEXT(j.emailBestaetigungGesendet ? 'emailLinkGesendet' : 'emailLinkFehler'));
         meldung(teile.join(' '));
       })
