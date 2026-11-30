@@ -16,6 +16,10 @@ const SIRENE_DAUER_S = 3.6;
 
 const SIRENE_WIEDERHOLUNG_MS = 8_000;
 
+const STILLE = alsWav(new Int16Array(800));
+
+const echteQuelle = new WeakMap<HTMLAudioElement, string>();
+
 let element: HTMLAudioElement | null = null;
 let sireneElement: HTMLAudioElement | null = null;
 let frei = false;
@@ -28,6 +32,9 @@ const uebernommen = new WeakSet<HTMLAudioElement>();
 
 function abspielen(a: HTMLAudioElement): void {
   uebernommen.add(a);
+
+  const q = echteQuelle.get(a);
+  if (q && a.src !== q) a.src = q;
   a.muted = false;
   a.currentTime = 0;
   a.volume = 1;
@@ -119,7 +126,15 @@ export function entsperreTon(): void {
   if (!elemente.length) { frei = true; return; }
   for (const a of elemente) {
 
+    if (!echteQuelle.has(a)) echteQuelle.set(a, a.src);
+    const echt = echteQuelle.get(a)!;
+    if (echt !== STILLE) a.src = STILLE;
     a.muted = true;
+    const zurueck = (): void => {
+      if (uebernommen.has(a)) return;
+      if (a.src !== echt) a.src = echt;
+      a.muted = false;
+    };
     void a.play().then(() => {
       entsperrt.add(a);
       if (elemente.every((e) => entsperrt.has(e))) frei = true;
@@ -127,10 +142,10 @@ export function entsperreTon(): void {
       if (uebernommen.has(a)) return;
       a.pause();
       a.currentTime = 0;
-      a.muted = false;
+      zurueck();
     }).catch(() => {
 
-      if (!uebernommen.has(a)) a.muted = false;
+      zurueck();
     });
   }
 }
@@ -290,7 +305,6 @@ export function stoppeTimerton(): void {
 }
 
 let sprachElement: HTMLAudioElement | null = null;
-const STILLE = alsWav(new Int16Array(400));
 function holeSprache(): HTMLAudioElement {
   if (sprachElement) return sprachElement;
   sprachElement = new Audio(STILLE);
