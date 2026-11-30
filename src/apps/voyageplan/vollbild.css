@@ -89,6 +89,9 @@ main.vp > #vp-laedt, main.vp > .vp-hinweis-block { max-width: 720px; margin: 18p
   box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
 }
 .vp-karten-tipp[hidden], .vp-pille[hidden] { display: none; }
+
+.vp-kartenfeld:has(.search-control:focus-within) .vp-karten-tipp,
+.vp-kartenfeld:has(.search-results:not([hidden])) .vp-karten-tipp { display: none; }
 .vp-tipp-punkt { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--teal); flex: none; box-sizing: border-box; }
 
 .vp-legende-eintrag { display: flex; align-items: center; gap: 8px; }
