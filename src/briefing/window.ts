@@ -139,7 +139,7 @@ function satzFuerEn(
     if (hart) {
       return spaeter
         ? `From ${uhr} onward you should no longer depart: by then ${grund}.`
-        : `Do not depart before ${uhr}: by then ${grund}.`;
+        : `Do not depart at ${uhr} or earlier: until then ${grund}.`;
     }
 
     return spaeter
@@ -162,7 +162,7 @@ function satzFuer(
     if (hart) {
       return spaeter
         ? `Ab ${uhr} sollte nicht mehr abgelegt werden: dann ${grund}.`
-        : `Bis ${uhr} sollte nicht abgelegt werden: dann ${grund}.`;
+        : `Bis ${uhr} sollte nicht abgelegt werden: bis dahin ${grund}.`;
     }
 
     return spaeter
@@ -185,9 +185,15 @@ export function whyNot(best: Ablegezeit, other: Ablegezeit | null, spaeter: bool
 }
 
 function trendGrund(best: Ablegezeit, byTime: Ablegezeit[], spaeter: boolean, sprache: Sprache = 'de'): { grund: string; zeit: Date } | null {
-  const rand = spaeter ? byTime[byTime.length - 1]! : byTime[0]!;
-  const grund = grundFuer(best, rand, sprache);
-  return grund === null ? null : { grund, zeit: rand.departure };
+
+  const aussen = spaeter
+    ? byTime.filter((r) => r.departure > best.departure)
+    : byTime.filter((r) => r.departure < best.departure).reverse();
+  for (const r of aussen) {
+    const grund = grundFuer(best, r, sprache);
+    if (grund !== null) return { grund, zeit: r.departure };
+  }
+  return null;
 }
 
 function trendSatz(rand: { grund: string; zeit: Date } | null, sprache: Sprache = 'de', bezug: Date | null = null): string | null {
@@ -222,15 +228,25 @@ function spielraumSatz(best: Ablegezeit, byTime: Ablegezeit[], sprache: Sprache 
   if (!ersteUnfahrbar) return null;
   const min = Math.round((ersteUnfahrbar.departure.getTime() - best.departure.getTime()) / 60000);
   if (min > SPIELRAUM_KNAPP_MIN) return null;
+
+  const davor = [...byTime].reverse().find((r) => r.departure < best.departure && istUnfahrbar(r));
+  const beidseitig = !!davor && Math.round((best.departure.getTime() - davor.departure.getTime()) / 60000) <= SPIELRAUM_KNAPP_MIN;
+  if (beidseitig) {
+    return sprache === 'en'
+      ? `<b class="warn-text">Little margin:</b> at ${uhrLt(davor!.departure)} and at ${uhrLt(ersteUnfahrbar.departure)} the passage is beyond the set limits. `
+        + 'The recommendation lies in a narrow gap between them, and the forecast does not pin down such transitions to the quarter hour.'
+      : `<b class="warn-text">Wenig Spielraum:</b> Um ${uhrLt(davor!.departure)} und um ${uhrLt(ersteUnfahrbar.departure)} liegt die Fahrt jenseits der eingestellten Grenzwerte. `
+        + 'Die Empfehlung liegt in einer schmalen Lücke dazwischen, und die Vorhersage trifft solche Übergänge nicht auf die Viertelstunde genau.';
+  }
   if (sprache === 'en') {
-    return `<b class="warn-text">Little margin:</b> Only ${dauerText(min, 'en')} lies between the recommendation and `
+    return `<b class="warn-text">Little margin:</b> only ${dauerText(min, 'en')} lies between the recommendation and `
       + `${uhrLt(ersteUnfahrbar.departure)}. Delaying departure means sailing in conditions beyond the set limits`
-      + ', and the forecast does not pin down such transitions to the quarter hour anyway.';
+      + ', and the forecast does not pin down such transitions to the quarter hour.';
   }
 
   return `<b class="warn-text">Wenig Spielraum:</b> Zwischen der Empfehlung und ${uhrLt(ersteUnfahrbar.departure)} `
     + `liegt nur ${dauerText(min)}. Verzögert sich das Ablegen, fällt die Fahrt in Bedingungen jenseits der `
-    + 'eingestellten Grenzwerte, und die Vorhersage trifft solche Übergänge ohnehin nicht auf die Viertelstunde genau.';
+    + 'eingestellten Grenzwerte, und die Vorhersage trifft solche Übergänge nicht auf die Viertelstunde genau.';
 }
 
 export function windowText(best: Ablegezeit, w: Ablegefenster, sprache: Sprache = 'de'): string[] {

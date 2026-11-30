@@ -1,10 +1,9 @@
 import { aktuelleSprache, aufSprachwechsel } from './sprache';
+import { icon } from './icons';
 import { tourSchritte } from './strings';
 import { SCHLUESSEL } from './speicherschluessel';
 
 const STORAGE_KEY = SCHLUESSEL.tourGesehen;
-
-const ICONS = ['⛵', '🗺️', '⚓', '📋', '🧭', '⚠️'];
 
 function schonGesehen(): boolean {
   return localStorage.getItem(STORAGE_KEY) === '1';
@@ -29,7 +28,7 @@ function rendere(): void {
   const schritt = schritte[schrittIndex];
   if (!schritt) return;
 
-  modal.querySelector('.tour-icon')!.textContent = ICONS[schrittIndex] ?? '⛵';
+  modal.querySelector('.tour-icon')!.innerHTML = icon(schritt.symbol ?? 'segel');
   modal.querySelector('.tour-schritt')!.textContent =
     `${schrittIndex + 1} / ${schritte.length}`;
   modal.querySelector('.tour-titel')!.textContent = schritt.titel;

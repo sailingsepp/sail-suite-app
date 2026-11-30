@@ -199,7 +199,7 @@ function localWindVollDe(b: LokalwindLage, monat: number, syn?: Synoptik | null)
 
       const boeenVorsatz = boraBoeen
         ? `Das Modell zeigt im Mittel nur ${nf(v, 0)} kn, aber Böen bis ${nf(b.maxGust!, 0)} kn `
-          + `(Böenfaktor ${nf(gf, 1)}) aus Nord bis Ostnordost. Genau diese Böigkeit ist das Kennzeichen `
+          + `aus Nord bis Ostnordost. Genau diese Böigkeit ist das Kennzeichen `
           + `der Bora, und unter Land kann sie deutlich kräftiger wehen, als das Modell zeigt. `
         : '';
 
@@ -218,9 +218,11 @@ function localWindVollDe(b: LokalwindLage, monat: number, syn?: Synoptik | null)
         + `gleichmäßiger, aber die See wird mit jeder Meile seewärts ruppiger. Die `
         + `italienische Küste ist kein Ausweg: dort steht grobe See mit Legerwall-Gefahr bei `
         + `lebhaftem Nordwind.`
-        + ` Typische Dauer zwei, höchstens drei Tage; im Sommer bleibt es manchmal bei einem Tag und `
-        + `kaum mehr als 5 Beaufort (Borino). In Mai, September und Oktober sind längere Perioden mit `
-        + `schweren Sturmböen möglich.`
+
+        + ` Typische Dauer zwei, höchstens drei Tage`
+        + (monat >= 6 && monat <= 8 ? `; im Sommer bleibt es manchmal bei einem Tag und kaum mehr als 5 Beaufort (Borino).`
+          : monat === 5 || monat === 9 || monat === 10 ? `. In Mai, September und Oktober sind längere Perioden mit schweren Sturmböen möglich.`
+            : `. Im Winterhalbjahr weht sie am heftigsten.`)
         + (ausserhalbFenster
           ? ` Zur Tageszeit: Die Bora weht zu Beginn des Ausbruchs am stärksten, vor allem in der `
             + `folgenden Nacht und am Morgen darauf; zwischen 1100 und 1700 LT lässt sie oft nach. `
@@ -522,7 +524,7 @@ function localWindVollDe(b: LokalwindLage, monat: number, syn?: Synoptik | null)
   if ((inBox(lat, lon, 34.5, 40.0, 12.0, 22.5) && imMeer(lat, lon, '28f'))) {
     if (inArc(d, 20, 100) && v >= 12) {
       const westen = lon < 17.5;
-      return { key: 'Gregale', text: `<b>Gregale</b>: Nordost passt zu einer Schlechtwetterlage mit hohem Druck über `
+      return { key: 'Gregale', text: `<b>Gregale</b>: Nordost passt zu hohem Druck über `
         + `Mitteleuropa und dem Balkan und tiefem Druck weiter im Süden des Mittelmeers. Typisch sind `
         + `4 bis 5 Beaufort über zwei bis drei Tage, und es ist verhältnismäßig kühl für die Jahreszeit.`
         + (westen
@@ -583,7 +585,7 @@ function localWindVollEn(b: LokalwindLage, monat: number, syn?: Synoptik | null)
       const ausserhalbFenster = hatZeit && (stunde < 11 || stunde >= 17);
       const boeenVorsatz = boraBoeen
         ? `The model shows only ${nf(v, 0, 'en')} kn mean wind, but gusts to ${nf(b.maxGust!, 0, 'en')} kn `
-          + `(gust factor ${nf(gf, 1, 'en')}) from north to east-north-east. Exactly this gustiness is the `
+          + `from north to east-north-east. Exactly this gustiness is the `
           + `hallmark of the Bora, and close to land it can blow markedly harder than the model shows. `
         : '';
       return { key: 'Bora', text: boeenVorsatz + `<b>Bora</b>: direction${heftig ? ' and gustiness' : ''} match the katabatic wind `
@@ -598,9 +600,10 @@ function localWindVollEn(b: LokalwindLage, monat: number, syn?: Synoptik | null)
         + `leaves no notable sea. Further out it blows weaker and steadier, but the sea gets rougher mile by `
         + `mile offshore. The Italian coast is no way out: a rough sea with `
         + `lee-shore danger awaits there in brisk northerlies.`
-        + ` Typical duration two, at most three days; in summer it sometimes stays at just one day and `
-        + `barely more than Force 5 (borino). In May, September and October, longer spells with severe `
-        + `storm gusts are possible.`
+        + ` Typical duration two, at most three days`
+        + (monat >= 6 && monat <= 8 ? `; in summer it sometimes stays at just one day and barely more than Force 5 (borino).`
+          : monat === 5 || monat === 9 || monat === 10 ? `. In May, September and October, longer spells with severe storm gusts are possible.`
+            : `. In the winter half of the year it blows hardest.`)
         + (ausserhalbFenster
           ? ` On timing: the Bora blows strongest at the start of the outbreak, especially the following `
             + `night and the next morning; between 1100 and 1700 LT it often eases. A `
@@ -895,7 +898,7 @@ function localWindVollEn(b: LokalwindLage, monat: number, syn?: Synoptik | null)
   if ((inBox(lat, lon, 34.5, 40.0, 12.0, 22.5) && imMeer(lat, lon, '28f'))) {
     if (inArc(d, 20, 100) && v >= 12) {
       const westen = lon < 17.5;
-      return { key: 'Gregale', text: `<b>Gregale</b>: north-east matches a spell of bad weather with `
+      return { key: 'Gregale', text: `<b>Gregale</b>: north-east matches `
         + `high pressure over central Europe and the Balkans and low pressure further south in the `
         + `Mediterranean. Typical is Force 4 to 5 over two to three days, and it runs comparatively cool `
         + `for the season.`

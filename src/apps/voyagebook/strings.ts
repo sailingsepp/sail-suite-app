@@ -918,52 +918,64 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 export const TOUR_STEPS: Record<Sprache, TourSchritt[]> = {
   de: [
     {
+      symbol: 'segel',
       titel: 'Willkommen bei TörnBuch',
       text: 'Hier legst du Törns an und lädst deine Crew ein. Die Crewliste entsteht von selbst aus den Profilen.',
     },
     {
+      symbol: 'stift',
       titel: 'Törn anlegen',
       text: 'Name, Start- und Endpunkt und der Zeitraum reichen zum Start. Beim Startpunkt genügt die Gegend: den Liegeplatz wählst du danach aus der Liste, und das Revier ergibt sich daraus.',
     },
     {
+      symbol: 'anker',
       titel: 'Der aktive Törn',
       text: '„Als aktiven Törn setzen“ macht ihn für die ganze Suite verbindlich: Die Törnplanung plant für ihn, die Tagesplanung übernimmt Schiff und Crew-Erfahrung, TörnNavLog zeichnet für ihn auf.',
     },
     {
+      symbol: 'person',
       titel: 'Crew einladen',
       text: 'Leg ein Crewmitglied an und schick den Einladungslink per WhatsApp oder E-Mail. Wer auf der Crewliste steht, übernimmt in TörnNavLog eine Wache, ohne sich extra anzumelden.',
     },
     {
+      symbol: 'dokument',
       titel: 'Statistik und Dokumente',
       text: 'Im Reiter „Logbuch“ stehen die Fahrten der ganzen Crew, auf jedem Gerät: Kennzahlen, Etappen, Motor und Diesel. Daraus entstehen Tagesblatt, Meilennachweis und nach dem Törn der Törnbericht, den du per Knopf an die Crew schicken kannst.',
     },
     {
+      symbol: 'zahnrad',
       titel: 'Dein Profil',
       text: 'Name, Kontakt und Ausweisdaten im Profil (Menü rechts oben) füllen die Crewliste für die Hafenbehörde. Jedes Feld ist freiwillig; die E-Mail-Adresse braucht es für Nachrichten, Warnungen und den Törnbericht.',
     },
   ],
   en: [
     {
+      symbol: 'segel',
       titel: 'Welcome to VoyageBook',
       text: 'This is where you create voyages and invite your crew. The crew list assembles itself from their profiles.',
     },
     {
+      symbol: 'stift',
       titel: 'Create a voyage',
       text: 'A name, start and end point and the date range are enough to begin. For the start point a rough area will do: you pick the berth from the list afterwards, and the sailing area follows from it.',
     },
     {
+      symbol: 'anker',
       titel: 'The active voyage',
       text: '“Set as active voyage” makes it binding for the whole suite: VoyagePlan plans for it, CourseCast takes over boat and crew experience, SailPilot records for it.',
     },
     {
+      symbol: 'person',
       titel: 'Invite the crew',
       text: 'Add a crew member and send the invitation link via WhatsApp or email. Anyone on the crew list can take a watch in SailPilot without signing in separately.',
     },
     {
+      symbol: 'dokument',
       titel: 'Statistics and documents',
       text: 'The “Log” tab holds the legs of the whole crew, on every device: key figures, legs, engine and diesel. From there come the log sheet, the mile record and, after the voyage, the voyage report, which one button sends to the crew.',
     },
     {
+      symbol: 'zahnrad',
       titel: 'Your profile',
       text: 'Name, contact and ID details in your profile (account menu at the top right) fill the crew list for the port authority. Every field is optional; the email address is needed for messages, warnings and the voyage report.',
     },

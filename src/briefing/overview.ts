@@ -139,7 +139,7 @@ export function describeRevierWetter(
     const w = startPunkt.hourly.cloud_cover ? startPunkt.idxs.map((i) => startPunkt.hourly.cloud_cover![i]).filter((v): v is number => v != null) : [];
     return w.length ? avg(w) : null;
   })();
-  const grosswetter = describeGrosswetterlage(druckanalyse ?? null, meanDir, sprache, wolkenMittel === null || wolkenMittel < 60);
+  const grosswetter = describeGrosswetterlage(druckanalyse ?? null, meanDir, sprache, wolkenMittel === null || wolkenMittel < 60, maxAnz);
   if (grosswetter) satz += ` ${grosswetter}`;
 
   const startHourly = startPunkt.hourly;

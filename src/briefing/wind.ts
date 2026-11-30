@@ -87,18 +87,23 @@ export function boeigRuppig(b: Ablegezeit): boolean {
   return boeenfaktorSatz(b) && beaufort(anzeigeKn(b.maxGust)) >= 5;
 }
 
+export function boeenfaktorAnzeige(b: Pick<Ablegezeit, 'gustFactor' | 'gustFactorWind' | 'gustFactorGust'>): number {
+  const w = anzeigeKn(b.gustFactorWind), g = anzeigeKn(b.gustFactorGust);
+  return w > 0 && g > 0 ? g / w : b.gustFactor;
+}
+
 export function describeBoeenfaktor(b: Ablegezeit, sprache: Sprache = 'de'): string | null {
   if (!boeenfaktorSatz(b)) return null;
   const ruppig = boeigRuppig(b);
   if (sprache === 'en') {
     const paar = b.gustFactorWind > 0
       ? ` (at the gustiest point ${nf(b.gustFactorWind, 0, 'en')} kn mean, ${nf(b.gustFactorGust, 0, 'en')} kn gusts)` : '';
-    return `The gust factor reaches ${nf(b.gustFactor, 1, 'en')}${paar}. Gusts run well above the mean wind, ${ruppig ? 'expect it to feel rough' : 'but stay below force 5'}.`;
+    return `The gust factor reaches ${nf(boeenfaktorAnzeige(b), 1, 'en')}${paar}. Gusts run well above the mean wind, ${ruppig ? 'expect it to feel rough' : 'but stay below force 5'}.`;
   }
   const paar = b.gustFactorWind > 0
     ? ` (an der böigsten Stelle ${nf(b.gustFactorWind, 0)} kn Mittelwind, ${nf(b.gustFactorGust, 0)} kn Böen)` : '';
 
-  return `Der Böenfaktor erreicht ${nf(b.gustFactor, 1)}${paar}. Die Böen fallen deutlich stärker aus als der Mittelwind, ${ruppig ? 'es wird ruppig' : 'bleiben aber unter 5 Bft'}.`;
+  return `Der Böenfaktor erreicht ${nf(boeenfaktorAnzeige(b), 1)}${paar}. Die Böen fallen deutlich stärker aus als der Mittelwind, ${ruppig ? 'es wird ruppig' : 'bleiben aber unter 5 Bft'}.`;
 }
 
 export function describeWind(b: Ablegezeit, sprache: Sprache = 'de'): string {

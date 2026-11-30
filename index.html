@@ -663,7 +663,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyagebook" title="Version 5.2.6">v5.2.6</span>
+          <span class="app-version" data-app="voyagebook" title="Version 5.2.7">v5.2.7</span>
         </span>
       </a>
     </li>
@@ -694,7 +694,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyageplan" title="Version 5.5.4">v5.5.4</span>
+          <span class="app-version" data-app="voyageplan" title="Version 5.5.5">v5.5.5</span>
         </span>
       </a>
     </li>
@@ -722,7 +722,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="coursecast" title="Version 5.11.0">v5.11.0</span>
+          <span class="app-version" data-app="coursecast" title="Version 5.11.1">v5.11.1</span>
         </span>
       </a>
     </li>
@@ -757,7 +757,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="trackbook" title="Version 6.14.5">v6.14.5</span>
+          <span class="app-version" data-app="trackbook" title="Version 6.14.6">v6.14.6</span>
         </span>
       </a>
     </li>
@@ -1154,9 +1154,10 @@
         <p><b>AIS und Wetterstationen in der Nähe:</b> Für die AIS-Schiffe im Umkreis und das Laufband
  der Wetterstationen schickt TörnNavLog die aktuelle Position an diesen Server, ohne Kontodaten. Er
  antwortet mit den Schiffen aus seiner Verbindung zu aisstream.io bzw. mit den Messwerten von DHMZ, Météo-France,
- EUMETNET (E-SOH) und vom NOAA Aviation Weather Center. Gespeichert wird die Position nicht, sie steht nur im technischen
- Protokoll des Webservers (Punkt 7). aisstream.io, DHMZ und Météo-France erhalten die Position nicht (von Météo-France holt
- der Server die Werte aller Stationen Frankreichs auf einmal); an NOAA und EUMETNET geht
+ EUMETNET (E-SOH), ISPRA, Copernicus Marine In situ, AEMET und vom NOAA Aviation Weather Center. Gespeichert wird die Position nicht, sie steht nur im technischen
+ Protokoll des Webservers (Punkt 7). aisstream.io, DHMZ, Météo-France, ISPRA und AEMET erhalten die Position nicht (von Météo-France, ISPRA und AEMET holt
+ der Server die Werte aller Stationen des Landes auf einmal); bei Copernicus Marine In situ ruft der Server die Dateien
+ der Bojen und Pegel im Umkreis von 35 sm ab; an NOAA und EUMETNET geht
  von diesem Server aus nur ein grobes Gebiet von drei mal drei Grad um sie. Beim Antippen eines Flugplatzes
  auf der Karte (alle Apps mit Seekarte) geht nur dessen ICAO-Kennung an diesen Server und von dort an NOAA, keine
  Position. Für das <b>Luftbild einer Marina</b> (im Fenster eines Hafens in TörnNavLog, Tagesplanung und Törnplanung) gehen die
@@ -1466,10 +1467,11 @@
  image data (EXIF) on the device; what is transferred is the resized photo with the passage (track store, above).</p>
         <p><b>AIS and weather stations nearby:</b> for the AIS vessels in the vicinity and the weather
  station ticker, SailPilot sends the current position to this server, without account data. It answers
- with the vessels from its connection to aisstream.io or with the readings of DHMZ, Météo-France, EUMETNET (E-SOH) and
- the NOAA Aviation Weather Center. The position is not stored; it appears only in the web server's technical log
- (point 7). aisstream.io, DHMZ and Météo-France do not receive the position (from Météo-France the server fetches the
- readings of all stations in France at once); NOAA and EUMETNET receive from this server only a
+ with the vessels from its connection to aisstream.io or with the readings of DHMZ, Météo-France, EUMETNET (E-SOH), ISPRA,
+ Copernicus Marine In situ, AEMET and the NOAA Aviation Weather Center. The position is not stored; it appears only in the web server's technical log
+ (point 7). aisstream.io, DHMZ, Météo-France, ISPRA and AEMET do not receive the position (from Météo-France, ISPRA and AEMET the
+ server fetches the readings of all stations of the country at once); for Copernicus Marine In situ the server fetches
+ the files of the buoys and tide gauges within 35 NM; NOAA and EUMETNET receive from this server only a
  coarse area of three by three degrees around it. When an airfield on the map is tapped (all apps with the
  chart), only its ICAO code goes to this server and from there to NOAA, no position. For the <b>aerial view of a
  marina</b> (in the window of a harbour in SailPilot, CourseCast and VoyagePlan), the marina's coordinates go to this server and

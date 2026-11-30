@@ -63,7 +63,9 @@ function kursEntwicklung(b: Ablegezeit, sprache: Sprache = 'de'): string {
 
     : (twa < AUF_DIE_NASE_TWA ? 'steht der Wind praktisch auf der Nase' : KURSLAGE[twaBand(twa)]!);
 
-  const wechsel = b.motorShare > MOTORFAHRT_AB ? ''
+  const baender = [b0, b1, ...(mitte ? [twaBand(mitte.twa)] : [])];
+  const echterWechsel = Math.min(...baender) <= 2 && Math.max(...baender) >= 4 && anzeigeKn(b.maxWind) > 10;
+  const wechsel = b.motorShare > MOTORFAHRT_AB || !echterWechsel ? ''
     : en ? ' The sail change falls partway through the passage, so it is worth deciding in advance who handles it.'
       : ' Der Segelwechsel fällt mitten auf die Strecke, also besser vorher überlegen, wer ihn fährt.';
 

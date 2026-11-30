@@ -218,7 +218,8 @@ button.menu-link:disabled:hover{ border-color:var(--line); }
   border-radius:50%; width:28px; height:28px; font-size:13px; line-height:1; cursor:pointer;
 }
 .tour-close:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
-.tour-icon{ font-size:32px; line-height:1; margin-bottom:10px; }
+.tour-icon{ line-height:1; margin-bottom:10px; color:var(--akzent); }
+.tour-icon .icon{ width:36px; height:36px; }
 .tour-schritt{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 4px; }
 .tour-titel{ font-size:17px; font-weight:700; color:var(--akzent); margin:0 0 8px; }
 .tour-text{ font-size:13.5px; line-height:1.5; color:var(--text); margin:0 0 16px; }

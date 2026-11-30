@@ -16,6 +16,8 @@ interface Schutzgebiet {
 
   transitEn?: string;
 
+  keineDurchfahrt?: true;
+
   karte?: boolean;
 
   gemeinsamesTicket?: boolean;
@@ -84,12 +86,11 @@ const GEBIETE: Schutzgebiet[] = [
       + '€120, for 11 to 17.99 m with six personal tickets €120 or €180, 20 % less from the second '
       + 'day. Anyone planning a spontaneous night at anchor here '
       + 'is planning wrong.',
+    keineDurchfahrt: true,
     transit:
-      'Achtung: Das Fahren im Parkgewässer ist nur erlaubt, um Veliki Brijun anzulaufen. Eine '
-      + 'Durchfahrt „im Vorbeigehen" ist nicht vorgesehen. Außen herum ist der richtige Weg.',
+      'Im Parkgewässer darf nur fahren, wer Veliki Brijun anläuft. Die Strecke außen herum legen.',
     transitEn:
-      'Warning: sailing within the park waters is permitted only to call at Veliki Brijun. Passing '
-      + 'through "on the way" is not provided for. Going around the outside is the right route.',
+      'Park waters are open only to boats calling at Veliki Brijun. Lay the route around the outside.',
   },
   {
     name: 'Kornati',
@@ -406,7 +407,7 @@ export function describeSchutzgebiete(
     }
     if (g.art !== 'bergpark') {
       letzterMeerespark = out.length;
-      if (g.karte) karte = true;
+      if (g.karte && (amZiel || !g.keineDurchfahrt)) karte = true;
       if (g.gemeinsamesTicket) gemeinsam = true;
     }
     out.push({ titel: sprache === 'en' ? `Protected area: ${g.name}` : `Schutzgebiet ${g.name}`, text });

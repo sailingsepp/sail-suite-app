@@ -341,7 +341,9 @@ export function buildBriefing(
   }
 
   const halteText = describeHalte(best.halte, sprache);
-  V.push(describeCourse(best, sprache));
+
+  const beiSturm = sturm(best);
+  if (!beiSturm) V.push(describeCourse(best, sprache));
   V.push(describeSea(best, sprache));
 
   const seeVerlauf = describeSeegangVerlauf(track ?? null, sprache);
@@ -405,7 +407,7 @@ export function buildBriefing(
   const segelTrimmText = segelText && trimm
     ? `${segelText} <div class="brief-absatz">${trimm}</div>`
     : segelText ?? trimm;
-  if (segelTrimmText) {
+  if (segelTrimmText && !beiSturm) {
     abschnitte.push({ titel: en ? 'Sail plan' : 'Segelführung', text: segelTrimmText, art: 'segel', lage: 'ok' });
   }
 
@@ -422,7 +424,7 @@ export function buildBriefing(
   const nachtRoh = (zielHourly && tageslicht)
     ? describeNachtAmZiel(zielHourly, best.arrival, tageslicht, ankerplatzArt ?? null, ziel ?? null,
       gezeitZiel ?? null, syn ?? null, zielKueste ?? null, skipperGuide ?? null, skipperGuideLaedt,
-      druckanalyse ?? null, sprache, skipperGuideLage, amtLiege) : null;
+      druckanalyse ?? null, sprache, skipperGuideLage, amtLiege, lwKey === 'Bora') : null;
 
   const nachtOhne = ohneWiederholteRevierkunde(nachtRoh, lw, sprache, lwKey);
   const nacht = (nachtOhne && tagAmZiel) ? ohneDoppeltenAbsatz(nachtOhne, tagAmZiel) : nachtOhne;

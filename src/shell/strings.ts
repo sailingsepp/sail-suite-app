@@ -1,6 +1,9 @@
 import type { Sprache } from '@/core/types';
+import type { IconName } from './icons';
 
 export interface TourSchritt {
+
+  symbol?: IconName;
   titel: string;
   text: string;
 }

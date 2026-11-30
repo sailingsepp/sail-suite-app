@@ -655,60 +655,74 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 export const TOUR_STEPS: Record<Sprache, TourSchritt[]> = {
   de: [
     {
+      symbol: 'segel',
       titel: 'Willkommen an Bord',
       text: 'Die Tagesplanung beantwortet zwei Fragen für eine feste Strecke: wann heute am besten ablegen, und was unterwegs erwartet, von Wind bis Seegang. Ausgelegt ist sie auf das östliche und zentrale Mittelmeer, dazu die Gezeitenreviere Ärmelkanal und Bretagne/Biskaya.',
     },
     {
+      symbol: 'route',
       titel: 'Route setzen',
       text: 'Auf die Karte tippen setzt Wegpunkte: der erste ist der Start, der letzte das Ziel. Das Suchfeld oben links findet Häfen und Marinas um einen Ort und setzt sie „Als Start“ oder „Als Ziel“. Der Standort-Knopf links unten setzt den Start auf die eigene Position. Eine Route kommt auch per GPX-Import oder mit einem Klick aus der Törnplanung, dann mit Datum.',
     },
     {
+      symbol: 'schiff',
       titel: 'Schiff, Crew und Grenzwerte',
       text: 'Im Formular Bootstyp oder Geschwindigkeit, Crew-Tempo, Zumutbarkeit und die Grenzwerte für Wind, Böen und Seegang einstellen. Ist in TörnBuch ein Törn aktiv, kommen Schiff und Crew-Erfahrung von dort.',
     },
     {
+      symbol: 'start',
       titel: 'Tagesbriefing erstellen',
       text: 'Der Knopf „Tagesbriefing erstellen“ liefert die günstigste Ablegezeit samt Briefing für die Strecke. Den Zeitbalken darüber kann man ziehen: dann beschreibt das Briefing jede andere geprüfte Zeit.',
     },
     {
+      symbol: 'dokument',
       titel: 'Das Briefing lesen',
       text: 'Die Reiter zeigen Wetterlage, Verlauf, Warnungen und Liegeplatz samt Gezeiten; in Kroatien, Griechenland, Italien, der Türkei, Spanien und Zypern steht der amtliche Seewetterbericht im Originalwortlaut als eigener Reiter. „Erklärungen zu Berechnung, Annahmen und Datenquellen“ am Ende beschreibt Rechnung, Annahmen und Quellen.',
     },
     {
+      symbol: 'teilen',
       titel: 'Teilen, Vorlesen, ohne Netz',
       text: 'Das Briefing lässt sich vorlesen, als PDF sichern und mit der Crew des Törns teilen. Ohne Netz zeigt die App das zuletzt gerechnete Briefing, mit Uhrzeit und Alter, nur zum Lesen.',
     },
     {
+      symbol: 'warnung',
       titel: 'Bevor es losgeht',
       text: 'Alle eigenen Angaben sind modellbasiert und kein Ersatz für den amtlichen Seewetterbericht. Das Handbuch und diese Einführung stehen im Menü (☰) unter „Hilfe und Info“.',
     },
   ],
   en: [
     {
+      symbol: 'segel',
       titel: 'Welcome aboard',
       text: 'CourseCast answers two questions for a fixed leg: when to cast off today, and what to expect on the way, from wind to sea state. It is built for the eastern and central Mediterranean, plus the tidal areas English Channel and Brittany/Biscay.',
     },
     {
+      symbol: 'route',
       titel: 'Set a route',
       text: 'Tapping the map sets waypoints: the first is the start, the last the destination. The search field at the top left finds harbours and marinas around a place and sets them “As start” or “As destination”. The location button at the bottom left sets the start to your own position. A route can also come in as GPX or with one click from VoyagePlan, then with its date.',
     },
     {
+      symbol: 'schiff',
       titel: 'Boat, crew and limits',
       text: 'In the form, set boat type or speed, crew pace, comfort and the limits for wind, gusts and sea state. If a voyage is active in VoyageBook, boat and crew experience come from there.',
     },
     {
+      symbol: 'start',
       titel: 'Create the daily briefing',
       text: 'The “Create daily briefing” button returns the best departure time with a briefing for the leg. The time bar above it can be dragged: the briefing then describes any other tested time.',
     },
     {
+      symbol: 'dokument',
       titel: 'Reading the briefing',
       text: 'The tabs show the weather situation, the passage, warnings and the berth including tides; in Croatia, Greece, Italy, Turkey, Spain and Cyprus the official marine forecast appears in the original wording in its own tab. “Notes on the calculation, assumptions and data sources” at the end describes the calculation, assumptions and sources.',
     },
     {
+      symbol: 'teilen',
       titel: 'Share, read aloud, offline',
       text: 'The briefing can be read aloud, saved as a PDF and shared with the voyage crew. Without a connection the app shows the last calculated briefing with its time and age, read-only.',
     },
     {
+      symbol: 'warnung',
       titel: 'Before you set off',
       text: 'All of the app’s own figures are model-based and no substitute for the official marine forecast. The handbook and this introduction are in the menu (☰) under “Help and info”.',
     },

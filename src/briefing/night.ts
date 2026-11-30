@@ -269,10 +269,12 @@ export function describeNachtAmZiel(
   skipperGuideLage: 'kein-eintrag' | 'fehlgeschlagen' | null = null,
 
   amtlicheNachtwarnung: string | null = null,
+
+  boraUnterwegs = false,
 ): string | null {
   if (sprache === 'en') {
     return describeNachtAmZielEn(hourly, ankunft, tageslicht, art, ziel, gezeit, syn,
-      zielKueste, skipperGuide, skipperGuideLaedt, druck, skipperGuideLage, amtlicheNachtwarnung);
+      zielKueste, skipperGuide, skipperGuideLaedt, druck, skipperGuideLage, amtlicheNachtwarnung, boraUnterwegs);
   }
   const heuteIdx = tageslicht.time.indexOf(localDateStr(ankunft));
   const sunset = heuteIdx >= 0 ? nDate(tageslicht.sunset[heuteIdx]!) : null;
@@ -397,9 +399,9 @@ export function describeNachtAmZiel(
       : ` Beim Ankern aufpassen: Der Platz sollte auch aus ${richtungsName(dirSpaet)} Schutz bieten, sonst umlegen oder Wache halten.`;
   } else if (amtlicheNachtwarnung) {
     satz += ` ${amtlicheNachtwarnung}`;
-  } else if (boraAmLiegeplatz(hourly, idxs, ziel, druck)) {
+  } else if (boraUnterwegs || boraAmLiegeplatz(hourly, idxs, ziel, druck)) {
 
-    satz += ' Ruhig ist die Nacht trotzdem nicht sicher: Die Druckverteilung passt zu einer Bora, und die weht '
+    satz += ' Ruhig ist die Nacht trotzdem nicht sicher: Die Lage passt zu einer Bora, und die weht '
       + 'zu Beginn eines Ausbruchs vor allem in der folgenden Nacht und am Morgen darauf am stärksten'
       + (istMarina
         ? '. Leinen und Fender auf kräftige Böen vorbereiten, Seewetterbericht vor dem Schlafengehen prüfen.'
@@ -452,6 +454,7 @@ function describeNachtAmZielEn(
   skipperGuideLaedt: boolean, druck: Druckanalyse | null,
   skipperGuideLage: 'kein-eintrag' | 'fehlgeschlagen' | null = null,
   amtlicheNachtwarnung: string | null = null,
+  boraUnterwegs = false,
 ): string | null {
   const heuteIdx = tageslicht.time.indexOf(localDateStr(ankunft));
   const sunset = heuteIdx >= 0 ? nDate(tageslicht.sunset[heuteIdx]!) : null;
@@ -566,8 +569,8 @@ function describeNachtAmZielEn(
       : ` Watch out at anchor: the spot should also offer shelter from ${richtungsName(dirSpaet, 'en')}, otherwise move or keep watch.`;
   } else if (amtlicheNachtwarnung) {
     satz += ` ${amtlicheNachtwarnung}`;
-  } else if (boraAmLiegeplatz(hourly, idxs, ziel, druck)) {
-    satz += ' A calm night is not assured, though: the pressure pattern matches a Bora, which blows hardest '
+  } else if (boraUnterwegs || boraAmLiegeplatz(hourly, idxs, ziel, druck)) {
+    satz += ' A calm night is not assured, though: the pattern matches a Bora, which blows hardest '
       + 'at the start of an outbreak, especially the following night and next morning'
       + (istMarina
         ? '. Prepare lines and fenders for strong gusts, check the marine forecast before turning in.'

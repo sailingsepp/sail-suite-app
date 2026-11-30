@@ -63,7 +63,7 @@ function describePrecipEn(b: Ablegezeit): string | null {
   if (b.maxPrecip >= 10) return `Torrential rain ${anteil}${wo}, up to ${nf(b.maxPrecip, 0, 'en')} mm/h: visibility drops to a few hundred metres in it.`;
   if (b.maxPrecip >= 5) return `Heavy rain ${anteil}${wo}, up to ${nf(b.maxPrecip, 0, 'en')} mm/h. Visibility markedly reduced: adjust radar and lookout accordingly.`;
   if (b.maxPrecip >= 2) return `Rain ${anteil}${wo}, up to ${nf(b.maxPrecip, 1, 'en')} mm/h. Keep the oilskins to hand.`;
-  return `Light rain ${anteil}${wo}: more of a nuisance than a hazard.`;
+  return `Light rain ${anteil}${wo}.`;
 }
 
 export function describePrecip(b: Ablegezeit, sprache: Sprache = 'de'): string | null {
@@ -77,7 +77,7 @@ export function describePrecip(b: Ablegezeit, sprache: Sprache = 'de'): string |
   if (b.maxPrecip >= 10) return `Heftiger Regen ${anteil}${wo}, bis ${nf(b.maxPrecip, 0)} mm/h: die Sicht geht dabei auf wenige hundert Meter zurück.`;
   if (b.maxPrecip >= 5) return `Starkregen ${anteil}${wo}, bis ${nf(b.maxPrecip, 0)} mm/h. Sicht deutlich herabgesetzt, Radar und Ausguck entsprechend.`;
   if (b.maxPrecip >= 2) return `Regen ${anteil}${wo}, bis ${nf(b.maxPrecip, 1)} mm/h. Ölzeug griffbereit.`;
-  return `Leichter Regen ${anteil}${wo}: mehr lästig als hinderlich.`;
+  return `Leichter Regen ${anteil}${wo}.`;
 }
 
 const WMO_TEXT: Partial<Record<number, string>> = {

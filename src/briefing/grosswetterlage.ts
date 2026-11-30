@@ -120,7 +120,7 @@ function zentrumText(z: Druckzentrum, art: 'Hoch' | 'Tief', sprache: Sprache = '
   const region = benenneRegion(z.lat, z.lon, sprache);
   if (!region) return null;
   if (sprache === 'en') {
-    const artEn = art === 'Hoch' ? 'High' : 'Low';
+    const artEn = art === 'Hoch' ? 'high' : 'low';
     return `${artEn} over ${region} (${nf(z.hPa, 0, 'en')} hPa)`;
   }
   return `${art} über ${region} (${nf(z.hPa, 0)} hPa)`;
@@ -128,8 +128,11 @@ function zentrumText(z: Druckzentrum, art: 'Hoch' | 'Tief', sprache: Sprache = '
 
 export function describeGrosswetterlage(a: Druckanalyse | null, windVon: number, sprache: Sprache = 'de',
 
-  thermisch = true): string | null {
+  thermisch = true,
+
+  maxWindKn: number | null = null): string | null {
   if (!a) return null;
+  const staerke = (s: Sprache) => (maxWindKn !== null && maxWindKn <= 10 ? '' : staerkeWort(a.gradient, s));
 
   const hochTxt = a.hoch ? zentrumText(a.hoch, 'Hoch', sprache) : null;
   const tiefTxt = a.tief ? zentrumText(a.tief, 'Tief', sprache) : null;
@@ -137,8 +140,8 @@ export function describeGrosswetterlage(a: Druckanalyse | null, windVon: number,
   const HIMMEL = sprache === 'en' ? HIMMELSRICHTUNG_EN : HIMMELSRICHTUNG;
   const stroemung = a.stroemungVon !== null
     ? sprache === 'en'
-      ? `${staerkeWort(a.gradient, 'en')}${HIMMEL[sektor(a.stroemungVon)]}`
-      : `${staerkeWort(a.gradient)}${HIMMEL[sektor(a.stroemungVon)]}en`
+      ? `${staerke('en')}${HIMMEL[sektor(a.stroemungVon)]}`
+      : `${staerke('de')}${HIMMEL[sektor(a.stroemungVon)]}en`
     : null;
 
   if (a.gradient < GRADIENT_FLACH) {

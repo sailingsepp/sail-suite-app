@@ -6,10 +6,10 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.5.4 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.11.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.14.5 | Automatic logbook and backup navigation on the phone already on board |
-| **VoyageBook** · TörnBuch | 5.2.6 | Voyage, crew list, crew kitty, statistics and PDFs |
+| **VoyagePlan** · Törnplanung | 5.5.5 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.11.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.14.6 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyageBook** · TörnBuch | 5.2.7 | Voyage, crew list, crew kitty, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
 
@@ -66,7 +66,7 @@ along the route, night view
 
 CourseCast, SailPilot and VoyagePlan require a free account and sit behind
 the same login gate; the landing page and VoyageBook's own page stay open to
-everyone — an invitation link has to be openable by someone who doesn't have
+everyone: an invitation link has to be openable by someone who doesn't have
 an account yet. Two ways in:
 
 - **Username, password and email address.** The email is mandatory and must
@@ -118,20 +118,20 @@ needs a connection.
 
 ---
 
-## VoyageBook — TörnBuch
+## VoyageBook · TörnBuch
 
 *Who sails, and on what.*
 
-The suite's administrative centre: it creates the shared voyage object —
-sailing area, dates, vessel and crew — that CourseCast, VoyagePlan and
+The suite's administrative centre: it creates the shared voyage object
+(sailing area, dates, vessel and crew) that CourseCast, VoyagePlan and
 SailPilot all read. Deliberately reachable without an account (an invitation
 preview must open for someone who doesn't have one yet).
 
-- **Create, edit, archive or delete a voyage** — archiving freezes the
+- **Create, edit, archive or delete a voyage**: archiving freezes the
   crew's profile data at that moment, because an archived voyage is treated
   as a record (a mileage certificate, say) that must not change
   retroactively
-- **Invite the crew by link**, no name has to be typed first — first and
+- **Invite the crew by link**, no name has to be typed first: first and
   last name come from the invited person's own profile once they accept.
   Anyone without an account yet can still be entered by hand as a
   placeholder
@@ -148,24 +148,24 @@ preview must open for someone who doesn't have one yet).
   voyage details and crew. While a link is on, SailPilot reports every five
   minutes during recording; the full track and photos follow when the day is
   closed
-- **Crew experience as two sliders** — crew factor (pace only) and comfort
-  (how demanding a strong day reads in the verdict) — pre-fill the same two
+- **Crew experience as two sliders**: crew factor (pace only) and comfort
+  (how demanding a strong day reads in the verdict), which pre-fill the same two
   sliders in CourseCast and VoyagePlan once stored here
 - **Yacht-use field** (own yacht / bareboat / skippered / crewed charter)
-  surfaces the country notes that are easy to miss on a charter — Croatia's
+  surfaces the country notes that are easy to miss on a charter: Croatia's
   marine radio certificate requirement, Greece's usual co-skipper
   expectation on a bareboat charter
-- **Statistics and PDFs after the trip** — a mileage certificate, a day
+- **Statistics and PDFs after the trip**: a mileage certificate, a day
   sheet per leg, a full crew list with passport details for a port
-  authority — built from SailPilot's recording via the crew's shared track
+  authority, built from SailPilot's recording via the crew's shared track
   store, so every crew member sees the same figures on any device. Place
   names such as Croatian or Turkish harbours are printed correctly, with an
   embedded Unicode font (Inter)
 - Whoever is on a voyage's crew list can take over a watch in SailPilot on
-  the shared device aboard without their own account — the crew list is the
+  the shared device aboard without their own account: the crew list is the
   permission list, not just a directory
 
-## VoyagePlan — Törnplanung
+## VoyagePlan · Törnplanung
 
 *Plan the voyage. Follow the weather.*
 
@@ -177,20 +177,20 @@ day's leg by hand, or let a search propose the whole voyage.
   voyage on the server so the whole crew sees the same plan. A voyage table
   runs a real departure-time-and-weather calculation for every day the
   forecast reaches (day 1–6), and a distance-and-time
-  estimate for the days beyond it — filled dot against open ring, so an
-  estimate is never mistaken for a forecast
+  estimate for the days beyond it (filled dot for a forecast, open ring for an
+  estimate)
 - **Automatic planning**: a dynamic-programming search over a candidate
   network built from OpenStreetMap harbours and anchorages (plus, where the
   route touches an island, its [SkipperGuide.de](https://www.skipperguide.de)
   page as a further source of named stops) proposes a full chain of legs,
-  never proposing what the skipper hasn't allowed — no night passage, no
+  never proposing what the skipper hasn't allowed: no night passage, no
   arrival in the dark, no border crossing, no leg it can't verify is
   sailable. "Never" on beating or motoring is enforced as a real filter, not
   just a preference in the ranking
 - **Says which figure actually decided** between the winner and the
   runner-up on a given day, instead of repeating the same boilerplate
   reasoning on every leg
-- **A wind grid computed once, checked twice** — a coarse first pass over
+- **A wind grid computed once, checked twice**: a coarse first pass over
   the whole candidate network, then a full point-by-point re-verification
   only for the plans actually chosen, cached per leg and day so a second
   run against the same weather costs next to no further requests
@@ -206,14 +206,14 @@ day's leg by hand, or let a search propose the whole voyage.
   open, and the coastline where the map data source fails to answer
   under load
 
-## CourseCast — Tagesplanung
+## CourseCast · Tagesplanung
 
 *Your sailing weather briefing, along the way.*
 
 A daily briefing for a passage on a fixed route. It runs the whole passage
-for every candidate departure time — wind, current and sea state exactly as
+for every candidate departure time (wind, current and sea state as
 forecast for the hour and the point on the route the yacht would have
-reached by then — compares the results, and turns them into a structured
+reached by then), compares the results, and turns them into a structured
 briefing: weather situation, departure recommendation, how the passage
 unfolds, local winds and their warning signs, sail plan and trim, what to
 watch at the overnight anchorage, warnings, verdict. It answers **two**
@@ -223,32 +223,32 @@ harbour opening.
 
 - **Two-question briefing**: local
   winds and the bolt-hole that won't hold, wind and heading development
-  along the way, sail plan and trim, the overnight anchorage — all still
+  along the way, sail plan and trim, the overnight anchorage, all still
   produced even when the recommended time isn't the one actually sailed
-- **How firm the recommendation is** — how many candidate times are
+- **How firm the recommendation is**: how many candidate times are
   practically tied, how far the passage time spreads, plus the shortest
   passage time among sailable options and what it costs
-- **Passage computed from a real polar diagram** — the Farr Yacht Design
+- **Passage computed from a real polar diagram**: the Farr Yacht Design
   "Bavaria 50" VPP by default, two generic cruising-monohull size classes,
   or 31 individually selectable ORC measurement polars
-- **Crew factor and comfort** — the same two sliders VoyageBook stores per
+- **Crew factor and comfort**: the same two sliders VoyageBook stores per
   voyage, pre-filled from there when set. Crew factor scales the computed
   speed for a less practised crew; comfort changes only how the verdict is
   worded, never a safety statement
-- **Full current triangle and masthead wind** — heading correction for
+- **Full current triangle and masthead wind**: heading correction for
   cross-current, and wind shear derived from the model's own 10 m/80 m
   measurements where available, instead of a fixed assumption
-- **Sea state and cross sea** — wave steepness from the wind-sea component
+- **Sea state and cross sea**: wave steepness from the wind-sea component
   specifically, and detection of wind sea running at an angle to swell,
   which a plain wave height can't show
-- **Night passage handling** — detects when a leg won't fit into daylight,
+- **Night passage handling**: detects when a leg won't fit into daylight,
   searches the full 24-hour window, and adds moon phase, a watch-keeping
   suggestion, night-time wind behaviour and ferry lanes crossed
 - **Weather situation in plain language**, including regional winds (Bora,
   Meltemi, Jugo, Mistral and others) with which shelter actually holds
   against which wind, early warning from pressure tendency, katabatic gusts
   in island lee, and thunderstorm type (frontal, heat, or over open water)
-- **Synoptic chart** — an isobar map with fronts in standard symbology,
+- **Synoptic chart**: an isobar map with fronts in standard symbology,
   drawn from the same pressure field the weather-situation text is
   generated from, so map and sentence can never contradict each other
 - **Official marine weather reports**, quoted word for word as their own
@@ -278,7 +278,7 @@ harbour opening.
 - **Alternative destinations ("Plan B/C")** rated by wave exposure, and
   local pilot notes quoted from the community wiki
   [SkipperGuide.de](https://www.skipperguide.de) where a match is found
-- **Harbour profile at the destination** — VHF channel, berths, facilities
+- **Harbour profile at the destination**: VHF channel, berths, facilities
   ashore and the lights on approach, read from OpenStreetMap in the same
   query that already finds the anchorage, so it costs no extra request.
   Stated as an observation ("per OpenStreetMap"), never as a promise, and
@@ -293,27 +293,27 @@ harbour opening.
   *time* on a known route, not a path), and not a substitute for the
   official marine weather forecast
 
-## SailPilot — TörnNavLog
+## SailPilot · TörnNavLog
 
 *Your voyage. Automatically logged, navigated as a backup.*
 
-(Until October 2026 TrackBook — TörnLog; the address `/trackbook/` stays, so home-screen icons and the recording on the device carry over.)
+(Until October 2026 TrackBook · TörnLog; the address `/trackbook/` stays, so home-screen icons and the recording on the device carry over.)
 
 Turns the phone already on board into a logbook: it records position, speed
 and heading while the screen stays awake, and builds entries, a track and a
-weather log out of that — built for the cockpit: one hand, wet fingers,
+weather log out of that, built for the cockpit: one hand, wet fingers,
 no reliable network at sea. One
 recording runs through the whole voyage, day and night; the boundary
 between two days is drawn at civil twilight, not at a pressed button, and
 never in the middle of a passage still under way.
 
-- **One-tap entries** — no text required to record an event; time and
+- **One-tap entries**: no text required to record an event; time and
   position are set immediately, wording can follow later. Large touch
   targets; an entry is edited or deleted with a swipe to the left
 - **Engine/sail detection by sound**: with the engine watch switched on, the
   microphone tells engine from sail on the device; course, speed and forecast
   wind only hold back a sail verdict. A suggestion the crew confirms
-- **Weather log** — separates a forecast entry ("wind per forecast, model
+- **Weather log**: separates a forecast entry ("wind per forecast, model
   and retrieval time named") from an actual observation, and only flags a
   difference once it's large enough to matter
 - **Photos** with the log: one button for camera and photo library, several
@@ -321,11 +321,11 @@ never in the middle of a passage still under way.
   goes into the running passage with a text dialog; older ones are filed by
   their EXIF capture time into the passage of that time, with the position
   from its track
-- **Ships nearby** — AIS positions reported by shore stations (never claims
+- **Ships nearby**: AIS positions reported by shore stations (never claims
   a ship was actually sighted), with a proximity warning that names the
   situation but leaves the decision to the collision-avoidance rules and the
   person at the helm
-- **Sea-border warning** — an advance notice before a predicted change of
+- **Sea-border warning**: an advance notice before a predicted change of
   territorial waters, from a scientific working basis (Marine Regions/VLIZ),
   explicitly not an official boundary
 - **Radio call templates** for a spoken distress call (Securité, Pan-Pan,
@@ -333,9 +333,9 @@ never in the middle of a passage still under way.
   filled in, plus a berth request to a marina (initial call, then length,
   beam and draught from the voyage, ETA and persons on board); while
   recording, the nearest marina or harbour within 1 nm ahead is filled in
-  as the station called — a template to speak over the VHF set, SailPilot transmits
+  as the station called: a template to speak over the VHF set, SailPilot transmits
   nothing itself
-- **Coastguard view** — a large, offline, no-scroll screen for exactly the
+- **Coastguard view**: a large, offline, no-scroll screen for exactly the
   moment an authority comes aboard: vessel, skipper, crew, departure port
   and time, current position, distance covered, time under engine,
   destination. Always in English, regardless of interface
@@ -382,9 +382,9 @@ never in the middle of a passage still under way.
   including coastline and hazards, so route planning also works without
   reception. Pause, Anchor, Resume and Stop control log and route together;
   route start, waypoints and destination go into the log. **MOB** is always one tap
-  away on the chart. GPS and chart only — no wind, no speed through the
+  away on the chart. GPS and chart only: no wind, no speed through the
   water, no echo sounder; the official chart remains authoritative
-- Never claims to be a legally valid logbook — it records and exports;
+- Never claims to be a legally valid logbook: it records and exports;
   whether that's recognised depends on flag, cruising area and purpose of
   the voyage
 

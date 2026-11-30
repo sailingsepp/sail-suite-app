@@ -1792,68 +1792,84 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 export const TOUR_STEPS: Record<Sprache, TourSchritt[]> = {
   de: [
     {
+      symbol: 'segel',
       titel: 'Willkommen an Bord',
       text: 'TörnNavLog schreibt mit, wo du warst, wie schnell und auf welchem Kurs, und macht daraus ein Logbuch. Fahrt und Kurs rechnet es selbst aus den Positionen. Ein Törn aus TörnBuch ist keine Voraussetzung; ist einer aktiv, gehören die Fahrten zu ihm.',
     },
     {
+      symbol: 'haus',
       titel: 'Zum Home-Bildschirm hinzufügen',
       text: 'Erst dann sichert der Browser die Aufzeichnung dauerhaft. Im Safari über das Teilen-Symbol, und TörnNavLog danach immer von diesem Symbol aus starten.',
     },
     {
+      symbol: 'sonne',
       titel: 'Der Bildschirm muss wach bleiben',
       text: 'Ein Browser darf auf dem iPhone nicht im Hintergrund aufzeichnen. Gerät ans Ladekabel, Seite offen lassen; sperrt der Bildschirm, entsteht eine Lücke, und die steht als Lücke im Log.',
     },
     {
+      symbol: 'start',
       titel: 'Start, Pause, Anker, Stopp',
       text: 'Die Tasten stehen unten. Start beginnt die Aufzeichnung, Stopp beendet sie und mit ihr den aktiven Törn. Pause fragt, wie das Schiff liegt (Anker, Kai, Boje, treibend), Anker startet die Ankerwache. Den Tag schließt TörnNavLog mit der Dämmerung selbst ab; die Aufzeichnung läuft über Nacht weiter.',
     },
     {
+      symbol: 'stift',
       titel: 'Einträge gehen in einem Druck',
       text: 'Der Stift unten und „Eintrag“ im Werkzeug „Log“ halten Zeit und Position sofort fest, der Text kann warten. Ablegen, Anlegen, Kurswechsel und Standort schreibt TörnNavLog selbst; jeder Eintrag lässt sich per Wisch nach links bearbeiten oder löschen.',
     },
     {
+      symbol: 'navigation',
       titel: 'Alles auf einem Bildschirm',
       text: 'Oben die Instrumente, in der Mitte die Seekarte, unten die Schublade: Lasche antippen oder hochziehen für Position, Sonne, Mond und Gezeiten, noch einmal für Wetter, Logbuch und Speicher. An der Karte die Werkzeuge: Log (Eintrag, Foto, Antrieb, Schiffe in der Nähe, Wind & See, Wachwechsel), Route um Land, Gefahren und flaches Wasser, Gehe zu, Ortssuche (Häfen und Marinas), Wetter, Karte (Basiskarte, topographische Karte, Luftbild), Messen, Chrono und Rückweg. Ziel, Wegpunkt oder Yacht antippen öffnet ein Fenster. MOB ist immer einen Tipp entfernt. Grundlage sind GPS und Seekarte, ohne Wind- und Tiefenmessung an Bord.',
     },
     {
+      symbol: 'hamburger',
       titel: 'Das Menü',
       text: 'Am Telefon der runde Knopf oben links auf der Karte, breit oben links in der Kopfzeile. Darin Alle Apps, Funkspruch und in Gruppen: Törn und Logbuch, Wetter und Revier (Seewetterbericht, Gezeiten, Revier vorladen), Hilfe und Info (Einführung, Handbuch, Kompendium, Support), Einstellungen und Konto.',
     },
     {
+      symbol: 'buch',
       titel: 'Nach der Fahrt',
       text: 'Abgeschlossene Fahrten gehen, sobald Netz da ist, an die Spurablage der Crew. Statistik, Tagesblätter und der Törnbericht entstehen in TörnBuch, auf jedem Gerät.',
     },
   ],
   en: [
     {
+      symbol: 'segel',
       titel: 'Welcome aboard',
       text: 'SailPilot records where you were, how fast and on what course, and turns it into a logbook. It computes speed and course from the positions itself. A voyage from VoyageBook is not required; if one is active, the legs belong to it.',
     },
     {
+      symbol: 'haus',
       titel: 'Add it to the home screen',
       text: 'Only then does the browser store the recording persistently. In Safari via the share icon, and from then on always start SailPilot from that icon.',
     },
     {
+      symbol: 'sonne',
       titel: 'The screen must stay awake',
       text: 'A browser cannot record in the background on iPhone. Keep the device on the charger and the page open; if the screen locks, a gap appears, and it shows as a gap in the log.',
     },
     {
+      symbol: 'start',
       titel: 'Start, pause, anchor, stop',
       text: 'The buttons are at the bottom. Start begins the recording, Stop ends it and with it the active voyage. Pause asks how the boat is lying (anchor, quay, buoy, drifting), Anchor starts the anchor watch. SailPilot closes the day at twilight by itself; the recording runs on through the night.',
     },
     {
+      symbol: 'stift',
       titel: 'Entries take one tap',
       text: 'The pencil at the bottom and “Entry” in the Log tool fix time and position immediately, the text can wait. Casting off, mooring, course changes and position reports are written by SailPilot itself; any entry can be edited or deleted with a swipe to the left.',
     },
     {
+      symbol: 'navigation',
       titel: 'Everything on one screen',
       text: 'Instruments at the top, the chart in the middle, the drawer at the bottom: tap or pull up the tab for position, sun, moon and tides, once more for weather, logbook and storage. The tools sit at the chart: Log (entry, photo, propulsion, ships nearby, wind & sea, watch handover), route around land, hazards and shallow water, Go to, Find place (harbours and marinas), Weather, Map (base chart, topographic chart, aerial view), Measure, Chrono and Back. Tapping the destination, a waypoint or the yacht opens a window. MOB is always one tap away. It works from GPS and chart, without wind or depth instruments on board.',
     },
     {
+      symbol: 'hamburger',
       titel: 'The menu',
       text: 'On the phone the round button at the top left of the chart, on wide screens at the top left of the header. It holds All apps, Radio call and the groups: Voyage and log, Weather and area (marine forecast, tides, preload area), Help and info (introduction, handbook, compendium, support), Settings and Account.',
     },
     {
+      symbol: 'buch',
       titel: 'After the passage',
       text: 'Finished legs go to the crew’s track store once there is a connection. Statistics, log sheets and the voyage report are made in VoyageBook, on every device.',
     },

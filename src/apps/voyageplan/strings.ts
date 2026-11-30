@@ -890,52 +890,64 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 export const TOUR_STEPS: Record<Sprache, TourSchritt[]> = {
   de: [
     {
+      symbol: 'segel',
       titel: 'Willkommen bei der Törnplanung',
       text: 'Hier entsteht die Etappenkette des Törns: welcher Hafen an welchem Tag. Geplant wird für den aktiven Törn aus TörnBuch, mit seinem Start- und Rückgabehafen.',
     },
     {
+      symbol: 'zielflagge',
       titel: 'Wunschziele und Plan vorschlagen',
       text: 'In den Vorgaben rechts Wunschziele in beliebiger Reihenfolge eintragen oder auf der Karte antippen und „Plan vorschlagen“ drücken. Die Rechnung dauert einige Minuten, zeigt den Fortschritt und lässt sich abbrechen; den Bildschirm dabei anlassen.',
     },
     {
+      symbol: 'liste',
       titel: 'Den Plan lesen und eingreifen',
       text: 'Unter der Karte steht der Plan Tag für Tag. Ein Tag antippen zeigt ihn rechts mit Begründung; dort lässt er sich fest einplanen, dann plant die Automatik den Rest darum herum. „+ Zweite Option zum Vergleich“ rechnet eine zweite Variante unter derselben Vorhersage.',
     },
     {
+      symbol: 'route',
       titel: 'Von Hand planen',
       text: 'Wer die Etappen lieber selbst zeichnet: „+ Neue Etappe“, dann auf der Karte die Wegpunkte setzen.',
     },
     {
+      symbol: 'kompass',
       titel: 'Weiter in die Tagesplanung',
       text: 'Jede Etappe öffnet sich mit einem Klick in der Tagesplanung, mit Route und Datum. Dort entsteht das Briefing für den Tag.',
     },
     {
+      symbol: 'teilen',
       titel: 'Mit der Crew teilen',
       text: 'Gespeicherte Pläne sieht jedes Crewmitglied des Törns; ändern kann sie nur der Besitzer. Alle Angaben sind modellbasiert. Die Umfahrung von Land kennt nur die Küstenlinie, maßgeblich bleibt die Seekarte.',
     },
   ],
   en: [
     {
+      symbol: 'segel',
       titel: 'Welcome to VoyagePlan',
       text: 'This is where the voyage’s chain of legs takes shape: which harbour on which day. It plans for the active voyage from VoyageBook, with its start and return harbour.',
     },
     {
+      symbol: 'zielflagge',
       titel: 'Wish targets and suggest plan',
       text: 'Enter wish targets in the settings on the right or tap them on the map, in any order, and press “Suggest plan”. The calculation takes a few minutes, shows its progress and can be cancelled; keep the screen on meanwhile.',
     },
     {
+      symbol: 'liste',
       titel: 'Reading the plan and stepping in',
       text: 'Below the map the plan is listed day by day. Tap a day to see it on the right with its reasoning; there it can be pinned, and the planner works around it. “+ Second option to compare” calculates a second variant under the same forecast.',
     },
     {
+      symbol: 'route',
       titel: 'Planning by hand',
       text: 'If you prefer to draw the legs yourself: “+ New leg”, then set the waypoints on the map.',
     },
     {
+      symbol: 'kompass',
       titel: 'On to CourseCast',
       text: 'Every leg opens in CourseCast with one click, with route and date. That is where the briefing for the day is made.',
     },
     {
+      symbol: 'teilen',
       titel: 'Share with the crew',
       text: 'Every crew member of the voyage can see a saved plan; only the owner can change it. All figures are model-based. The land avoidance knows only the coastline; the chart remains authoritative.',
     },

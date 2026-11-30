@@ -4,7 +4,7 @@ import { abgelaufenFuer, abgelaufenOhneOrt, amtlicherVorbehalt, amtlicheBoeen, a
 import { STEEP_SEA, steilStufe } from '@/core/polar';
 import { sonnenhoehe, sonnenzeiten, DAEMMERUNGSWINKEL, type Daemmerungsstufe } from '@/core/sun';
 import type { Ablegezeit, SchiffConfig, Grenzwerte, StundenWind, Tageslicht, AnkerplatzArt, Punkt, Gezeit } from '@/core/types';
-import { beaufort, anzeigeKn } from '@/briefing/wind';
+import { beaufort, anzeigeKn, boeenfaktorAnzeige } from '@/briefing/wind';
 import { schnellsteFahrt, preisDerEile, spanneText } from '@/briefing/tradeoff';
 import { istUnfahrbar } from '@/briefing/verdict';
 import { buildBriefing, type BriefingAbschnitt } from '@/briefing';
@@ -650,13 +650,13 @@ export function renderRecommendation(e: EmpfehlungEingabe): void {
       ${en
       ? gewaehlt.gustFactorWind === 0
         ? kachelMitNotiz('Gust factor', '–', 'mean wind below 5 kn throughout')
-      : kachelMitTitel('Gust factor', nf(gewaehlt.gustFactor, 2, 'en'),
+      : kachelMitTitel('Gust factor', nf(boeenfaktorAnzeige(gewaehlt), 1, 'en'),
         gewaehlt.gustFactorWind > 0
           ? `highest gust factor at a single route point: ${nf(gewaehlt.gustFactorGust, 0, 'en')} kn gusts at ${nf(gewaehlt.gustFactorWind, 0, 'en')} kn mean wind. Not maxGust/maxWind, those occur at different points on the route.`
           : '')
       : gewaehlt.gustFactorWind === 0
         ? kachelMitNotiz('Böenfaktor', '–', 'Mittelwind überall unter 5 kn')
-      : kachelMitTitel('Böenfaktor', nf(gewaehlt.gustFactor, 2),
+      : kachelMitTitel('Böenfaktor', nf(boeenfaktorAnzeige(gewaehlt), 1),
         gewaehlt.gustFactorWind > 0
           ? `größter Böenfaktor an einem einzelnen Streckenpunkt: ${nf(gewaehlt.gustFactorGust, 0)} kn Böen bei ${nf(gewaehlt.gustFactorWind, 0)} kn Mittelwind. Nicht maxBöe/maxWind, die stehen an verschiedenen Stellen der Route.`
           : '')}
