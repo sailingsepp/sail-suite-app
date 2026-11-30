@@ -1,6 +1,6 @@
 import { nDate } from '@/core/time';
 import type { Punkt } from '@/core/types';
-import { feldDeckt, wetterGitter, WETTER_NEU_MS, WETTER_TAGE, type WetterFeld } from '@/core/wetterkarte';
+import { feldDeckt, wetterGitter, WETTER_NEU_MS, WETTER_ABRUF_STUNDEN, WETTER_BLOCK, type WetterFeld } from '@/core/wetterkarte';
 import { holeOpenMeteoJson, OpenMeteoKontingent } from './openMeteoNetz';
 import { RECHENMODELL, VERGLEICHSMODELL } from './openMeteo';
 
@@ -84,21 +84,39 @@ export function feldAusAntwort(roh: unknown, lats: number[], lons: number[], geh
   return f.reihen.wind.some((r) => r.some((v) => v !== null)) ? f : null;
 }
 
-export function wetterUrl(lats: readonly number[], lons: readonly number[]): string {
+export interface Anfrage { url: string; body: string }
+
+function bloecke(lats: readonly number[], lons: readonly number[]): { la: string; lo: string }[] {
   const la: string[] = [], lo: string[] = [];
   for (const a of lats) for (const b of lons) { la.push(a.toFixed(2)); lo.push(b.toFixed(2)); }
-  return 'https://api.open-meteo.com/v1/forecast'
-    + `?latitude=${la.join(',')}&longitude=${lo.join(',')}`
-    + `&models=${RECHENMODELL},${VERGLEICHSMODELL}&hourly=${FELDER.join(',')}`
-    + `&wind_speed_unit=kn&timezone=UTC&forecast_days=${WETTER_TAGE}&cell_selection=sea`;
+  const aus: { la: string; lo: string }[] = [];
+  for (let i = 0; i < la.length; i += WETTER_BLOCK) aus.push({ la: la.slice(i, i + WETTER_BLOCK).join(','), lo: lo.slice(i, i + WETTER_BLOCK).join(',') });
+  return aus;
 }
 
-export function stromUrl(lats: readonly number[], lons: readonly number[]): string {
-  const la: string[] = [], lo: string[] = [];
-  for (const a of lats) for (const b of lons) { la.push(a.toFixed(2)); lo.push(b.toFixed(2)); }
-  return 'https://marine-api.open-meteo.com/v1/marine'
-    + `?latitude=${la.join(',')}&longitude=${lo.join(',')}`
-    + `&hourly=ocean_current_velocity,ocean_current_direction&timezone=UTC&forecast_days=${WETTER_TAGE}&cell_selection=sea`;
+export function wetterAnfragen(lats: readonly number[], lons: readonly number[]): Anfrage[] {
+  return bloecke(lats, lons).map((b) => ({
+    url: 'https://api.open-meteo.com/v1/forecast',
+    body: `latitude=${b.la}&longitude=${b.lo}&models=${RECHENMODELL},${VERGLEICHSMODELL}&hourly=${FELDER.join(',')}`
+      + `&wind_speed_unit=kn&timezone=UTC&forecast_hours=${WETTER_ABRUF_STUNDEN}&cell_selection=sea`,
+  }));
+}
+
+async function holeBloecke(anfragen: readonly Anfrage[]): Promise<unknown[]> {
+  const aus: unknown[] = [];
+  for (const a of anfragen) {
+    const r = await holeOpenMeteoJson(a.url, 30_000, 2, 3000, a.body);
+    aus.push(...(Array.isArray(r) ? r : [r]));
+  }
+  return aus;
+}
+
+export function stromAnfragen(lats: readonly number[], lons: readonly number[]): Anfrage[] {
+  return bloecke(lats, lons).map((b) => ({
+    url: 'https://marine-api.open-meteo.com/v1/marine',
+    body: `latitude=${b.la}&longitude=${b.lo}&hourly=ocean_current_velocity,ocean_current_direction`
+      + `&timezone=UTC&forecast_hours=${WETTER_ABRUF_STUNDEN}&cell_selection=sea`,
+  }));
 }
 
 const KMH_KN = 1 / 1.852;
@@ -136,7 +154,7 @@ const stromVersucht = new Set<number>();
 async function ergaenzeStrom(f: WetterFeld): Promise<boolean> {
   stromVersucht.add(f.geholt);
   try {
-    const s = stromAusAntwort(await holeOpenMeteoJson(stromUrl(f.lats, f.lons), 30_000, 2), f);
+    const s = stromAusAntwort(await holeBloecke(stromAnfragen(f.lats, f.lons)), f);
     if (!s) return false;
     f.reihen.strom = s.strom; f.reihen.stromNach = s.stromNach;
     return true;
@@ -148,7 +166,9 @@ export type WetterLaden = { feld: WetterFeld | null; neu: boolean; fehler?: 'kon
 export async function ladeWetterkarte(punkte: readonly Punkt[], netz: boolean, jetzt = Date.now()): Promise<WetterLaden> {
   const alt = await abgelegtesWetter();
   if (!punkte.length) return alt ? { feld: alt, neu: false } : { feld: null, neu: false, fehler: 'ohneOrt' };
-  if (alt && feldDeckt(alt, punkte) && jetzt - alt.geholt < WETTER_NEU_MS) {
+
+  const altesRaster = !!alt && alt.lats.length > 1 && alt.lats[1]! - alt.lats[0]! > wetterGitter(punkte).schritt + 1e-6;
+  if (alt && !altesRaster && feldDeckt(alt, punkte) && jetzt - alt.geholt < WETTER_NEU_MS) {
 
     if (netz && !alt.reihen.strom && !stromVersucht.has(alt.geholt) && await ergaenzeStrom(alt)) await lege(alt);
     return { feld: alt, neu: false };
@@ -156,7 +176,7 @@ export async function ladeWetterkarte(punkte: readonly Punkt[], netz: boolean, j
   if (!netz) return { feld: alt, neu: false, fehler: 'netz' };
   const { lats, lons } = wetterGitter(punkte);
   try {
-    const roh = await holeOpenMeteoJson(wetterUrl(lats, lons), 30_000, 2);
+    const roh = await holeBloecke(wetterAnfragen(lats, lons));
     const f = feldAusAntwort(roh, lats, lons, jetzt);
     if (!f) return { feld: alt, neu: false, fehler: 'netz' };
     await ergaenzeStrom(f);

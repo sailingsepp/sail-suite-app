@@ -28,7 +28,7 @@ let ueberlastetBis = 0;
 
 export function _ueberlastungPause(ms: number): void { pauseMs = ms; ueberlastetBis = 0; }
 
-async function holeEinmal(url: string, timeoutMs: number): Promise<unknown> {
+async function holeEinmal(url: string, timeoutMs: number, post?: string): Promise<unknown> {
   const warten = ueberlastetBis - Date.now();
   if (warten > 0) await warte(warten);
   const controller = new AbortController();
@@ -36,7 +36,9 @@ async function holeEinmal(url: string, timeoutMs: number): Promise<unknown> {
   try {
     let res: Response;
     try {
-      res = await fetch(url, { signal: controller.signal });
+
+      res = post === undefined ? await fetch(url, { signal: controller.signal })
+        : await fetch(url, { method: 'POST', body: post, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: controller.signal });
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         throw new OpenMeteoUeberlastet('Zeitüberschreitung bei der Anfrage');
@@ -63,11 +65,11 @@ async function holeEinmal(url: string, timeoutMs: number): Promise<unknown> {
 }
 
 export async function holeOpenMeteoJson(
-  url: string, timeoutMs = 10_000, versuche = 3, pauseMs = 3000,
+  url: string, timeoutMs = 10_000, versuche = 3, pauseMs = 3000, post?: string,
 ): Promise<unknown> {
   for (let versuch = 1; ; versuch++) {
     try {
-      return await holeEinmal(url, timeoutMs);
+      return await holeEinmal(url, timeoutMs, post);
     } catch (err) {
       if (!(err instanceof OpenMeteoUeberlastet) || versuch >= versuche) throw err;
       await warte(pauseMs);

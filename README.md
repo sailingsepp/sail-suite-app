@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 5.6.0 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 5.12.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.15.0 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.16.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.7 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -721,10 +721,11 @@ The formulas and methods behind the suite's figures, kept current with the code.
 - **Beaufort invariant**: the band used in the text is always the Beaufort
   number of the displayed, rounded value; every figure in a sentence is
   judged on the value that is shown.
-- **Weather map (SailPilot)**: a regular grid of 0.25° over route and yacht
+- **Weather map (SailPilot)**: a regular grid of 0.1° over route and yacht
   with a margin of 1.5° (2.5° around the yacht without a route), doubled in
-  spacing until it holds at most 600 points, two calendar days (UTC) fetched
-  and the time slider limited to the next 24 hours; one model per quantity for all
+  spacing until it holds at most 3000 points, fetched in blocks of at most 900
+  points for 14 hours from the current one (UTC) and the time slider limited to
+  the next 12 hours; one model per quantity for all
   grid points. Values between grid points by bilinear interpolation; wind
   direction via speed-weighted unit vectors; thunderstorm category of the
   nearest grid point (weather code 95 or above: thunderstorm; CAPE at least
