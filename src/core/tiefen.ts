@@ -257,6 +257,20 @@ export function kurvenBefehle(xy: ArrayLike<number>, ring: boolean, fest: (i: nu
   return aus;
 }
 
+type P = { lat: number; lon: number };
+
+export function pufferUmKante(a: P, b: P, sm: number): [P, P][] {
+  const k = Math.max(0.2, Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180));
+  const dx = (b.lon - a.lon) * 60 * k, dy = (b.lat - a.lat) * 60;
+  const len = Math.hypot(dx, dy);
+  const zu = (p: P, ox: number, oy: number): P => ({ lat: p.lat + oy / 60, lon: p.lon + ox / (60 * k) });
+  const ring = (q: P[]): [P, P][] => q.map((p, i) => [p, q[(i + 1) % q.length]!] as [P, P]);
+  const quadrat = ring([zu(a, -sm, -sm), zu(a, sm, -sm), zu(a, sm, sm), zu(a, -sm, sm)]);
+  if (len < 1e-9) return quadrat;
+  const nx = (-dy / len) * sm, ny = (dx / len) * sm;
+  return [...ring([zu(a, nx, ny), zu(b, nx, ny), zu(b, -nx, -ny), zu(a, -nx, -ny)]), ...quadrat];
+}
+
 export const FLACH_FREI_SM = 0.5;
 
 export function flachAlsSperre(
@@ -265,6 +279,8 @@ export function flachAlsSperre(
   box: { swLat: number; swLon: number; neLat: number; neLon: number },
   frei: readonly { lat: number; lon: number }[],
   freiSm = FLACH_FREI_SM,
+
+  abstandSm = 0,
 ): [{ lat: number; lon: number }, { lat: number; lon: number }][] {
   const aus: [{ lat: number; lon: number }, { lat: number; lon: number }][] = [];
   const nahFrei = (lat: number, lon: number): boolean => frei.some((f) => {
@@ -285,6 +301,7 @@ export function flachAlsSperre(
       const b = { lat: p[m * 2]!, lon: p[m * 2 + 1]! };
       if (nahFrei(a.lat, a.lon) || nahFrei(b.lat, b.lon)) continue;
       aus.push([a, b]);
+      if (abstandSm > 0) aus.push(...pufferUmKante(a, b, abstandSm));
     }
   }
   return aus;

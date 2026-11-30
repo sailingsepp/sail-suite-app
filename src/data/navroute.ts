@@ -274,9 +274,11 @@ export async function planeRoute(
   let flach: RoutenPlan['flach'] = 'ohne';
   const stufe = tiefgangStufe(tiefgangM);
   if (u && stufe !== null) {
-    const flachSperre = await flachImGebiet(box, stufe, [a, b]);
-    if (flachSperre.length) {
-      const mitFlach = durchHafen(weg([...sperre, ...flachSperre]));
+
+    const mitAbstand = await flachImGebiet(box, stufe, [a, b], abstandSm);
+    if (mitAbstand.length) {
+      let mitFlach = durchHafen(weg([...sperre, ...mitAbstand]));
+      if (!mitFlach) mitFlach = durchHafen(weg([...sperre, ...await flachImGebiet(box, stufe, [a, b], 0)]));
       if (mitFlach) { u = mitFlach; flach = 'umfahren'; } else flach = 'kein-weg';
     }
   }
@@ -292,10 +294,10 @@ export async function planeRoute(
   return { punkte: ohneStummel(u.punkte, hafenSperre), gerade: !u.umfahren, ohneWeg: false, flach, daten };
 }
 
-async function flachImGebiet(box: Box, stufe: number, frei: readonly Punkt[]): Promise<[Punkt, Punkt][]> {
+async function flachImGebiet(box: Box, stufe: number, frei: readonly Punkt[], abstandSm: number): Promise<[Punkt, Punkt][]> {
   await ladeTiefenImGebiet(box, navigator.onLine).catch(() => false);
   const flaechen = landKachelnFuerBox(box).flatMap((k) => tiefenJetzt(k.name)?.flaechen ?? []);
-  return flachAlsSperre(flaechen, stufe, box, frei);
+  return flachAlsSperre(flaechen, stufe, box, frei, undefined, abstandSm);
 }
 
 export interface RoutenPruefung {
