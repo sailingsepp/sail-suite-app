@@ -341,6 +341,11 @@ html.nav-an[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-tbSeezeic
 
 .tb-log li b { font: 400 13px/1.5 var(--mono); color: var(--muted); flex: 0 0 auto; min-width: 7ch; white-space: nowrap; }
 .tb-log li.tb-leer { color: var(--muted); border-bottom: none; }
+
+.tb-log li.tb-log-trenner {
+  display: block; padding: 14px 0 6px; border-bottom: 1px solid var(--line);
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
 .tb-log .tb-art { color: var(--teal); }
 
 .tb-speicher p { margin: 0; font-size: 14px; }

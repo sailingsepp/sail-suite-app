@@ -301,6 +301,29 @@ function folgeThemeOrt(): void {
   setzeReferenzOrt(p, true);
 }
 
+let frueherHeute: { fahrt: { id: string; begonnen: number; beendet: number }; eintraege: LogEintrag[] }[] = [];
+let frueherHeuteTag = '';
+async function ladeFruehereHeute(): Promise<void> {
+  const jetzt = new Date();
+  const mitternacht = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate()).getTime();
+  const laufend = letzterZustand?.fahrt?.id ?? null;
+  try {
+    const fahrten = (await alleFahrten())
+      .filter((f) => f.id !== laufend && f.beendet !== null && f.beendet !== undefined && f.beendet >= mitternacht)
+      .sort((a, b) => b.begonnen - a.begonnen);
+    const neu = [];
+    for (const f of fahrten) {
+      const eintraege = await ladeEintraege(f.id);
+      if (eintraege.length) neu.push({ fahrt: { id: f.id, begonnen: f.begonnen, beendet: f.beendet! }, eintraege });
+    }
+    frueherHeute = neu;
+    frueherHeuteTag = jetzt.toDateString();
+  } catch {  }
+  if (letzterZustand) zeichne(letzterZustand);
+}
+window.addEventListener('tb-fotos-abgeschlossen', () => void ladeFruehereHeute());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void ladeFruehereHeute(); });
+
 function zeichne(z: Zustand): void {
   letzterZustand = z;
   letzterZustandMs = Date.now();
@@ -310,6 +333,11 @@ function zeichne(z: Zustand): void {
   if (vorigeFahrtId && fahrtId !== vorigeFahrtId) {
 
     setTimeout(() => void sichereSpuren(), 30_000);
+  }
+
+  if (fahrtId !== vorigeFahrtId || frueherHeuteTag !== new Date().toDateString()) {
+    frueherHeuteTag = new Date().toDateString();
+    void ladeFruehereHeute();
   }
   vorigeFahrtId = fahrtId;
   const de = aktuelleSprache() === 'de';
@@ -470,7 +498,24 @@ function zeichne(z: Zustand): void {
       li.textContent = wort('log.leer');
       liste.appendChild(li);
     }
-    for (const e of [...z.eintraege].sort((a, b) => b.t - a.t)) {
+
+    const frueher = frueherHeute.flatMap(({ fahrt, eintraege }) => [
+      { kopf: wort('log.frueherHeute').replace('{von}', uhr(fahrt.begonnen)).replace('{bis}', uhr(fahrt.beendet)) },
+      ...[...eintraege].sort((a, b) => b.t - a.t).map((e) => ({ e })),
+    ]);
+    const zeilen: ({ e: LogEintrag; nurLesen?: true } | { kopf: string })[] = [
+      ...[...z.eintraege].sort((a, b) => b.t - a.t).map((e) => ({ e })),
+      ...frueher.map((x) => ('e' in x ? { e: x.e, nurLesen: true as const } : x)),
+    ];
+    for (const zeile of zeilen) {
+      if ('kopf' in zeile) {
+        const li = document.createElement('li');
+        li.className = 'tb-log-trenner';
+        li.textContent = zeile.kopf;
+        liste.appendChild(li);
+        continue;
+      }
+      const e = zeile.e;
       const li = document.createElement('li');
       const zeit = document.createElement('b');
       zeit.textContent = uhr(e.t);
@@ -493,7 +538,8 @@ function zeichne(z: Zustand): void {
         text.append(art, document.createTextNode(eintragInhalt(e.art, e.text, de ? 'de' : 'en')));
       }
       li.append(zeit, text);
-      macheBedienbar(li, e);
+      if (zeile.nurLesen) li.classList.add('tb-frueher');
+      else macheBedienbar(li, e);
       liste.appendChild(li);
     }
   }

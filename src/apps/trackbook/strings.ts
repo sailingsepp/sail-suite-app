@@ -170,7 +170,8 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'foto.albumOhneFahrt': 'keine Fahrt zu dieser Zeit: {n}',
     'foto.albumFehler': 'nicht lesbar: {n}',
     'foto.albumTag': '{n} in die Fahrt vom {tag}',
-    'foto.albumAbgeschlossen': 'abgeschlossene Fahrt, zu sehen in TörnBuch und auf der Stream-Seite; das Log hier zeigt die laufende Fahrt',
+    'foto.albumAbgeschlossen': 'abgeschlossene Fahrt, zu sehen in TörnBuch und auf der Stream-Seite',
+    'foto.albumFrueherHeute': 'im Log unter „Früher heute“, in TörnBuch und auf der Stream-Seite',
 
     'menu.statistik': 'Bericht des Navigators',
     'statistik.titel': 'Bericht aus dem Büro des Navigators',
@@ -584,6 +585,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 
     'log.titel': 'Logbuch',
     'log.leer': 'Noch keine Einträge.',
+    'log.frueherHeute': 'Früher heute · {von} bis {bis}',
 
     'speicher.titel': 'Speicher',
     'speicher.dauerhaft': 'Log am Gerät dauerhaft gespeichert',
@@ -1051,7 +1053,8 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'foto.albumOhneFahrt': 'no passage at that time: {n}',
     'foto.albumFehler': 'unreadable: {n}',
     'foto.albumTag': '{n} into the passage of {tag}',
-    'foto.albumAbgeschlossen': 'a completed passage, shown in VoyageBook and on the stream page; the log here shows the current passage',
+    'foto.albumAbgeschlossen': 'a completed passage, shown in VoyageBook and on the stream page',
+    'foto.albumFrueherHeute': 'in the log under “Earlier today”, in VoyageBook and on the stream page',
 
     'menu.statistik': "Navigator's report",
     'statistik.titel': "Report from the navigator's office",
@@ -1484,6 +1487,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 
     'log.titel': 'Logbook',
     'log.leer': 'No entries yet.',
+    'log.frueherHeute': 'Earlier today · {von} to {bis}',
 
     'speicher.titel': 'Storage',
     'speicher.dauerhaft': 'Log stored permanently on this device',

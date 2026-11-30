@@ -196,7 +196,7 @@ export function initFoto(
       return gleich.some((x) => x.daten.every((b, i) => b === neu[i]));
     };
 
-    const andereFahrt = new Map<string, { begonnen: number; n: number }>();
+    const andereFahrt = new Map<string, { begonnen: number; beendet: number | null; n: number }>();
 
     const ohneFahrtZeiten: string[] = [];
     meldung(wort('foto.albumLaeuft').replace('{n}', String(dateien.length)));
@@ -233,7 +233,7 @@ export function initFoto(
         dieserLauf.push({ fahrt: fahrt.id, t, daten: new Uint8Array(await blob.arrayBuffer()) });
         zahl.neu++;
         if (fahrt.id !== laufend) {
-          const a = andereFahrt.get(fahrt.id) ?? { begonnen: fahrt.begonnen, n: 0 };
+          const a = andereFahrt.get(fahrt.id) ?? { begonnen: fahrt.begonnen, beendet: fahrt.beendet ?? null, n: 0 };
           a.n++;
           andereFahrt.set(fahrt.id, a);
         }
@@ -253,7 +253,10 @@ export function initFoto(
     if (andereFahrt.size) {
       const tage = [...andereFahrt.values()].sort((a, b) => a.begonnen - b.begonnen)
         .map((x) => wort('foto.albumTag').replace('{n}', String(x.n)).replace('{tag}', datumKurz(new Date(x.begonnen - new Date(x.begonnen).getTimezoneOffset() * 60_000), aktuelleSprache())));
-      teile.push(`${tage.join(', ')}: ${wort('foto.albumAbgeschlossen')}`);
+
+      const h = new Date(), mitternacht = new Date(h.getFullYear(), h.getMonth(), h.getDate()).getTime();
+      const heute = [...andereFahrt.values()].every((x) => x.beendet !== null && x.beendet >= mitternacht);
+      teile.push(`${tage.join(', ')}: ${wort(heute ? 'foto.albumFrueherHeute' : 'foto.albumAbgeschlossen')}`);
       window.dispatchEvent(new Event('tb-fotos-abgeschlossen'));
     }
     if (voll) teile.push(wort('foto.speicherVoll'));
