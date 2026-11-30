@@ -262,10 +262,10 @@ export function windowText(best: Ablegezeit, w: Ablegefenster, sprache: Sprache 
     && spaetGrund === null && fruehGrund === null && spaetTrend === null && fruehTrend === null;
 
   if (sprache === 'en') {
-    if (w.atEnd && !w.single) L.push(`It extends to the end of the tested time span. Nothing was calculated after ${u(w.to)}.`);
+    if (w.atEnd && !w.single) L.push(`Nothing was calculated after ${u(w.to)}.`);
     else if (w.after && !beideAllgemein) L.push(satzFuer(w.after.departure, true, spaetGrund, trendSatz(spaetTrend, sprache, bezug), istHart(best, w.after), sprache, bezug));
 
-    if (w.atStart && !w.single) L.push(`It extends to the start of the tested time span. Nothing was calculated before ${u(w.from)}.`);
+    if (w.atStart && !w.single) L.push(`Nothing was calculated before ${u(w.from)}.`);
     else if (w.before && !beideAllgemein) L.push(satzFuer(w.before.departure, false, fruehGrund, trendSatz(fruehTrend, sprache, bezug), istHart(best, w.before), sprache, bezug));
 
     if (beideAllgemein) {
@@ -273,10 +273,10 @@ export function windowText(best: Ablegezeit, w: Ablegefenster, sprache: Sprache 
         + 'less favourable, without any single limit being crossed.');
     }
   } else {
-    if (w.atEnd && !w.single) L.push(`Nach hinten reicht es bis ans Ende des geprüften Zeitraums. Nach ${u(w.to)} wurde nicht gerechnet.`);
+    if (w.atEnd && !w.single) L.push(`Nach ${u(w.to)} wurde nicht gerechnet.`);
     else if (w.after && !beideAllgemein) L.push(satzFuer(w.after.departure, true, spaetGrund, trendSatz(spaetTrend, 'de', bezug), istHart(best, w.after), 'de', bezug));
 
-    if (w.atStart && !w.single) L.push(`Nach vorn reicht das Fenster bis an den Anfang des geprüften Zeitraums. Vor ${u(w.from)} wurde nicht gerechnet.`);
+    if (w.atStart && !w.single) L.push(`Vor ${u(w.from)} wurde nicht gerechnet.`);
     else if (w.before && !beideAllgemein) L.push(satzFuer(w.before.departure, false, fruehGrund, trendSatz(fruehTrend, 'de', bezug), istHart(best, w.before), 'de', bezug));
 
     if (beideAllgemein) {

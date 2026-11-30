@@ -59,7 +59,7 @@ function describeSegelfuehrungEn(b: Ablegezeit): string {
         + ` ${nf(b.maxWind, 0, 'en')} kn mean wind, well above it: taken on their own, they call for the`
         + ` ${STUFENNAME_EN[Math.min(boeenStufe, 3) - 1]} reef (from ${nf(grenzen[Math.min(boeenStufe, 3) - 1]!, 0, 'en')} kn).`
         + ' Reefing follows the mean wind though, not the peak: reefed that deep, too little sail would'
-        + ' stand between the gusts, and the yacht would stop pointing.'
+        + ` stand between the gusts, and the yacht would ${amWind ? 'stop pointing' : 'wallow between the gusts'}.`
         + (amWind ? ' On the beat, the first reef should therefore go in before casting off. It takes the punch out of the gust and leaves enough set in between.'
           : ' The first reef should therefore go in before casting off, not only once underway.')
       : `On paper full sail is enough, but at ${nf(b.maxWind, 0, 'en')} kn mean wind the`
@@ -137,7 +137,7 @@ export function describeSegelfuehrung(b: Ablegezeit, sprache: Sprache = 'de'): s
         + ` ${STUFENNAME[Math.min(boeenStufe, 3) - 1]} Reffstufe (ab ${nf(grenzen[Math.min(boeenStufe, 3) - 1]!, 0)} kn).`
 
         + ` Gerefft wird aber nach dem Mittelwind, nicht nach der Spitze: So tief gerefft stünde`
-        + ` zwischen den Böen zu wenig Tuch, und das Schiff liefe seine Höhe nicht mehr.`
+        + ` zwischen den Böen zu wenig Tuch, und das Schiff ${amWind ? 'liefe seine Höhe nicht mehr' : 'bliebe zwischen den Böen stehen'}.`
         + (amWind ? ' Auf der Kreuz gehört deshalb das erste Reff vor dem Ablegen eingebunden. Es nimmt der Bö den Druck und lässt dazwischen genug stehen.'
           : ' Das erste Reff deshalb vor dem Ablegen einbinden, nicht erst unterwegs.')
       : `Rechnerisch reicht volles Tuch, aber die Böen mit ${nf(b.maxGust, 0)} kn kratzen`

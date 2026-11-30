@@ -69,20 +69,20 @@ function kursEntwicklung(b: Ablegezeit, sprache: Sprache = 'de'): string {
 
   if (en) {
     const verlauf = Math.abs(b1 - b0) >= 2
-      ? ` The wind angle ${b1 > b0 ? 'frees' : 'heads'} en route from ${nf(b.twaFirst, 0, 'en')}° to ${nf(b.twaLast, 0, 'en')}°`
+      ? ` The wind angle ${b1 > b0 ? 'opens' : 'tightens'} en route from ${nf(b.twaFirst, 0, 'en')}° to ${nf(b.twaLast, 0, 'en')}°`
       : ` The wind angle is ${nf(b.twaFirst, 0, 'en')}° at the start and ${nf(b.twaLast, 0, 'en')}° at the end`;
     const zwischen = mitte
-      ? (frueh ? `, shortly after departure ${nf(mitte.twa, 0, 'en')}°` : `, in between up to ${nf(mitte.twa, 0, 'en')}° (around ${nf(mitte.nm, 0, 'en')} NM in)`) : '';
+      ? (frueh ? `, shortly after departure ${nf(mitte.twa, 0, 'en')}°` : `, with ${nf(mitte.twa, 0, 'en')}° in between (around ${nf(mitte.nm, 0, 'en')} NM in)`) : '';
     const lagen = mitte
       ? `, starting ${lageName(b.twaFirst)}, ${frueh ? 'shortly after departure' : 'in between'} ${lageName(mitte.twa)}, later ${lageName(b.twaLast)}.`
       : `, starting ${lageName(b.twaFirst)}, later ${lageName(b.twaLast)}.`;
     return verlauf + zwischen + lagen + wechsel;
   }
   const verlauf = Math.abs(b1 - b0) >= 2
-    ? ` Der Windwinkel ${b1 > b0 ? 'raumt' : 'schralt'} unterwegs von ${nf(b.twaFirst, 0)}° auf ${nf(b.twaLast, 0)}°`
+    ? ` Der Windwinkel wird unterwegs ${b1 > b0 ? 'offener' : 'spitzer'}, von ${nf(b.twaFirst, 0)}° auf ${nf(b.twaLast, 0)}°`
     : ` Der Windwinkel liegt anfangs bei ${nf(b.twaFirst, 0)}° und am Ende bei ${nf(b.twaLast, 0)}°`;
   const zwischen = mitte
-    ? (frueh ? `, kurz nach dem Ablegen aber bei ${nf(mitte.twa, 0)}°` : `, zwischendurch aber bei ${nf(mitte.twa, 0)}° (nach rund ${nf(mitte.nm, 0)} sm)`) : '';
+    ? (frueh ? `, kurz nach dem Ablegen liegt er bei ${nf(mitte.twa, 0)}°` : `, zwischendurch liegt er bei ${nf(mitte.twa, 0)}° (nach rund ${nf(mitte.nm, 0)} sm)`) : '';
 
   const lagen = mitte
     ? `, anfangs ${lageName(b.twaFirst)}, ${frueh ? 'kurz nach dem Ablegen' : 'zwischendurch'} ${lageName(mitte.twa)}, gegen Ende ${lageName(b.twaLast)}.`
@@ -104,7 +104,7 @@ function describeCourseKernEn(b: Ablegezeit): string {
   const boeig = boeigRuppig(b);
   const see = b.seaValid && (b.maxHs >= 1.0 || b.maxSteep > STEEP_SEA);
   const umweg = b.extraNM > 1
-    ? ` ${nf(b.waterNM - b.extraNM, 0, 'en')} NM as the crow flies becomes ${nf(b.waterNM, 0, 'en')} NM through the water.` : '';
+    ? ` ${nf(b.waterNM - b.extraNM, 0, 'en')} NM of route becomes ${nf(b.waterNM, 0, 'en')} NM through the water.` : '';
 
   if (b.motorShare > 0.7) {
     if (anzeigeKn(b.maxWind) < MOTOR_FLAUTE_UNTER_KN) return "Motoring throughout: there isn't enough wind to sail.";
@@ -155,21 +155,21 @@ function describeCourseKernEn(b: Ablegezeit): string {
     if (w >= 6) return 'Broad reach in a strong breeze. Fast, but reefed, with the mainsheet in hand for the gusts.';
     if (see) {
       const l = seeLage(b);
-      return `Broad reach with ${l === 'querab' ? 'a beam sea' : l === 'achtern' ? 'a following sea' : l === 'vorn' ? 'a head sea' : 'a noticeable sea'}. Fast, but the boat works noticeably.`;
+      return `Broad reach with ${l === 'querab' ? 'a beam sea' : l === 'achtern' ? 'a following sea' : l === 'vorn' ? 'a head sea' : 'a noticeable sea'}: the boat works noticeably.`;
     }
     if (w === 5) return 'Broad reach in a fresh breeze. Fast, heeling in the gusts: a reef in the main settles the boat.';
     return boeig
-      ? 'Broad reach and fast. With these gusts keep the mainsheet in hand.'
+      ? 'Broad reach. With these gusts keep the mainsheet in hand.'
       : 'Broad reach. Comfortable and fast, the boat runs steady and upright.';
   }
   if (t === 5) return w >= 5
-    ? 'Deep broad reach in a fresh breeze: the fastest course of all, but watch the rolling.'
+    ? 'Deep broad reach in a fresh breeze: the fastest course, but watch the rolling.'
     : boeig
       ? 'Deep broad reach. With these gusts not a course to sail half-attentively: keep the mainsheet in hand.'
       : 'Deep broad reach, a relaxed passage course.';
   return w >= 5
     ? 'Running dead downwind in a strong breeze. Rig the preventer and steer attentively.'
-    : 'Running dead downwind, the course lies directly astern.';
+    : 'Dead run: rig a preventer, pole out the genoa or gybe downwind.';
 }
 
 function describeCourseKern(b: Ablegezeit, sprache: Sprache = 'de'): string {
@@ -180,7 +180,7 @@ function describeCourseKern(b: Ablegezeit, sprache: Sprache = 'de'): string {
 
   const see = b.seaValid && (b.maxHs >= 1.0 || b.maxSteep > STEEP_SEA);
   const umweg = b.extraNM > 1
-    ? ` Aus ${nf(b.waterNM - b.extraNM, 0)} sm Luftlinie werden ${nf(b.waterNM, 0)} sm durchs Wasser.` : '';
+    ? ` Aus ${nf(b.waterNM - b.extraNM, 0)} sm Route werden ${nf(b.waterNM, 0)} sm durchs Wasser.` : '';
 
   if (b.motorShare > 0.7) {
     if (anzeigeKn(b.maxWind) < MOTOR_FLAUTE_UNTER_KN) return 'Es bleibt bei der Maschine. Zum Segeln reicht der Wind nicht.';
@@ -231,19 +231,19 @@ function describeCourseKern(b: Ablegezeit, sprache: Sprache = 'de'): string {
     if (w >= 6) return 'Raumschots bei kräftigem Druck. Schnell, aber gerefft und mit der Großschot in der Hand für die Böen.';
     if (see) {
       const l = seeLage(b);
-      return `Raumschots mit ${l === 'querab' ? 'See querab' : l === 'achtern' ? 'achterlicher See' : l === 'vorn' ? 'See von vorn' : 'spürbarer See'}: schnell, aber das Schiff arbeitet spürbar.`;
+      return `Raumschots mit ${l === 'querab' ? 'See querab' : l === 'achtern' ? 'achterlicher See' : l === 'vorn' ? 'See von vorn' : 'spürbarer See'}: das Schiff arbeitet spürbar.`;
     }
     if (w === 5) return 'Raumschots bei frischer Brise. Schnell, in den Böen mit Krängung: ein Reff im Groß macht es ruhiger.';
     return boeig
-      ? 'Raumschots und schnell: bei diesen Böen die Großschot in der Hand behalten.'
+      ? 'Raumschots: bei diesen Böen die Großschot in der Hand behalten.'
       : 'Raumschots. Bequem und schnell, das Schiff läuft ruhig und aufrecht.';
   }
   if (t === 5) return w >= 5
-    ? 'Breit raumschots bei frischer Brise: der schnellste Kurs überhaupt, aber Ausguck auf die Rollbewegung.'
+    ? 'Breit raumschots bei frischer Brise: der schnellste Kurs, aber Ausguck auf die Rollbewegung.'
     : boeig
-      ? 'Breit raumschots: bei diesen Böen kein Kurs zum Nebenherlaufen: die Großschot in der Hand behalten.'
+      ? 'Breit raumschots. Bei diesen Böen kein Kurs zum Nebenherlaufen: die Großschot in der Hand behalten.'
       : 'Breit raumschots, ein entspannter Reisekurs.';
   return w >= 5
     ? 'Vorwindkurs bei kräftigem Wind. Bullenstander setzen und aufmerksam steuern.'
-    : 'Vorwindkurs, der Kurs liegt direkt an.';
+    : 'Vorwindkurs: Bullenstander setzen, Genua ausbaumen oder vor dem Wind kreuzen.';
 }

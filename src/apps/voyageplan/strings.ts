@@ -343,14 +343,14 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'woche.keineDatierteEtappe': 'Noch keine datierte Etappe: einer Etappe ein Datum geben, um sie hier zu sehen.',
     'footer.credits': 'Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC&nbsp;BY&nbsp;4.0) · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>',
     'footer.sourcesBody': `
- <b>Ortsdaten</b>: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>; Ortsnamen über <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>.<br>
+ <b>Ortsdaten</b>: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>; Ortsnamen und Ortssuche der Karte über <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>.<br>
  <b>Seekarte</b> (Grundkarte und Liegeplatzwahl): Land, Küste, Stege und Molen, Ortsflächen und Hauptstraßen an der Küste, Ankerplätze und die Namen von Häfen, Marinas, Orten, Inseln, Gipfeln und Kaps, Flugplätze mit ICAO-Kennung, Pisten und Windräder im Küstenstreifen von 20&nbsp;km aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), einmal die Woche je Revier vorgerechnet; ob ein Flugplatz METAR meldet, aus der Stationsliste des <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA Aviation Weather Center</a> (gemeinfrei), beim Vorrechnen; das METAR selbst beim Antippen des Flugplatzes von dort über den eigenen Server; außerhalb ihrer Gebiete keine Grundkarte.<br>
  <b>Tiefen der Seekarte</b> (Tiefenlinien 5, 10, 20, 50 m, Einfärbung nach Tiefe): <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a> Digital Terrain Model 2024 (doi:10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>, einmal vorgerechnet; von EMODnet nicht zur Navigation freigegeben.<br>
  <b>Höhen der Seekarte</b> (Höhenschichten, Schummerung, Höhenlinien im Küstenstreifen): NASA Shuttle Radar Topography Mission (SRTM) Global 1 arc second, Version 3 (<a href="https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003" target="_blank" rel="noopener">SRTMGL1.003</a>). SRTM data (SRTMGL1V003) courtesy of the NASA EOSDIS Land Processes Distributed Active Archive Center (LP DAAC). Distributed by <a href="https://doi.org/10.5069/G9445JDF" target="_blank" rel="noopener">OpenTopography</a>. Einmal vorgerechnet.<br>
  <b>Luftbild einer Marina</b> (im Fenster eines Hafens): Esri, ArcGIS Static Maps, über den eigenen Server; die Nennung der Bildquellen steht im Bild.<br>
  <b>Seezeichen</b>: <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC&nbsp;BY-SA&nbsp;2.0</a>.<br>
  <b>Hafennetz und Küstenlinie</b>: OpenStreetMap, wöchentlich vorgerechnet aus den Auszügen von <a href="https://download.geofabrik.de/" target="_blank" rel="noopener">Geofabrik</a> und den Küstenlinien von <a href="https://osmdata.openstreetmap.de/" target="_blank" rel="noopener">osmdata.openstreetmap.de</a> (ODbL); Hafenattribute und Öffnungszeiten über die Overpass API. Von Freiwilligen eingetragen, ohne Prüfdatum.<br>
- <b>Wetter</b>: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>: Vorhersage, Ensemble, Bodendruck und Seegang (Marine).<br>
+ <b>Wetter</b>: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>: Vorhersage (Rechenmodell ECMWF IFS 9 km), Ensemble (ECMWF, 51 Läufe), Bodendruck und Seegang (Marine).<br>
  <b>Seegebiete und Grenzen</b>: <a href="https://www.marineregions.org/" target="_blank" rel="noopener">Marine Regions</a> (VLIZ), CC&nbsp;BY, eine wissenschaftliche Zusammenstellung, keine amtliche Festlegung.<br>
  <b>Revierführer</b>: kurze Zitate aus <a href="https://www.skipperguide.de" target="_blank" rel="noopener">SkipperGuide.de</a>, <a href="https://www.gnu.org/copyleft/fdl.html" target="_blank" rel="noopener">GNU FDL</a>.<br>
  <b>Straße von Messina</b>: eigene Stromkurve, geeicht an den Stromwerten der Messina-Lotsen (<a href="https://www.pilotimessina.it/correnti-dello-stretto/" target="_blank" rel="noopener">pilotimessina.it</a>, © Messina Strait Pilot), gerechnet aus den harmonischen Konstanten des Istituto Idrografico della Marina. Verkehrstrennungsgebiet nach D.M. 23.06.2008 Nr. 128 (Gazzetta Ufficiale Nr. 176), die Regel für Sportboote aus dem Portolano P5 (Avvisi 16/22).<br>
@@ -777,7 +777,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'woche.keineDatierteEtappe': 'No dated leg yet: set a date on a leg to see it here.',
     'footer.credits': 'Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC&nbsp;BY&nbsp;4.0) · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>',
     'footer.sourcesBody': `
- <b>Place data</b>: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>; place names via <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>.<br>
+ <b>Place data</b>: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>; place names and the place search on the map via <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>.<br>
  <b>Nautical chart</b> (base map and berth picker): land, coastline, piers and moles, built-up areas and main roads along the coast, anchorages and the names of harbours, marinas, towns, islands, peaks and capes, airfields with ICAO code, runways and wind turbines within 20&nbsp;km of the coast from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), precomputed once a week per cruising area; whether an airfield reports METAR from the station list of the <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA Aviation Weather Center</a> (public domain), at precomputation; the METAR itself, when the airfield is tapped, from there through our own server; no base map outside its areas.<br>
  <b>Chart depths</b> (depth contours 5, 10, 20, 50 m, depth shading): <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a> Digital Terrain Model 2024 (doi:10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>, precomputed once; not released for navigation by EMODnet.<br>
  <b>Chart elevation</b> (layer tints, hill shading, contour lines in the coastal strip): NASA Shuttle Radar Topography Mission (SRTM) Global 1 arc second, version 3 (<a href="https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003" target="_blank" rel="noopener">SRTMGL1.003</a>). SRTM data (SRTMGL1V003) courtesy of the NASA EOSDIS Land Processes Distributed Active Archive Center (LP DAAC). Distributed by <a href="https://doi.org/10.5069/G9445JDF" target="_blank" rel="noopener">OpenTopography</a>. Precomputed once.<br>
@@ -895,7 +895,7 @@ export const TOUR_STEPS: Record<Sprache, TourSchritt[]> = {
     },
     {
       titel: 'Wunschziele und Plan vorschlagen',
-      text: 'In den Vorgaben rechts Wunschziele eintragen oder auf der Karte antippen, die Reihenfolge ist egal, und „Plan vorschlagen“ drücken. Die Rechnung dauert einige Minuten, zeigt den Fortschritt und lässt sich abbrechen; den Bildschirm dabei anlassen.',
+      text: 'In den Vorgaben rechts Wunschziele in beliebiger Reihenfolge eintragen oder auf der Karte antippen und „Plan vorschlagen“ drücken. Die Rechnung dauert einige Minuten, zeigt den Fortschritt und lässt sich abbrechen; den Bildschirm dabei anlassen.',
     },
     {
       titel: 'Den Plan lesen und eingreifen',
@@ -911,7 +911,7 @@ export const TOUR_STEPS: Record<Sprache, TourSchritt[]> = {
     },
     {
       titel: 'Mit der Crew teilen',
-      text: 'Gespeicherte Pläne sieht jedes Crewmitglied des Törns; ändern kann sie nur der Besitzer. Alle Angaben sind modellbasiert, die Route führt nicht von selbst um Land herum.',
+      text: 'Gespeicherte Pläne sieht jedes Crewmitglied des Törns; ändern kann sie nur der Besitzer. Alle Angaben sind modellbasiert. Die Umfahrung von Land kennt nur die Küstenlinie, maßgeblich bleibt die Seekarte.',
     },
   ],
   en: [
@@ -937,7 +937,7 @@ export const TOUR_STEPS: Record<Sprache, TourSchritt[]> = {
     },
     {
       titel: 'Share with the crew',
-      text: 'Every crew member of the voyage can see a saved plan; only the owner can change it. All figures are model-based, and a route does not find its own way around land.',
+      text: 'Every crew member of the voyage can see a saved plan; only the owner can change it. All figures are model-based. The land avoidance knows only the coastline; the chart remains authoritative.',
     },
   ],
 };

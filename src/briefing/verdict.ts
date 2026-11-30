@@ -20,13 +20,17 @@ export function istUnfahrbarToern(r: Ablegezeit): boolean {
 
 export const CREW_GEUEBT_AB = 0.75;
 
+function wenigWindVielBoe(b: Ablegezeit): boolean {
+  return b.maxGust > 25 && anzeigeKn(b.maxWind) <= 10 && !(b.seaValid && b.maxHs > 1.5);
+}
+
 function verdictEn(b: Ablegezeit, geuebt: boolean): string {
   if (b.maxGust >= STURM_BOE || b.maxWind >= STURM_MITTEL) {
     const bfM = beaufort(anzeigeKn(b.maxWind)), bfG = beaufort(anzeigeKn(b.maxGust));
     const wie = b.maxWind >= STURM_MITTEL
       ? `Force ${bfM} on average and Force ${bfG} in gusts`
       : `Force ${bfG} in gusts`;
-    return `Do not go out. ${wie}. Neither a charter yacht nor a cruising crew is built for that.`;
+    return `Do not go out. ${wie}: too much for a charter yacht and her crew.`;
   }
   if (b.hasStorm) return 'Not a sailing day: a thunderstorm is on the route.';
   if (b.maxGust >= 34) return 'Very strong. Only an experienced crew on a well-prepared boat should consider this. When in doubt, stay in port.';
@@ -41,7 +45,7 @@ function verdictEn(b: Ablegezeit, geuebt: boolean): string {
   const nass = b.beatShare > KREUZKURS_AB_ANTEIL && (b.maxGust > 20 || (b.seaValid && b.maxHs >= 1.0 && b.headSeaShare > 0.4));
   if (nass) {
     return geuebt
-      ? 'A sporty beat, wet and demanding: exactly the kind of day a well-drilled crew signs up for. Foulies out, spare dry kit within reach.'
+      ? 'A sporty beat, wet and demanding. Foulies on, dry kit within reach.'
       : 'A wet, tiring beat. Get the foulies ready and warn the crew.';
   }
   if (b.beatShare > KREUZKURS_AB_ANTEIL && b.maxWind < 11) return 'A day for patience. Lots of tacking in light air: anyone in a hurry should motor.';
@@ -50,12 +54,13 @@ function verdictEn(b: Ablegezeit, geuebt: boolean): string {
       ? 'A sporty day to windward: enough breeze to push the boat, and good sailing.'
       : 'A day to windward. Tiring but manageable: better to reef early on the beat than late.';
   }
+  if (wenigWindVielBoe(b)) return `Light mean wind, but gusts to ${anzeigeKn(b.maxGust)} kn: mainsheet in hand, reef ready.`;
   if (b.maxGust > 25 || (b.seaValid && b.maxHs > 1.5)) {
     return geuebt
       ? 'A strong day with plenty of breeze: manageable for an experienced crew, but not one to switch off on.'
       : 'A strong day. Doable, but not for an inexperienced crew.';
   }
-  if (b.motorShare >= TEIL_MOTOR) return `Part sailing, part motoring: the engine runs on ${Math.round(b.motorShare * 100)}% of the route.`;
+  if (b.motorShare >= TEIL_MOTOR) return `Part sailing, part motoring: the engine runs for ${Math.round(b.motorShare * 100)} % of the route.`;
   if (b.isDaylight === false) return 'Sailable, but the arrival falls after dark. Go over the harbour entrance beforehand.';
   if (b.gybeShare > 0.4 || (b.avgTwa > 100 && b.maxWind >= 8)) return 'A fine passage day on a reaching course.';
   if (b.maxWind >= 17) return 'A strong but very manageable sailing day.';
@@ -75,8 +80,7 @@ export function verdict(roh: Ablegezeit, crewZumutbarkeit?: number | null, sprac
     const wie = b.maxWind >= STURM_MITTEL
       ? `${bfM} Beaufort im Mittel und ${bfG} in den Böen`
       : `${bfG} Beaufort in den Böen`;
-    return `Nicht auslaufen. ${wie}. Dafür ist weder eine Charteryacht noch eine `
-      + `Fahrtencrew gebaut.`;
+    return `Nicht auslaufen. ${wie}: zu viel für eine Charteryacht und ihre Crew.`;
   }
   if (b.hasStorm) return 'Kein Segeltag: Gewitter auf der Route.';
   if (b.maxGust >= 34) return 'Sehr kräftig. Nur eine geübte Crew auf einem gut vorbereiteten Schiff sollte das erwägen. Im Zweifel im Hafen bleiben.';
@@ -93,7 +97,7 @@ export function verdict(roh: Ablegezeit, crewZumutbarkeit?: number | null, sprac
 
   if (nass) {
     return geuebt
-      ? 'Sportlicher Kreuzkurs, nass und fordernd: für eine eingespielte Crew genau so ein Tag. Ölzeug raus, Nasszeug griffbereit.'
+      ? 'Sportlicher Kreuzkurs, nass und fordernd. Ölzeug an, trockene Sachen griffbereit.'
       : 'Nasser, anstrengender Kreuzkurs. Ölzeug bereitlegen, Crew vorwarnen.';
   }
   if (b.beatShare > KREUZKURS_AB_ANTEIL && b.maxWind < 11) return 'Geduldstag. Viel Kreuzarbeit bei wenig Druck: wer es eilig hat, nimmt die Maschine.';
@@ -102,6 +106,7 @@ export function verdict(roh: Ablegezeit, crewZumutbarkeit?: number | null, sprac
       ? 'Sportlicher Am-Wind-Tag: Druck genug, um das Schiff zu fordern, und gutes Segeln.'
       : 'Am-Wind-Tag. Anstrengend, aber gut zu fahren: auf der Kreuz lieber früher reffen als später.';
   }
+  if (wenigWindVielBoe(b)) return `Wenig Grundwind, aber Böen bis ${anzeigeKn(b.maxGust)} kn: Großschot in der Hand, Reff vorbereitet.`;
   if (b.maxGust > 25 || (b.seaValid && b.maxHs > 1.5)) {
     return geuebt
       ? 'Kräftiger Tag mit ordentlich Druck: für eine geübte Crew gut zu fahren, aber nichts zum Nebenherlaufen.'

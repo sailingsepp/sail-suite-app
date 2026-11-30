@@ -46,7 +46,7 @@ export function describeLeeAmLiegeplatz(
 
   return ' Und der Platz kann trügerisch sein: Im Lee hoher Küste fallen Böen über den Kamm herunter '
     + 'und treffen die Bucht aus wechselnder Richtung. Hinter steilen Klippen dreht der Wind '
-    + 'unter Umständen ganz um. Genau das bricht Anker aus, weil das Schiff schwoijt und der Zug '
+    + 'unter Umständen ganz um. Genau das bricht Anker aus, weil das Schiff schwojt und der Zug '
     + 'plötzlich von der anderen Seite kommt. Deshalb hier eher mehr Kette als sonst bei diesem Wind, '
     + 'dazu Ankeralarm setzen und alle ein bis zwei Stunden nachsehen; steht der Bug quer zum Wind, '
     + 'slippt der Anker schon.';
@@ -129,8 +129,8 @@ export function describeGelaendeeffekte(b: Ablegezeit, sprache: Sprache = 'de'):
       + 'zwischen Lefkas, Ithaka und Kefalonia. '
       + UMKEHR
       + LEITPLANKE
-      + 'Im Ionischen Meer ist die Südwestküste von Lefkas dafür bekannt. Bei einer Schirokko-Lage darf '
-      + 'man auf all diese topografischen Effekte rund 2 Beaufort aufschlagen: Die thermische Struktur '
+      + 'Im Ionischen Meer ist die Südwestküste von Lefkas dafür bekannt. Bei einer Schirokko-Lage fallen '
+      + 'all diese topografischen Effekte rund 2 Beaufort stärker aus: Die thermische Struktur '
       + 'der Schirokko-Atmosphäre lässt sie besonders stark werden. '
       + 'Das Flächenmodell dieser Vorhersage zeigt davon nichts.';
   }

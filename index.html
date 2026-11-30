@@ -491,8 +491,8 @@
     <div class="legal-content" lang="de">
       <p>Diese Suite ersetzt weder Navigationsgerät noch Kartenplotter und ist kein
  Wetterrouting-Programm. Sie plant, wann und in welcher Reihenfolge gefahren wird; die Strecke
- bestimmt die Skipperin oder der Skipper. Die Backup-Navigation in TörnNavLog rechnet ohne
- Wassertiefen und amtliche Gefahrenangaben, maßgeblich bleibt die Seekarte. Wind-, Wetter- und Seegangsangaben sind modellbasiert und ersetzen
+ bestimmt die Skipperin oder der Skipper. Die Backup-Navigation in TörnNavLog kennt Wassertiefen nur aus einem
+ Tiefenmodell und keine amtlichen Gefahrenangaben, maßgeblich bleibt die Seekarte. Wind-, Wetter- und Seegangsangaben sind modellbasiert und ersetzen
  keinen amtlichen Seewetterbericht und keine amtliche Seekarte; eigene Warnungen sind
  aus Modelldaten abgeleitet, keine amtlichen Unwetterwarnungen. Amtliche
  Seewetterberichte gibt die Suite im Originalwortlaut wieder, maßgeblich bleibt die Ausgabe
@@ -510,7 +510,7 @@
     </div>
     <div class="legal-content" lang="en" hidden>
       <p>This suite replaces neither a navigation device nor a chartplotter and is not a weather-routing program. It plans when and in what order to sail; the skipper decides the route.
- The backup navigation in SailPilot works without water depths and official hazard information; the chart remains authoritative.
+ The backup navigation in SailPilot knows water depths only from a depth model and no official hazard information; the chart remains authoritative.
  Wind, weather and sea-state figures are model-based and do not replace an
  official marine weather forecast or an official chart; the suite’s own warnings are derived
  from model data, not official severe-weather warnings. Official marine forecasts
@@ -663,7 +663,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyagebook" title="Version 5.2.5">v5.2.5</span>
+          <span class="app-version" data-app="voyagebook" title="Version 5.2.6">v5.2.6</span>
         </span>
       </a>
     </li>
@@ -694,7 +694,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyageplan" title="Version 5.5.3">v5.5.3</span>
+          <span class="app-version" data-app="voyageplan" title="Version 5.5.4">v5.5.4</span>
         </span>
       </a>
     </li>
@@ -722,7 +722,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="coursecast" title="Version 5.10.0">v5.10.0</span>
+          <span class="app-version" data-app="coursecast" title="Version 5.11.0">v5.11.0</span>
         </span>
       </a>
     </li>
@@ -757,7 +757,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="trackbook" title="Version 6.14.4">v6.14.4</span>
+          <span class="app-version" data-app="trackbook" title="Version 6.14.5">v6.14.5</span>
         </span>
       </a>
     </li>
@@ -1078,7 +1078,7 @@
  Das Konto selbst verlangt noch keine weiteren Angaben. Ein Nutzerprofil mit Namen und Ausweisdaten
  füllst du erst freiwillig aus, wenn du TörnBuch nutzt oder an einem Törn teilnimmst (Punkt 6).</p>
         <h4>3. Tagesplanung (CourseCast)</h4>
-        <p>Nach der Anmeldung (Punkt 2) läuft die Tagesplanung vollständig im Browser, ohne eigenen Server für die
+        <p>Nach der Anmeldung (Punkt 2) rechnet die Tagesplanung im Browser, ohne eigenen Server für die
  Berechnung selbst. Für Wind-, Strömungs-, Seegang- und Kartendaten fragt die App direkt aus deinem
  Browser externe Dienste ab (u.&nbsp;a. Open-Meteo, OpenStreetMap/Overpass, Nominatim, OpenSeaMap,
  SkipperGuide.de, MyMemory Translation API, EMODnet Bathymetry). Diese sehen dabei jeweils deine IP-Adresse, wie bei
@@ -1148,6 +1148,9 @@
         <p><b>Mikrofon der Motorwache:</b> Ist die Motorwache im Menü eingeschaltet, hört TörnNavLog über das Mikrofon,
  ob der Motor läuft. Ausgewertet wird am Gerät, der Ton verlässt es nicht; ins Logbuch kommt nur ein bestätigter
  Wechsel zwischen Segel und Motor.</p>
+        <p><b>Gerätehandbücher und Fotos:</b> Handbücher unter „Technik an Bord“ bleiben auf dem Gerät; Textauszug,
+ Texterkennung gescannter Seiten und Suche laufen dort. Aufnahmezeit und Ort eines Fotos liest TörnNavLog am Gerät aus
+ den Bilddaten (EXIF); übertragen wird das verkleinerte Foto mit der Fahrt (Spurablage, oben).</p>
         <p><b>AIS und Wetterstationen in der Nähe:</b> Für die AIS-Schiffe im Umkreis und das Laufband
  der Wetterstationen schickt TörnNavLog die aktuelle Position an diesen Server, ohne Kontodaten. Er
  antwortet mit den Schiffen aus seiner Verbindung zu aisstream.io bzw. mit den Messwerten von DHMZ, Météo-France,
@@ -1159,7 +1162,7 @@
  Position. Für das <b>Luftbild einer Marina</b> (im Fenster eines Hafens in TörnNavLog, Tagesplanung und Törnplanung) gehen die
  Koordinaten der Marina an diesen Server und von dort an Esri (ArcGIS Static Maps, USA); Esri sieht die Koordinaten
  der Marina und die Adresse dieses Servers, nicht deine Position und nicht deine IP-Adresse. Gespeichert wird nichts.
- Ist in TörnNavLog oder der Tagesplanung das <b>Luftbild</b> eingeschaltet (runder Knopf mit dem Bildsymbol auf der Karte), lädt dein Browser die
+ Ist in TörnNavLog oder der Tagesplanung das <b>Luftbild</b> eingeschaltet (in TörnNavLog im Werkzeug „Karte“, in der Tagesplanung der runde Knopf mit dem Bildsymbol auf der Karte), lädt dein Browser die
  Bildkacheln des sichtbaren Kartenausschnitts direkt bei Esri (USA): Esri sieht dabei deine IP-Adresse und den
  Ausschnitt, den du ansiehst, und damit bei mitlaufender Karte ungefähr deine Position. Ausgeschaltet geht nichts an Esri.
  Für die <b>Webcams am Hafen</b> (im Fenster eines Hafens in TörnNavLog) gehen die Koordinaten der Marina an diesen Server und
@@ -1392,7 +1395,7 @@
  GDPR). The account itself does not yet require any further details. You fill in a user profile with
  your name and identity data only voluntarily, once you use VoyageBook or join a voyage (point 6).</p>
         <h4>3. CourseCast: day planning</h4>
-        <p>Once signed in (point 2), CourseCast runs entirely in the browser, with no server of ours involved
+        <p>Once signed in (point 2), CourseCast computes in the browser, with no server of ours involved
  in the calculation itself. For wind, current, sea-state and map data the app queries external
  services directly from your browser (among others Open-Meteo, OpenStreetMap/Overpass, Nominatim,
  OpenSeaMap, SkipperGuide.de, the MyMemory Translation API, EMODnet Bathymetry), each of these sees your IP address
@@ -1458,6 +1461,9 @@
         <p><b>Engine watch microphone:</b> when the engine watch is switched on in the menu, SailPilot listens through the
  microphone for whether the engine is running. The analysis runs on the device and the sound never leaves it; only a
  confirmed change between sail and engine goes into the log.</p>
+        <p><b>Equipment manuals and photos:</b> manuals under “Equipment on board” stay on the device; text extraction,
+ text recognition of scanned pages and search run there. SailPilot reads the capture time and place of a photo from the
+ image data (EXIF) on the device; what is transferred is the resized photo with the passage (track store, above).</p>
         <p><b>AIS and weather stations nearby:</b> for the AIS vessels in the vicinity and the weather
  station ticker, SailPilot sends the current position to this server, without account data. It answers
  with the vessels from its connection to aisstream.io or with the readings of DHMZ, Météo-France, EUMETNET (E-SOH) and
@@ -1469,7 +1475,7 @@
  marina</b> (in the window of a harbour in SailPilot, CourseCast and VoyagePlan), the marina's coordinates go to this server and
  from there to Esri (ArcGIS Static Maps, USA); Esri sees the marina's coordinates and this server's address, not your
  position and not your IP address. Nothing is stored.
- When the <b>aerial imagery</b> is switched on in SailPilot or CourseCast (round button with the picture symbol on the map), your browser loads the
+ When the <b>aerial imagery</b> is switched on in SailPilot or CourseCast (in SailPilot in the “Map” tool, in CourseCast the round button with the picture symbol on the map), your browser loads the
  image tiles of the visible map area directly from Esri (USA): Esri sees your IP address and the area you are viewing,
  and so, with the map following the boat, roughly your position. Switched off, nothing goes to Esri.
  For the <b>harbour webcams</b> (in the window of a harbour in SailPilot), the marina's coordinates go to this server and from there

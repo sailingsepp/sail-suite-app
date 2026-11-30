@@ -388,7 +388,7 @@ export function describeNachtAmZiel(
   const istMarina = art === 'marina';
   if (hatGewitter) {
     satz += istMarina
-      ? ' Im Hafen aufpassen: Gewitterböen kommen aus wechselnden Richtungen. Leinen und Fender nochmal prüfen.'
+      ? ' Im Hafen aufpassen: Gewitterböen kommen aus wechselnden Richtungen. Leinen und Fender noch einmal prüfen.'
       : ' Beim Ankern aufpassen: Gewitterböen kommen aus wechselnden Richtungen (Wache halten).';
   } else if (drehung >= 60) {
 
@@ -406,8 +406,8 @@ export function describeNachtAmZiel(
         : '. Der Ankerplatz sollte freien Raum nach Westen und Süden bieten, ausreichend Kette stecken.');
   } else if (maxGust >= 20) {
     satz += istMarina
-      ? ' Im Hafen aufpassen: Leinen und Fender für die Böen nochmal prüfen, Vorhersage vor dem Schlafengehen checken.'
-      : ' Beim Ankern aufpassen: ausreichend Kettenlänge stecken, Vorhersage vor dem Schlafengehen nochmal prüfen.';
+      ? ' Im Hafen: Leinen und Fender für die Böen noch einmal prüfen, Seewetterbericht am Abend lesen.'
+      : ' Vor Anker: Kette nach der Böenstärke stecken, Seewetterbericht am Abend lesen.';
   } else if (!frischtAuf && !schlaeftEin && drehung < 40) {
 
     satz += beaufort(anzeigeKn(maxSpeed)) <= RUHIGE_NACHT_BIS_BFT
@@ -574,8 +574,8 @@ function describeNachtAmZielEn(
         : '. The anchorage should have open water to the west and south; pay out enough chain.');
   } else if (maxGust >= 20) {
     satz += istMarina
-      ? ' Watch out in harbour: check lines and fenders for the gusts again, check the forecast before turning in.'
-      : ' Watch out at anchor: pay out enough chain, check the forecast again before turning in.';
+      ? ' In harbour: check lines and fenders for the gusts again, read the evening forecast.'
+      : ' At anchor: scope for the gusts, read the evening forecast.';
   } else if (!frischtAuf && !schlaeftEin && drehung < 40) {
     satz += beaufort(anzeigeKn(maxSpeed)) <= RUHIGE_NACHT_BIS_BFT
       ? ' The night will be calm, wind and direction stay steady.'

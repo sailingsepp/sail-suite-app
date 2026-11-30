@@ -61,7 +61,7 @@ export function describeTrimm(b: Ablegezeit, sprache: Sprache = 'de'): string | 
       + ' Achterstag durchsetzen, damit sich der Mast biegt, das Groß flacher wird und das Vorstag'
       + ' weniger durchsackt; dazu Unterliekstrecker und Cunningham dicht, damit der Bauch nach vorn'
       + ' wandert statt nach achtern auszuwandern.');
-    T.push('Ziehen sich Diagonalfalten vom Schothorn ins Segel, war es zu viel des Guten.');
+    T.push('Ziehen sich Diagonalfalten vom Schothorn ins Segel, ist der Unterliekstrecker zu dicht.');
   }
 
   if (t <= 2) {

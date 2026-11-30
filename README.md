@@ -6,10 +6,10 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.5.3 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.10.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.14.4 | Automatic logbook and backup navigation on the phone already on board |
-| **VoyageBook** · TörnBuch | 5.2.5 | Voyage, crew list, crew kitty, statistics and PDFs |
+| **VoyagePlan** · Törnplanung | 5.5.4 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.11.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.14.5 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyageBook** · TörnBuch | 5.2.6 | Voyage, crew list, crew kitty, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
 
@@ -89,7 +89,7 @@ an account yet. Two ways in:
 
 One voyage, created in VoyageBook, is the shared object the other three apps
 read: whichever voyage is set **active** there is the one SailPilot records
-into and VoyagePlan plans a week for, with no separate voyage picker in
+into and VoyagePlan plans for, with no separate voyage picker in
 either. "Active" belongs to the voyage, not to the account, so the whole crew
 sees the same answer to "which voyage are we on", and any crew member can
 switch it. CourseCast follows the same active voyage too, but only for
@@ -169,20 +169,20 @@ preview must open for someone who doesn't have one yet).
 
 *Plan the voyage. Follow the weather.*
 
-Answers the question before a sailing week starts: **which chain of legs
-suits this week, this crew and this weather?** Works in two ways side by
-side — lay out each day's leg by hand, or let a search propose a full week.
+Answers the question before a voyage starts: **which chain of legs
+suits this voyage, this crew and this weather?** Two ways: lay out each
+day's leg by hand, or let a search propose the whole voyage.
 
 - **Manual planning** (in daily use): click legs on the map, saved per
-  voyage on the server so the whole crew sees the same plan. A week table
+  voyage on the server so the whole crew sees the same plan. A voyage table
   runs a real departure-time-and-weather calculation for every day the
-  forecast reaches (day 1–6), and an honestly-labelled distance-and-time
+  forecast reaches (day 1–6), and a distance-and-time
   estimate for the days beyond it — filled dot against open ring, so an
   estimate is never mistaken for a forecast
 - **Automatic planning**: a dynamic-programming search over a candidate
   network built from OpenStreetMap harbours and anchorages (plus, where the
   route touches an island, its [SkipperGuide.de](https://www.skipperguide.de)
-  page as a further source of named stops) proposes a full week's chain,
+  page as a further source of named stops) proposes a full chain of legs,
   never proposing what the skipper hasn't allowed — no night passage, no
   arrival in the dark, no border crossing, no leg it can't verify is
   sailable. "Never" on beating or motoring is enforced as a real filter, not
@@ -196,15 +196,15 @@ side — lay out each day's leg by hand, or let a search propose a full week.
   run against the same weather costs next to no further requests
 - **One-way voyages**: a return point is computed from the actual outbound
   progress, not assumed to be the starting harbour
-- Reuses CourseCast's own briefing pipeline unchanged for the week's
+- Reuses CourseCast's own briefing pipeline unchanged for the voyage
   judgement, reasoning and full trace, sharing, read-aloud and PDF export,
   and a per-leg deep link that opens that day directly in CourseCast
 - **Verified against real data** (17 September 2026): two real sailing
-  areas produced a valid week's plan with a working return point; a repeat
+  areas produced a valid voyage plan with a working return point; a repeat
   run against the same weather cost one to two requests instead of several
-  dozen. Honest about what it doesn't know — whether a point of interest is
-  actually open, or the coastline where the map data source fails to answer
-  under load — rather than silently guessing
+  dozen. It states what it does not know: whether a point of interest is
+  open, and the coastline where the map data source fails to answer
+  under load
 
 ## CourseCast — Tagesplanung
 
@@ -217,11 +217,11 @@ reached by then — compares the results, and turns them into a structured
 briefing: weather situation, departure recommendation, how the passage
 unfolds, local winds and their warning signs, sail plan and trim, what to
 watch at the overnight anchorage, warnings, verdict. It answers **two**
-questions, not one — *when to cast off* and *what to expect underway* — and
-treats the second as the bigger one, since it still matters even when the
-departure time is already fixed by a charter handover or a harbour opening.
+questions: *when to cast off* and *what to expect underway*. The second
+still matters when the departure time is fixed by a charter handover or a
+harbour opening.
 
-- **Two-question briefing**, not just a departure-time calculator: local
+- **Two-question briefing**: local
   winds and the bolt-hole that won't hold, wind and heading development
   along the way, sail plan and trim, the overnight anchorage — all still
   produced even when the recommended time isn't the one actually sailed
@@ -301,23 +301,26 @@ departure time is already fixed by a charter handover or a harbour opening.
 
 Turns the phone already on board into a logbook: it records position, speed
 and heading while the screen stays awake, and builds entries, a track and a
-weather log out of that — built for the reality of a real cockpit (one
-handed, wet fingers, no reliable network at sea), not for a desk. One
+weather log out of that — built for the cockpit: one hand, wet fingers,
+no reliable network at sea. One
 recording runs through the whole voyage, day and night; the boundary
 between two days is drawn at civil twilight, not at a pressed button, and
 never in the middle of a passage still under way.
 
 - **One-tap entries** — no text required to record an event; time and
   position are set immediately, wording can follow later. Large touch
-  targets, no swipe gestures, no confirmation dialogs for routine actions
-- **Automatic engine/sail detection** — derived from course, speed and the
-  forecast wind via the boat's own polar diagram; it's a suggestion the crew
-  confirms, never a silent entry
+  targets; an entry is edited or deleted with a swipe to the left
+- **Engine/sail detection by sound**: with the engine watch switched on, the
+  microphone tells engine from sail on the device; course, speed and forecast
+  wind only hold back a sail verdict. A suggestion the crew confirms
 - **Weather log** — separates a forecast entry ("wind per forecast, model
   and retrieval time named") from an actual observation, and only flags a
   difference once it's large enough to matter
-- **Photos** with the log — resized on-device, capture time taken from the
-  photo itself where plausible
+- **Photos** with the log: one button for camera and photo library, several
+  at once, resized on the device. A photo taken within the last 10 minutes
+  goes into the running passage with a text dialog; older ones are filed by
+  their EXIF capture time into the passage of that time, with the position
+  from its track
 - **Ships nearby** — AIS positions reported by shore stations (never claims
   a ship was actually sighted), with a proximity warning that names the
   situation but leaves the decision to the collision-avoidance rules and the
@@ -335,7 +338,7 @@ never in the middle of a passage still under way.
 - **Coastguard view** — a large, offline, no-scroll screen for exactly the
   moment an authority comes aboard: vessel, skipper, crew, departure port
   and time, current position, distance covered, time under engine,
-  destination. Deliberately always in English, regardless of interface
+  destination. Always in English, regardless of interface
   language
 - **Anchor watch** with drift alarm and an optional email to an emergency
   contact if nobody is aboard
@@ -368,14 +371,14 @@ never in the middle of a passage still under way.
 - **Backup navigation** on the same screen and
   map as the log (instruments at the top, the chart in the middle, a drawer
   with three stages at the bottom; no separate log view): six
-  selectable tiles (SOG, COG, BRG, DTW, ETA, TTG, XTE, VMG, DTZ, ETZ, ETR,
+  selectable tiles (SOG, COG, HDG, VOR, SET, DFT, BRG, DTW, ETA, TTG, XTE, VMG, DTZ, ETZ, ETR, AVG,
   distance logged, local time, UTC; tiles of the next waypoint name it), next waypoint and cross-track bar, and the tools **log** (entry,
   photo, propulsion, ships nearby, wind and sea observed, watch handover as a
   tree at the toolbar); **route** A → B computed around land and charted OpenSeaMap
   hazards (rock, wreck, obstruction) with draggable waypoints and a check
   against land, hazards and the EMODnet depth model; **from VoyagePlan** (the
   leg of today or the next one); routes **sent straight from VoyageBook and
-  CourseCast** (`/trackbook/?navroute=…`, `src/core/navUebergabe.ts`); **go to**; **weather**; **measure**; **return along the track**; **offline charts**
+  CourseCast** (`/trackbook/?navroute=…`, `src/core/navUebergabe.ts`); **go to** (with the three nearest harbours); **find place** (harbours and marinas around a place); **weather**; **map** (base chart, topographic chart, aerial view); **measure**; **chrono** (timer, stopwatch); **return along the track**; **offline charts** (preloaded from the menu)
   including coastline and hazards, so route planning also works without
   reception. Pause, Anchor, Resume and Stop control log and route together;
   route start, waypoints and destination go into the log. **MOB** is always one tap
@@ -435,13 +438,13 @@ A local build has two limits:
 Weather and sea state: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and the
 [Copernicus Marine Service](https://marine.copernicus.eu/). Maps and harbour data:
 [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) and
-[OpenSeaMap](https://www.openseamap.org/). Depth: [EMODnet Bathymetry](https://emodnet.ec.europa.eu/).
+[OpenSeaMap](https://www.openseamap.org/). Harbour webcams: Windy.com. Depth: [EMODnet Bathymetry](https://emodnet.ec.europa.eu/).
 Sea areas and boundaries: [Marine Regions / VLIZ](https://www.marineregions.org/). Tides:
 TICON-4 tide-gauge constants (DGFI-TUM, CC BY 4.0 / CC BY-NC 4.0 per gauge). The full list of
 sources with their licences is in each app under "Data sources & licences".
 
 Libraries: [Leaflet](https://leafletjs.com/), [jsPDF](https://github.com/parallax/jsPDF),
-[PDF.js](https://mozilla.github.io/pdf.js/),
+[PDF.js](https://mozilla.github.io/pdf.js/), [Tesseract.js](https://github.com/naptha/tesseract.js),
 [`@neaps/tide-predictor`](https://github.com/neaps/tide-predictor),
 [Piper](https://github.com/rhasspy/piper) via
 [`@diffusionstudio/vits-web`](https://github.com/diffusionstudio/vits-web), the

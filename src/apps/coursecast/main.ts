@@ -154,6 +154,12 @@ function setStatus(text: string, fehler = false): void {
   statusEl.textContent = text;
 }
 
+const routeStatusEl = el<HTMLDivElement>('route-status');
+function setRouteStatus(text: string, fehler = false): void {
+  routeStatusEl.className = fehler ? 'status-zeile err' : 'status-zeile';
+  routeStatusEl.textContent = text;
+}
+
 const ladeOverlayEl = el<HTMLDivElement>('lade-overlay');
 
 function zeigeLadeanzeige(): void {
@@ -242,6 +248,7 @@ el<HTMLButtonElement>('btn-reset').addEventListener('click', () => {
   routeMap.reset();
   el<HTMLDivElement>('results').style.display = 'none';
   setStatus('');
+  setRouteStatus('');
 });
 
 const gpxInput = el<HTMLInputElement>('in-gpx');
@@ -255,11 +262,11 @@ gpxInput.addEventListener('change', async () => {
     const punkte = parseGpx(text);
     routeMap.setRoute(punkte);
     el<HTMLDivElement>('results').style.display = 'none';
-    setStatus(aktuelleSprache() === 'en'
+    setRouteStatus(aktuelleSprache() === 'en'
       ? `${punkte.length} points taken from "${datei.name}".`
       : `${punkte.length} Punkte aus "${datei.name}" übernommen.`);
   } catch (err) {
-    setStatus((aktuelleSprache() === 'en' ? 'GPX import failed: ' : 'GPX-Import fehlgeschlagen: ') + (err as Error).message, true);
+    setRouteStatus((aktuelleSprache() === 'en' ? 'GPX import failed: ' : 'GPX-Import fehlgeschlagen: ') + (err as Error).message, true);
   }
 });
 
@@ -279,7 +286,7 @@ function uebernimmKoordinaten(): void {
   if (!roh) return;
   const ergebnis = parseKoordinatenEingabe(roh);
   if (!ergebnis.ok) {
-    setStatus((en ? 'Invalid position: ' : 'Ungültige Position: ') + `"${ergebnis.ungueltigeZeile}"`, true);
+    setRouteStatus((en ? 'Invalid position: ' : 'Ungültige Position: ') + `"${ergebnis.ungueltigeZeile}"`, true);
     return;
   }
   const { punkte } = ergebnis;
@@ -287,7 +294,7 @@ function uebernimmKoordinaten(): void {
   routeMap.setRoute([...routeMap.route, ...punkte]);
   el<HTMLDivElement>('results').style.display = 'none';
   const gesamt = routeMap.route.length;
-  setStatus(en
+  setRouteStatus(en
     ? `${punkte.length === 1 ? 'Point added' : `${punkte.length} points added`}, ${gesamt} in the route.`
     : `${punkte.length === 1 ? 'Punkt ergänzt' : `${punkte.length} Punkte ergänzt`}, ${gesamt} in der Route.`);
   feld.value = '';
@@ -321,7 +328,7 @@ el<HTMLButtonElement>('btn-gpx-export').addEventListener('click', () => {
   a.download = `route-${localDateStr(new Date())}.gpx`;
   a.click();
   URL.revokeObjectURL(url);
-  setStatus(aktuelleSprache() === 'en' ? 'Route downloaded as a GPX file.' : 'Route als GPX-Datei heruntergeladen.');
+  setRouteStatus(aktuelleSprache() === 'en' ? 'Route downloaded as a GPX file.' : 'Route als GPX-Datei heruntergeladen.');
 });
 
 const savedRoutesSel = el<HTMLSelectElement>('in-saved-routes');
@@ -348,7 +355,7 @@ el<HTMLButtonElement>('btn-route-save').addEventListener('click', () => {
   routeSpeichern(name, routeMap.route.map((p) => ({ lat: p.lat, lon: p.lon, ...(p.halt !== undefined ? { halt: p.halt } : {}) })));
   refreshSavedRoutesSelect();
   savedRoutesSel.value = name;
-  setStatus(en ? `Route "${name}" saved.` : `Route „${name}" gespeichert.`);
+  setRouteStatus(en ? `Route "${name}" saved.` : `Route „${name}" gespeichert.`);
 });
 
 el<HTMLButtonElement>('btn-route-load').addEventListener('click', () => {
@@ -356,10 +363,10 @@ el<HTMLButtonElement>('btn-route-load').addEventListener('click', () => {
   if (!name) return;
   const en = aktuelleSprache() === 'en';
   const route = routeFinden(name);
-  if (!route) { setStatus(en ? `Route "${name}" was not found.` : `Route „${name}" wurde nicht gefunden.`, true); return; }
+  if (!route) { setRouteStatus(en ? `Route "${name}" was not found.` : `Route „${name}" wurde nicht gefunden.`, true); return; }
   routeMap.setRoute(route.points);
   el<HTMLDivElement>('results').style.display = 'none';
-  setStatus(en ? `Route "${name}" loaded (${route.points.length} points).` : `Route „${name}" geladen (${route.points.length} Punkte).`);
+  setRouteStatus(en ? `Route "${name}" loaded (${route.points.length} points).` : `Route „${name}" geladen (${route.points.length} Punkte).`);
 });
 
 el<HTMLButtonElement>('btn-route-delete').addEventListener('click', () => {
@@ -367,7 +374,7 @@ el<HTMLButtonElement>('btn-route-delete').addEventListener('click', () => {
   if (!name) return;
   routeLoeschen(name);
   refreshSavedRoutesSelect();
-  setStatus(aktuelleSprache() === 'en' ? `Route "${name}" deleted.` : `Route „${name}" gelöscht.`);
+  setRouteStatus(aktuelleSprache() === 'en' ? `Route "${name}" deleted.` : `Route „${name}" gelöscht.`);
 });
 
 fuelleTagesauswahl();

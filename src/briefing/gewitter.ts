@@ -34,6 +34,8 @@ function seegewitterAb(revier: Gewitterrevier): number {
 function describeGewitterneigungEn(lat: number, lon: number, monat: number): string | null {
   const revier = gewitterRevier(lat, lon);
   if (!revier) return null;
+
+  if (monat < 4 || monat > 11) return null;
   const hochsaison = monat >= 6 && monat <= 8;
   const nachsaison = monat >= 9 && monat <= 11;
   const vorsaison = monat >= 4 && monat <= 5;
@@ -116,6 +118,8 @@ export function describeGewitterneigung(
   if (sprache === 'en') return describeGewitterneigungEn(lat, lon, monat);
   const revier = gewitterRevier(lat, lon);
   if (!revier) return null;
+
+  if (monat < 4 || monat > 11) return null;
   const hochsaison = monat >= 6 && monat <= 8;
   const nachsaison = monat >= 9 && monat <= 11;
   const vorsaison = monat >= 4 && monat <= 5;

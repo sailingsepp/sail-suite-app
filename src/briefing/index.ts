@@ -289,11 +289,12 @@ export function buildBriefing(
     if (en) {
       A.push((absage ? 'You should not set out on this day. ' : '')
         + `None of the ${results.length} tested departure times stays within the set limits.`);
-      A.push(`The least unfavourable would be ${uhrLt(ref.departure)}, and only relatively so.`);
+
+      if (!absage) A.push(`The least unfavourable would be ${uhrLt(ref.departure)}, and only relatively so.`);
     } else {
       A.push((absage ? 'An diesem Tag sollte nicht ausgelaufen werden. ' : '')
         + `Keine der ${results.length} geprüften Ablegezeiten bleibt innerhalb der eingestellten Grenzwerte.`);
-      A.push(`Am wenigsten ungünstig wäre ${uhrLt(ref.departure)}, und auch das nur relativ.`);
+      if (!absage) A.push(`Am wenigsten ungünstig wäre ${uhrLt(ref.departure)}, und auch das nur relativ.`);
     }
   } else if (ref.hasStorm) {
     if (en) {
@@ -440,7 +441,7 @@ export function buildBriefing(
     ? liegeplatzTeile[0] + liegeplatzTeile.slice(1)
       .map((t) => ` <div class="brief-absatz">${t}</div>`).join('')
     : liegeplatzTeile[0] ?? null;
-  if (liegeplatzGanz) abschnitte.push({ titel: en ? 'Anchorage' : 'Liegeplatz', text: liegeplatzGanz, art: 'liegeplatz', lage: amtLiege ? 'kritisch' : 'ok' });
+  if (liegeplatzGanz) abschnitte.push({ titel: en ? 'Berth or anchorage' : 'Liegeplatz', text: liegeplatzGanz, art: 'liegeplatz', lage: amtLiege ? 'kritisch' : 'ok' });
 
   const schwierigesWetter = istUnfahrbar(best) || best.maxGust >= 22
     || (best.seaValid && best.maxHs >= 1.5);

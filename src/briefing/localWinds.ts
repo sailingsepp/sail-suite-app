@@ -215,8 +215,8 @@ function localWindVollDe(b: LokalwindLage, monat: number, syn?: Synoptik | null)
 
         + ` <b>Die Zwickmühle:</b> Dicht unter der Küste sind die Böen am heftigsten, dafür bleibt die `
         + `ablandige Bora dort ohne nennenswerten Seegang. Weiter draußen weht es schwächer und `
-        + `gleichmäßiger, aber die See wird mit jeder Meile seewärts ruppiger. Vor der Bora bis zur `
-        + `italienischen Küste zu fliehen, lohnt nicht: dort steht grobe See mit Legerwall-Gefahr bei `
+        + `gleichmäßiger, aber die See wird mit jeder Meile seewärts ruppiger. Die `
+        + `italienische Küste ist kein Ausweg: dort steht grobe See mit Legerwall-Gefahr bei `
         + `lebhaftem Nordwind.`
         + ` Typische Dauer zwei, höchstens drei Tage; im Sommer bleibt es manchmal bei einem Tag und `
         + `kaum mehr als 5 Beaufort (Borino). In Mai, September und Oktober sind längere Perioden mit `
@@ -224,9 +224,9 @@ function localWindVollDe(b: LokalwindLage, monat: number, syn?: Synoptik | null)
         + (ausserhalbFenster
           ? ` Zur Tageszeit: Die Bora weht zu Beginn des Ausbruchs am stärksten, vor allem in der `
             + `folgenden Nacht und am Morgen darauf; zwischen 1100 und 1700 LT lässt sie oft nach. `
-            + `Wer bei ${uhrLt(b.departure)} verholen will, liegt außerhalb dieses ruhigeren Fensters.`
+            + `Ablegen um ${uhrLt(b.departure)} liegt außerhalb dieses ruhigeren Fensters.`
           : ` Zur Tageszeit passt es: Zwischen 1100 und 1700 LT weht die Bora oft weniger stark als sonst. `
-            + `Deshalb wird in diesem Fenster verholt.`)
+            + `Die Ablegezeit liegt in diesem Fenster.`)
         + ` Zwei Nebenwirkungen, die das Modell nicht zeigt: Der starke ablandige Wind senkt den `
         + `Wasserspiegel örtlich um mehr als einen halben Meter, bei knapper Tiefe am Liegeplatz `
         + `mitrechnen, und in den Meerengen wird auch das Wasser beschleunigt; im Kvarner sind bei `
@@ -374,7 +374,7 @@ function localWindVollDe(b: LokalwindLage, monat: number, syn?: Synoptik | null)
   const loddosSaison = monat === 4 || monat === 5 || monat === 10 || monat === 11;
   if (inBox(lat, lon, 36.0, 37.5, 27.0, 29.6) && inArc(d, 130, 210) && loddosSaison && v >= 14) {
     return { key: 'Loddos', text: `<b>Loddos</b> („Schwalbensturm"): Süd bis Südost an der Südwestecke Kleinasiens zwischen `
-        + `Oktober und Mai passt zu einer der übelsten Lagen dieses Reviers. Ein kleines, oft `
+        + `Oktober und Mai passt zu einer der gefährlichsten Lagen dieses Reviers. Ein kleines, oft `
         + `unscheinbares Tief brandet gegen das Hoch über Anatolien, kommt kurz vor der türkischen `
         + `Küste nicht mehr voran, und das Druckgefälle dazwischen verschärft sich. Betroffen ist die `
         + `Küste vom Golf von Mandalya bis zwischen Kaş und Kastelorizo.`
@@ -596,17 +596,17 @@ function localWindVollEn(b: LokalwindLage, monat: number, syn?: Synoptik | null)
         + `Close to shore it can blow markedly harder than the model's coarse grid shows.`
         + ` <b>The dilemma:</b> close under the coast the gusts are fiercest, but the offshore Bora there `
         + `leaves no notable sea. Further out it blows weaker and steadier, but the sea gets rougher mile by `
-        + `mile offshore. Fleeing the Bora toward the Italian coast is not worth it: a rough sea with `
+        + `mile offshore. The Italian coast is no way out: a rough sea with `
         + `lee-shore danger awaits there in brisk northerlies.`
         + ` Typical duration two, at most three days; in summer it sometimes stays at just one day and `
         + `barely more than Force 5 (borino). In May, September and October, longer spells with severe `
         + `storm gusts are possible.`
         + (ausserhalbFenster
           ? ` On timing: the Bora blows strongest at the start of the outbreak, especially the following `
-            + `night and the next morning; between 1100 and 1700 LT it often eases. Shifting berth at `
-            + `${uhrLt(b.departure)} falls outside this calmer window.`
+            + `night and the next morning; between 1100 and 1700 LT it often eases. A `
+            + `${uhrLt(b.departure)} departure falls outside this calmer window.`
           : ` The timing works in your favour: between 1100 and 1700 LT the Bora often blows less strongly `
-            + `than usual, which is why this window is chosen for shifting berth.`)
+            + `than usual. The departure falls within this window.`)
         + ` Two side effects the model does not show: the strong offshore wind locally lowers the `
         + `water level by more than half a metre (factor that in where the berth is shallow), and it `
         + `also accelerates the water in the straits; in the Kvarner, currents of up to 4 kn are possible `
