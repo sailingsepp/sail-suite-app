@@ -1,7 +1,7 @@
 import { gitterAchsen, type Windgitter } from '@/core/windgitter';
 import type { StundenWind } from '@/core/types';
 import { holeOpenMeteoJson } from './openMeteoNetz';
-import { FORECAST_DAYS, einheitlicheZone, mitZone } from './openMeteo';
+import { FORECAST_DAYS, einheitlicheZone, mitZone, hatWerte, RECHENMODELL, VERGLEICHSMODELL } from './openMeteo';
 
 export const GITTER_SCHRITT_GRAD = 0.25;
 
@@ -13,7 +13,7 @@ const GITTER_VERSUCHE = 4;
 const GITTER_PAUSE_MS = 15_000;
 
 interface GitterAntwortPunkt {
-  hourly?: StundenWind;
+  hourly?: Record<string, unknown> & { time?: string[] };
   utc_offset_seconds?: number;
   timezone?: string;
 }
@@ -45,6 +45,8 @@ export async function holeWindgitter(
 
         + '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,wind_speed_80m'
         + ',weather_code,precipitation,cape,lifted_index,visibility'
+
+        + `&models=${RECHENMODELL},${VERGLEICHSMODELL}`
         + `&wind_speed_unit=kn&timezone=auto&forecast_days=${FORECAST_DAYS}`;
       const daten = await holeOpenMeteoJson(url, 30_000, GITTER_VERSUCHE, GITTER_PAUSE_MS);
       const liste = (Array.isArray(daten) ? daten : [daten]) as GitterAntwortPunkt[];
@@ -62,11 +64,14 @@ export async function holeWindgitter(
         x.liste = liste;
       }
     }
+    const roh = bloecke.flatMap((x) => x.liste.map((a) => a.hourly ?? {}));
+    if (roh.some((h) => !h.time?.length)) throw new Error('Gitterpunkt ohne Stundenwerte');
+    const gewaehlt = gitterModelle(roh);
+    let n = 0;
     for (const { block, liste } of bloecke) {
       liste.forEach((antwort, k) => {
         const p = block[k]!;
-        if (!antwort.hourly?.time?.length) throw new Error('Gitterpunkt ohne Stundenwerte');
-        reihen[p.i]![p.j] = antwort.hourly;
+        reihen[p.i]![p.j] = gewaehlt[n++]!;
         offsets.add(antwort.utc_offset_seconds ?? 0);
       });
     }
@@ -78,3 +83,24 @@ export async function holeWindgitter(
   return { gitter: { lats, lons, reihen }, utcOffsetSeconds: [...offsets][0]! };
 }
 
+const GITTER_FELDER = [
+  'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'wind_speed_80m',
+  'weather_code', 'precipitation', 'cape', 'lifted_index', 'visibility',
+] as const;
+
+export function gitterModelle(roh: readonly (Record<string, unknown> & { time?: string[] })[]): StundenWind[] {
+  if (roh.every((h) => Array.isArray(h['wind_speed_10m']))) return roh as unknown as StundenWind[];
+  const ueberall = (name: string, modell: string) => roh.every((h) => hatWerte(h[`${name}_${modell}`]));
+  const windModell = ueberall('wind_speed_10m', RECHENMODELL) && ueberall('wind_direction_10m', RECHENMODELL)
+    ? RECHENMODELL : VERGLEICHSMODELL;
+  const modell = new Map<string, string>(GITTER_FELDER.map((name) => [name,
+    name.startsWith('wind_') ? windModell : (ueberall(name, RECHENMODELL) ? RECHENMODELL : VERGLEICHSMODELL)]));
+  return roh.map((h) => {
+    const aus: Record<string, unknown> = { time: h.time };
+    for (const name of GITTER_FELDER) {
+      const wert = h[`${name}_${modell.get(name)!}`] ?? h[`${name}_${VERGLEICHSMODELL}`];
+      if (wert !== undefined) aus[name] = wert;
+    }
+    return aus as unknown as StundenWind;
+  });
+}

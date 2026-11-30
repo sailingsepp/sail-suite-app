@@ -25,7 +25,7 @@ const HOURLY_FELDER = [
   'pressure_msl', 'cloud_cover', 'temperature_2m', 'dew_point_2m',
 ] as const;
 
-function hatWerte(a: unknown): a is (number | null)[] {
+export function hatWerte(a: unknown): a is (number | null)[] {
   return Array.isArray(a) && a.some((v) => v != null);
 }
 
