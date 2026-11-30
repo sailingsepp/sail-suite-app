@@ -386,10 +386,8 @@ details.vp-woche-warum p { margin: .3rem 0 0; }
 .vp-zitat p { margin: .2rem 0; }
 .vp-zitat-quelle { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
 
-.vp-karte-pfeil span {
-  display: block; width: 16px; height: 16px; line-height: 16px; text-align: center;
-  font-size: 14px; text-shadow: 0 0 2px rgba(0, 0, 0, .85), 0 0 1px rgba(0, 0, 0, .85);
-}
+.vp-karte-pfeil span { display: block; width: 16px; height: 16px; }
+.vp-karte-pfeil svg { display: block; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .7)); }
 
 .vp-rueckgabe-hinweis { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
 

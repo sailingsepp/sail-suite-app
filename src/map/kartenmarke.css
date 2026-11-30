@@ -1,0 +1,15 @@
+.km { background: none; border: none; }
+.km-plakette {
+  display: flex; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box;
+  border-radius: 999px; background: rgba(11, 30, 45, .9); border: 2px solid currentColor;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .45); color: #F2A93B;
+}
+.km-symbol { width: 16px; height: 16px; flex: 0 0 auto; }
+.km-dunkel { color: #A9C1E8; }
+.km-hell { color: #F5C451; }
+.km-segel { color: #3FAE6A; }
+.km-motor { color: #9DB2BE; }
+.km-wind, .km-boeen, .km-seegang { color: #F2A93B; }
+.km-foto { color: #2DA8A0; }
+.km-kritisch { background: #E1584B; color: #fff; border-color: #fff; box-shadow: 0 0 0 2px rgba(225, 88, 75, .45); }
+.km-kritisch .km-symbol { width: 18px; height: 18px; }

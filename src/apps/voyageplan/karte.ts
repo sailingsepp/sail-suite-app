@@ -92,7 +92,8 @@ function zeichneEinenPlan(gruppe: L.LayerGroup, plan: KartenPlan): void {
         icon: L.divIcon({
           className: 'vp-karte-pfeil',
 
-          html: `<span aria-hidden="true" style="transform:rotate(${Math.round(pfeil.kursDeg - 90)}deg)">➤</span>`,
+          html: `<span aria-hidden="true" style="transform:rotate(${Math.round(pfeil.kursDeg)}deg)">`
+            + '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 1.5 13.5 14 8 10.8 2.5 14z" fill="currentColor" stroke="#0B1E2D" stroke-width="1.2" stroke-linejoin="round"/></svg></span>',
           iconSize: [16, 16],
           iconAnchor: [8, 8],
         }),

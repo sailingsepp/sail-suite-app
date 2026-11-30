@@ -177,6 +177,12 @@ body.trackbook {
   display: flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; font-size: 20px;
 }
+
+.tb-anker-plakette {
+  display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(11, 30, 45, .9); border: 2px solid #F2A93B; color: #F2A93B; box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+.tb-anker-symbol { width: 20px; height: 20px; }
 .tb-anker-rand {
   background: #1B3A57; border: 2px solid #fff; border-radius: 50%;
   width: 18px; height: 18px; margin: 13px;

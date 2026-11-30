@@ -17,7 +17,9 @@ export type IconName =
 
   | 'gelaende'
 
-  | 'radar';
+  | 'radar'
+
+  | 'seegang';
 
 const PFADE: Record<IconName, string> = {
 
@@ -42,6 +44,9 @@ const PFADE: Record<IconName, string> = {
     '<circle cx="10" cy="10" r="3.4"/>' +
     '<path d="M15.5 10h2.5M13.89 13.89l1.77 1.77M10 15.5v2.5M6.11 13.89l-1.77 1.77' +
     'M4.5 10H2M6.11 6.11L4.34 4.34M10 4.5V2M13.89 6.11l1.77-1.77"/>',
+  seegang:
+    '<path d="M2 9.2c1.4-1.5 2.8-1.5 4.2 0s2.8 1.5 4.2 0"/><path d="M2 14c1.4-1.5 2.8-1.5 4.2 0s2.8 1.5 4.2 0"/>'
+    + '<path d="M15 3.6v12.8M12.8 5.8L15 3.6l2.2 2.2M12.8 14.2l2.2 2.2 2.2-2.2"/>',
   mond:
     '<path fill="currentColor" stroke="none" d="M12.7 2.6a7.6 7.6 0 100 14.8 ' +
     '6 6 0 010-14.8z"/>',

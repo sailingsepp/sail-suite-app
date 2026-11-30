@@ -18,6 +18,7 @@ import { addVtgEbene } from '@/map/vtg';
 import { objektFensterAuf } from '@/map/objektFenster';
 import { aktuelleSprache } from '@/shell/sprache';
 import { STRINGS } from './strings';
+import { kartenmarke, type MarkenArt } from '@/map/kartenmarke';
 
 export interface DunkelMarker {
   beginn: Date;
@@ -41,8 +42,14 @@ export interface AntriebMarker {
 
 export interface SpitzenwertMarker {
   ort: Punkt;
-  symbol: string;
+
+  arten: MarkenArt[];
   text: string;
+}
+
+function markeIcon(arten: MarkenArt[]): L.DivIcon {
+  const m = kartenmarke(arten);
+  return L.divIcon({ className: 'km', html: m.html, iconSize: [m.breite, m.hoehe], iconAnchor: [m.breite / 2, m.hoehe / 2] });
 }
 
 export interface KritischMarker {
@@ -418,17 +425,17 @@ export class RouteMap {
           color: '#0B1B33', weight: 7, opacity: 0.55, interactive: false,
         }).addTo(this.nachtLayer);
       }
-      const marke = (ort: Punkt, zeichen: string, text: string) => {
+      const marke = (ort: Punkt, art: MarkenArt, text: string) => {
         L.marker([ort.lat, ort.lon], {
-          icon: L.divIcon({ className: 'nacht-marke', html: `<span>${zeichen}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
+          icon: markeIcon([art]),
           interactive: true, keyboard: false, zIndexOffset: MARKE_Z_OFFSET,
         }).bindTooltip(text, { direction: 'top', offset: [0, -10] }).addTo(this.nachtLayer);
       };
       if (!p.vonAnfangAn) {
-        marke(p.beginnOrt, '🌙', en ? `It gets dark here, ${uhrLt(p.beginn)}` : `Hier wird es dunkel, ${uhrLt(p.beginn)}`);
+        marke(p.beginnOrt, 'dunkel', en ? `It gets dark here, ${uhrLt(p.beginn)}` : `Hier wird es dunkel, ${uhrLt(p.beginn)}`);
       }
       if (p.endeOrt && p.ende) {
-        marke(p.endeOrt, '☀', en ? `It gets light here again, ${uhrLt(p.ende)}` : `Hier wird es wieder hell, ${uhrLt(p.ende)}`);
+        marke(p.endeOrt, 'hell', en ? `It gets light here again, ${uhrLt(p.ende)}` : `Hier wird es wieder hell, ${uhrLt(p.ende)}`);
       }
     }
   }
@@ -444,13 +451,8 @@ export class RouteMap {
       }
       if (i === 0) return;
 
-      const rand = p.unterMotor ? '#7E96A3' : '#3FAE6A';
       L.marker([p.beginnOrt.lat, p.beginnOrt.lon], {
-        icon: L.divIcon({
-          className: 'antrieb-marke',
-          html: `<span style="border-color:${rand}">${p.unterMotor ? '⚙' : '⛵'}</span>`,
-          iconSize: [26, 26], iconAnchor: [13, 13],
-        }),
+        icon: markeIcon([p.unterMotor ? 'motor' : 'segel']),
         interactive: true, keyboard: false, zIndexOffset: MARKE_Z_OFFSET,
       }).bindTooltip(aktuelleSprache() === 'en'
         ? `From here under ${p.unterMotor ? 'engine' : 'sail'}: ${uhrLt(p.beginn)}`
@@ -463,11 +465,7 @@ export class RouteMap {
     this.spitzenLayer.clearLayers();
     for (const m of marker) {
       L.marker([m.ort.lat, m.ort.lon], {
-        icon: L.divIcon({
-          className: 'spitzen-marke',
-          html: `<span>${m.symbol}</span>`,
-          iconSize: [26, 26], iconAnchor: [13, 13],
-        }),
+        icon: markeIcon(m.arten),
         interactive: true, keyboard: false, zIndexOffset: MARKE_Z_OFFSET,
       }).bindTooltip(m.text, { direction: 'top', offset: [0, -10] }).addTo(this.spitzenLayer);
     }
@@ -482,7 +480,7 @@ export class RouteMap {
         }).bindTooltip(a.text, { sticky: true }).addTo(this.kritischLayer);
       }
       L.marker([a.punkt.lat, a.punkt.lon], {
-        icon: L.divIcon({ className: 'kritisch-marke', html: '<span>⚠</span>', iconSize: [30, 30], iconAnchor: [15, 15] }),
+        icon: markeIcon(['kritisch']),
         interactive: true, keyboard: false, zIndexOffset: MARKE_Z_OFFSET + 10,
       }).bindTooltip(a.text, { direction: 'top', offset: [0, -12] }).addTo(this.kritischLayer);
     }

@@ -81,6 +81,7 @@ import type { NachtfahrtEingabe } from '@/briefing/nightpassage';
 import { parseGpx, buildGpx } from '@/ui/gpx';
 import { listeRouten, routeSpeichern, routeLoeschen, routeFinden } from '@/ui/savedRoutes';
 import { RouteMap, type RoutenPunkt, type LandMeldung, type TrackPunkt, type SpitzenwertMarker, type KritischMarker } from '@/ui/map';
+import type { MarkenArt } from '@/map/kartenmarke';
 import { routeWindTrack } from '@/ui/routeTrack';
 import { initColResizer, initRowResizer, widenForResults } from '@/ui/resizer';
 import * as offline from './offline';
@@ -923,29 +924,29 @@ el<HTMLButtonElement>('btn-calc').addEventListener('click', async () => {
         }
         return beste;
       };
-      const spitzenGruppen = new Map<TrackPunkt, { symbol: string; text: string }[]>();
-      const spitzeEintragen = (nm: number, symbol: string, text: string): void => {
+      const spitzenGruppen = new Map<TrackPunkt, { art: MarkenArt; text: string }[]>();
+      const spitzeEintragen = (nm: number, art: MarkenArt, text: string): void => {
         const p = naechsterTrackPunkt(nm);
         const liste = spitzenGruppen.get(p) ?? [];
-        liste.push({ symbol, text });
+        liste.push({ art, text });
         spitzenGruppen.set(p, liste);
       };
       const spitzenSprache = aktuelleSprache();
       const spitzenEn = spitzenSprache === 'en';
-      spitzeEintragen(auswahl.maxWindAt.nm, '💨', spitzenEn
+      spitzeEintragen(auswahl.maxWindAt.nm, 'wind', spitzenEn
         ? `Highest mean wind: ${nf(anzeigeKn(auswahl.maxWind), 0, 'en')} kn (${uhrLt(auswahl.maxWindAt.time)}, NM ${nf(auswahl.maxWindAt.nm, 0, 'en')})`
         : `Höchster Mittelwind: ${nf(anzeigeKn(auswahl.maxWind), 0)} kn (${uhrLt(auswahl.maxWindAt.time)}, sm ${nf(auswahl.maxWindAt.nm, 0)})`);
-      spitzeEintragen(auswahl.maxGustAt.nm, '🌬️', spitzenEn
+      spitzeEintragen(auswahl.maxGustAt.nm, 'boeen', spitzenEn
         ? `Highest gust: ${nf(anzeigeKn(auswahl.maxGust), 0, 'en')} kn (${uhrLt(auswahl.maxGustAt.time)}, NM ${nf(auswahl.maxGustAt.nm, 0, 'en')})`
         : `Höchste Böe: ${nf(anzeigeKn(auswahl.maxGust), 0)} kn (${uhrLt(auswahl.maxGustAt.time)}, sm ${nf(auswahl.maxGustAt.nm, 0)})`);
       if (auswahl.seaValid) {
-        spitzeEintragen(auswahl.maxHsAt.nm, '🌊', spitzenEn
+        spitzeEintragen(auswahl.maxHsAt.nm, 'seegang', spitzenEn
           ? `Highest wave: ${nf(auswahl.maxHs, 1, 'en')} m (${uhrLt(auswahl.maxHsAt.time)}, NM ${nf(auswahl.maxHsAt.nm, 0, 'en')})`
           : `Höchste Welle: ${nf(auswahl.maxHs, 1)} m (${uhrLt(auswahl.maxHsAt.time)}, sm ${nf(auswahl.maxHsAt.nm, 0)})`);
       }
       const spitzenMarker: SpitzenwertMarker[] = [...spitzenGruppen.entries()].map(([p, eintraege]) => ({
         ort: { lat: p.lat, lon: p.lon },
-        symbol: eintraege.map((e) => e.symbol).join(''),
+        arten: eintraege.map((e) => e.art),
         text: eintraege.map((e) => e.text).join('<br>'),
       }));
       routeMap.setSpitzenwerte(spitzenMarker);

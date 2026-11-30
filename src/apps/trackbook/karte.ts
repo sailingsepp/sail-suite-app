@@ -19,6 +19,7 @@ import { vorauslinie, landquerung, VORAUS_MIN } from '@/core/vorauslinie';
 import { kuesteFuer, beiKuesteGeladen } from './vorausKueste';
 import { luftbildAuf, type Luftbild } from '@/map/luftbild';
 import { radarAuf, type RadarEbene } from '@/map/radar';
+import { icon } from '@/shell/icons';
 
 let karte: L.Map | null = null;
 let drehung: Drehung | null = null;
@@ -498,7 +499,7 @@ export function zeichneAnkerkreis(lat: number, lon: number, radiusM: number): vo
   ankerMitteMarke = L.marker([lat, lon], {
     draggable: true, autoPanOnFocus: false,
     icon: L.divIcon({
-      className: 'tb-anker-griff tb-anker-mitte', html: '<span>⚓</span>', iconSize: [44, 44], iconAnchor: [22, 22],
+      className: 'tb-anker-griff tb-anker-mitte', html: `<span class="tb-anker-plakette">${icon('anker', 'tb-anker-symbol')}</span>`, iconSize: [44, 44], iconAnchor: [22, 22],
     }),
   }).addTo(karte);
 

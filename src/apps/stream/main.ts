@@ -42,6 +42,9 @@ import { hellerRand, mondhoehe, mondphase, mondzeiten } from '@/core/moon';
 import { mondSvg } from '@/map/mondbild';
 import { kurslinienEnde, restUndAnkunft, type StreamRoute } from '@/core/streamRoute';
 import { initKommentare } from './kommentare';
+import { kartenmarke } from '@/map/kartenmarke';
+
+const fotoMarke = kartenmarke(['foto']);
 
 type Punkt3 = [number, number, number];
 interface Eintrag { t: number; art: string; text?: string; lat?: number | null; lon?: number | null; bild?: string; liegeart?: Liegeart }
@@ -935,7 +938,7 @@ function zeichneFotos(): void {
   ebeneFotos.addTo(karte);
   for (const f of alleFotos) {
     if (f.lat === null || f.lon === null) continue;
-    L.marker([f.lat, f.lon], { icon: L.divIcon({ className: 'st-foto-marke', html: '<span aria-hidden="true">📷</span>', iconSize: [24, 24], iconAnchor: [12, 12] }), keyboard: false })
+    L.marker([f.lat, f.lon], { icon: L.divIcon({ className: 'km', html: fotoMarke.html, iconSize: [fotoMarke.breite, fotoMarke.hoehe], iconAnchor: [fotoMarke.breite / 2, fotoMarke.hoehe / 2] }), keyboard: false })
       .bindTooltip(`${uhrzeit(f.t)}${f.text ? ` · ${escapeHtml(f.text)}` : ''}`)
       .on('click', () => window.open(api(`/foto/${encodeURIComponent(f.id)}`), '_blank', 'noopener'))
       .addTo(ebeneFotos);

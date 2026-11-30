@@ -147,7 +147,6 @@ body.stream { margin: 0; background: var(--bg); color: var(--text); font-family:
 }
 .st-zur-yacht[hidden] { display: none; }
 .st-zur-yacht:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
-.st-foto-marke span { display: block; width: 24px; height: 24px; line-height: 24px; text-align: center; font-size: 16px; text-shadow: 0 0 3px #000; }
 
 .st-wechsel::before {
   content: ''; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
