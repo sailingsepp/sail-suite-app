@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 5.5.2 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 5.9.2 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.14.2 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.14.3 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.5 | Voyage, crew list, crew kitty, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -1300,8 +1300,8 @@ The formulas and methods behind the suite's figures, kept current with the code.
   search adds the outlines of the depth-model areas shallower than draught +
   1 m (rounded up to the next band of 2, 2.5, 3, 3.5, 4, 5 m) as further
   barriers, except for edges with an end within 0.5 NM of start or destination,
-  each edge with a rectangle and its start point with a square at the set
-  hazard distance; without a way, the outlines alone; if still no way is found,
+  each edge with a rectangle and its start point with a square at half the set
+  hazard distance, at least 0.1 NM and at most the distance itself; without a way, the outlines alone; if still no way is found,
   the previous way stays. The land avoidance is the
   CourseCast one (A* on a water grid,
   smoothing, check against the real coastline) with every OpenSeaMap hazard

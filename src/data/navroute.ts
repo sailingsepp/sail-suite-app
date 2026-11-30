@@ -275,7 +275,7 @@ export async function planeRoute(
   const stufe = tiefgangStufe(tiefgangM);
   if (u && stufe !== null) {
 
-    const mitAbstand = await flachImGebiet(box, stufe, [a, b], abstandSm);
+    const mitAbstand = await flachImGebiet(box, stufe, [a, b], flachAbstandSm(abstandSm));
     if (mitAbstand.length) {
       let mitFlach = durchHafen(weg([...sperre, ...mitAbstand]));
       if (!mitFlach) mitFlach = durchHafen(weg([...sperre, ...await flachImGebiet(box, stufe, [a, b], 0)]));
@@ -292,6 +292,11 @@ export async function planeRoute(
   };
   if (!u) return { punkte: [a, b], gerade: false, ohneWeg: true, flach, daten };
   return { punkte: ohneStummel(u.punkte, hafenSperre), gerade: !u.umfahren, ohneWeg: false, flach, daten };
+}
+
+export const FLACH_ABSTAND_MIN_SM = 0.1;
+export function flachAbstandSm(abstandSm: number): number {
+  return Math.min(abstandSm, Math.max(FLACH_ABSTAND_MIN_SM, abstandSm / 2));
 }
 
 async function flachImGebiet(box: Box, stufe: number, frei: readonly Punkt[], abstandSm: number): Promise<[Punkt, Punkt][]> {
