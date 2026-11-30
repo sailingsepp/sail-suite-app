@@ -121,7 +121,8 @@ main.vp {
 
 .search-control {
   background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-  padding: 3px; width: 150px; max-width: calc(100% - 80px); font-size: 13px;
+
+  padding: 3px; width: 170px; max-width: calc(100vw - 80px); font-size: 13px;
   transition: width .15s ease;
 }
 .search-control:focus-within { width: 240px; }
@@ -438,8 +439,6 @@ details.vp-woche-warum p { margin: .3rem 0 0; }
 [data-theme="nacht"] .vp-karte .leaflet-control-zoom a:hover { background: var(--panel); }
 [data-theme="nacht"] .vp-karte .leaflet-control-attribution { background: rgba(24,4,2,.75); color: var(--muted); }
 [data-theme="nacht"] .vp-karte .leaflet-control-attribution a { color: var(--teal); }
-
-.search-control { width: 170px; }
 
 .vp-status:empty { min-height: 0; margin: 0; }
 
