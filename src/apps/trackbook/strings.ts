@@ -169,6 +169,8 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'foto.albumOhneZeit': 'ohne Aufnahmezeit: {n}',
     'foto.albumOhneFahrt': 'keine Fahrt zu dieser Zeit: {n}',
     'foto.albumFehler': 'nicht lesbar: {n}',
+    'foto.albumTag': '{n} in die Fahrt vom {tag}',
+    'foto.albumAbgeschlossen': 'abgeschlossene Fahrt, zu sehen in TörnBuch und auf der Stream-Seite; das Log hier zeigt die laufende Fahrt',
 
     'menu.statistik': 'Bericht des Navigators',
     'statistik.titel': 'Bericht aus dem Büro des Navigators',
@@ -1048,6 +1050,8 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'foto.albumOhneZeit': 'no capture time: {n}',
     'foto.albumOhneFahrt': 'no passage at that time: {n}',
     'foto.albumFehler': 'unreadable: {n}',
+    'foto.albumTag': '{n} into the passage of {tag}',
+    'foto.albumAbgeschlossen': 'a completed passage, shown in VoyageBook and on the stream page; the log here shows the current passage',
 
     'menu.statistik': "Navigator's report",
     'statistik.titel': "Report from the navigator's office",

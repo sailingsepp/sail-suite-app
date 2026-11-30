@@ -1079,6 +1079,8 @@ setTimeout(() => void sichereSpuren(), 30_000);
 window.addEventListener('online', () => void sichereSpuren());
 setInterval(() => void sichereSpuren(), 15 * 60_000);
 
+window.addEventListener('tb-fotos-abgeschlossen', () => void sichereSpuren());
+
 initTankstopp(() => void sichereSpuren());
 
 initLivestream();
