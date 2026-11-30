@@ -9,7 +9,7 @@ use at sea without a connection.
 | **VoyagePlan** · Törnplanung | 5.5.5 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 5.11.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
 | **SailPilot** · TörnNavLog | 6.14.6 | Automatic logbook and backup navigation on the phone already on board |
-| **VoyageBook** · TörnBuch | 5.2.7 | Voyage, crew list, crew kitty, statistics and PDFs |
+| **VoyageBook** · TörnBuch | 5.2.7 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
 
@@ -397,15 +397,16 @@ never in the middle of a passage still under way.
 | `src/core/` | Computation without DOM or network: geometry, polars, VMG, current triangle, pressure fields, astronomy and tides, voyage search |
 | `src/briefing/` | Text generation for the briefings, purely functional |
 | `src/data/` | Data retrieval and on-device storage |
-| `src/map/` | Map layers and symbols |
+| `src/map/` | The suite's own chart, map layers and symbols |
 | `src/apps/<app>/` | Entry point and views of each app |
-| `src/shell/`, `src/ui/` | Code shared by all apps: session, language, theme, menus, compendium |
+| `src/shell/`, `src/ui/` | Code shared by all apps: session, language, theme, menus, onboarding tour, equipment manuals, compendium |
 | `src/kompendium/` | Offline nautical compendium |
-| `public/` | Icons, start images, service workers, static headers |
+| `src/assets/` | Typefaces and Beaufort pictures |
+| `public/` | Icons, start images, service workers, static headers, licence texts of the bundled packages |
 
 The apps rely on a server of their own at `api.sail-suite.app` for accounts and sync, voyage
-and crew data, the shared track store, official marine weather reports, AIS and station
-readings. That server is not part of this repository.
+and crew data, the shared track store, official marine weather reports and warnings, rain radar, AIS, station
+readings and the tiles of the suite's own chart. That server is not part of this repository.
 
 ## Getting started
 
@@ -428,27 +429,50 @@ npm run dev        # development server at http://localhost:5173
 A local build has two limits:
 
 - **Server features.** Everything that goes through `api.sail-suite.app` (sign-in, stored
-  voyages, crew, official reports, AIS, stations, radar) needs that server and an account.
+  voyages, crew, official reports, AIS, stations, radar, chart tiles, place search) needs that server and an account.
   Weather and sea data from Open-Meteo, maps, tides and all calculations run in the browser.
 - **Boat polars.** The polar tables of the yacht models come from third parties whose terms do
   not allow redistribution. They are left empty here, so boat speeds in a local build are zero.
 
 ## Data and libraries
 
-Weather and sea state: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and the
-[Copernicus Marine Service](https://marine.copernicus.eu/). Maps and harbour data:
-[OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) and
-[OpenSeaMap](https://www.openseamap.org/). Harbour webcams: Windy.com. Depth: [EMODnet Bathymetry](https://emodnet.ec.europa.eu/).
-Sea areas and boundaries: [Marine Regions / VLIZ](https://www.marineregions.org/). Tides:
-TICON-4 tide-gauge constants (DGFI-TUM, CC BY 4.0 / CC BY-NC 4.0 per gauge). The full list of
-sources with their licences is in each app under "Data sources & licences".
+Weather and sea state: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), computed with ECMWF IFS
+9 km, with DWD ICON-EU as a second gust figure, and the
+[Copernicus Marine Service](https://marine.copernicus.eu/). Official marine weather reports in
+their original wording: DHMZ (Croatia), HNMS (Greece), Meteomar (Italy), MGM (Türkiye), AEMET
+(Spain) and the Department of Meteorology of Cyprus. Official weather warnings: MeteoAlarm
+(EUMETNET). Rain radar: EUMETNET OPERA and Radar-DPC (Italy). Lightning: EUMETSAT MTG. Station
+readings: DHMZ, NOAA AWC (METAR), Météo-France, EUMETNET E-SOH, ISPRA, Copernicus Marine In situ
+and AEMET OpenData. Ships nearby: aisstream.io.
+
+Maps and harbour data: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+(ODbL), from which the suite draws its own chart, and [OpenSeaMap](https://www.openseamap.org/)
+for sea marks. Place search: [Nominatim](https://nominatim.org/). Depth:
+[EMODnet Bathymetry](https://emodnet.ec.europa.eu/). Elevation: NASA SRTM. Aerial view: Esri World
+Imagery. Harbour webcams: Windy.com. Sea areas and boundaries:
+[Marine Regions / VLIZ](https://www.marineregions.org/). Tides: TICON-4 tide-gauge constants
+(DGFI-TUM, CC BY 4.0 / CC BY-NC 4.0 per gauge). Harbour notes: short, cited quotes from
+[SkipperGuide.de](https://www.skipperguide.de). The full list of sources with their licences is
+in each app under "Data sources & licences".
 
 Libraries: [Leaflet](https://leafletjs.com/), [jsPDF](https://github.com/parallax/jsPDF),
-[PDF.js](https://mozilla.github.io/pdf.js/), [Tesseract.js](https://github.com/naptha/tesseract.js),
+[PDF.js](https://mozilla.github.io/pdf.js/), [Tesseract.js](https://github.com/naptha/tesseract.js)
+with its German and English language data,
 [`@neaps/tide-predictor`](https://github.com/neaps/tide-predictor),
 [Piper](https://github.com/rhasspy/piper) via
 [`@diffusionstudio/vits-web`](https://github.com/diffusionstudio/vits-web), the
-[Inter](https://rsms.me/inter/) typeface (SIL OFL 1.1).
+[Inter](https://rsms.me/inter/) typeface (SIL OFL 1.1). The licence texts of all bundled packages
+are in `public/THIRD-PARTY-LICENSES.txt`.
+
+## Security and accessibility
+
+Development follows the OWASP recommendations: changes to the server, sign-in and data paths go
+through an independent review on their own branch (**SAMM**), sign-in, sessions and access rights
+follow the **ASVS** as a guide, and the risks of the **OWASP Top 10:2025** are given particular
+attention; architecture and code were audited against them in November 2026. The interfaces
+largely follow **WCAG 2.1 level AA**: contrast of at least 4.5:1 for body text, visible focus,
+keyboard operation, labels for screen readers, and motion that can be paused or is reduced with
+`prefers-reduced-motion`.
 
 ## Mathematics, formulas and algorithms
 
