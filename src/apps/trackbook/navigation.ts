@@ -986,7 +986,7 @@ function panelGeheZu(): string {
 }
 
 const ORTSSUCHE_WARTEN_MS = 400;
-interface OrtsHafen { anzeige: string; lat: number; lon: number; sm: number }
+interface OrtsHafen { anzeige: string; lat: number; lon: number; sm: number; ort?: true }
 const orts = {
   anfrage: '', um: null as OrtsVorschlag | null, treffer: [] as OrtsHafen[], laedt: false, fehler: false,
   gewaehlt: null as OrtsHafen | null, uhr: 0, abbruch: null as AbortController | null,
@@ -1039,7 +1039,7 @@ function panelOrtssuche(): string {
 
 function ortsZeile(t: OrtsHafen, y: { sm: number; art: 'luft' | 'route' } | null | undefined): string {
   const de = sprache();
-  const zumOrt = wort('nav.ortVomOrt').replace('{sm}', nf(t.sm, 1, de)).replace('{e}', smEinheit());
+  const zumOrt = (t.ort ? `${wort('nav.ortOhneHafen')} · ` : '') + wort('nav.ortVomOrt').replace('{sm}', nf(t.sm, 1, de)).replace('{e}', smEinheit());
   if (y === undefined) return `${zumOrt} · ${wort('nav.ortYachtRechnet')}`;
   if (!y) return zumOrt;
   return `${zumOrt} · ${wort(y.art === 'route' ? 'nav.ortYachtRoute' : 'nav.ortYachtLuft').replace('{sm}', nf(y.sm, 1, de)).replace('{e}', smEinheit())}`;
@@ -1058,7 +1058,7 @@ function ortssucheEingabe(text: string): void {
     void haefenZumOrt(text, ab.signal, sprache(), istOnline()).then((e) => {
       if (!e || ab.signal.aborted || orts.anfrage !== text) return;
       const um = e.um;
-      const haefen: OrtsHafen[] = e.haefen.map((h) => ({ anzeige: h.name, lat: h.lat, lon: h.lon, sm: h.sm }));
+      const haefen: OrtsHafen[] = e.haefen.map((h) => ({ anzeige: h.name, lat: h.lat, lon: h.lon, sm: h.sm, ...(h.ort ? { ort: true as const } : {}) }));
       orts.um = um;
       orts.treffer = haefen;
       orts.yacht = [];

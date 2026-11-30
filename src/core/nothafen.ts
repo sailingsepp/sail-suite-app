@@ -46,3 +46,25 @@ export function abstandVonYacht(
   if (!u) return null;
   return { sm: u.sm, art: u.umfahren ? 'route' : 'luft' };
 }
+
+export const KUESTENORT_M = 500;
+
+export const KUESTENORT_HAFEN_SM = 0.5;
+
+export function kuestenorteOhneHafen(
+  um: Punkt, namen: readonly { lat: number; lon: number; art: string; name: string }[],
+  kuesteM: (lat: number, lon: number) => number, maxSm: number,
+): Nothafen[] {
+  const haefen = namen.filter((x) => x.art === 'hafen' || x.art === 'marina');
+  const aus: Nothafen[] = [];
+  for (const x of namen) {
+    if ((x.art !== 'stadt' && x.art !== 'ort' && x.art !== 'dorf') || !x.name.trim()) continue;
+    const sm = distNM(um.lat, um.lon, x.lat, x.lon);
+    if (sm > maxSm) continue;
+    if (haefen.some((h) => distNM(h.lat, h.lon, x.lat, x.lon) < KUESTENORT_HAFEN_SM)) continue;
+    if (!(kuesteM(x.lat, x.lon) <= KUESTENORT_M)) continue;
+    if (aus.some((g) => g.name === x.name.trim() && distNM(g.lat, g.lon, x.lat, x.lon) < DOPPELT_SM)) continue;
+    aus.push({ name: x.name.trim(), lat: x.lat, lon: x.lon, sm, peilung: bearingDeg(um.lat, um.lon, x.lat, x.lon) });
+  }
+  return aus.sort((a, b) => a.sm - b.sm);
+}

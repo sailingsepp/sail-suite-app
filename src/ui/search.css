@@ -5,6 +5,8 @@
 .search-results li.search-kopf:hover, .search-results li.search-hinweis:hover { background: none; color: var(--muted); }
 .search-results li.search-kopf:hover { color: var(--akzent); }
 .search-results li small { color: var(--muted); margin-left: 4px; white-space: nowrap; }
+
+.search-results li[data-i] small { display: block; margin-left: 0; white-space: normal; }
 .search-results li.search-gewaehlt { cursor: default; display: flex; flex-direction: column; gap: 2px; }
 .search-results li.search-gewaehlt:hover { background: none; color: var(--text); }
 .search-results li.search-gewaehlt b { overflow-wrap: anywhere; }

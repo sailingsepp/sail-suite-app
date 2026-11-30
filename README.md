@@ -6,9 +6,9 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.5.7 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.11.2 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.14.6 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyagePlan** · Törnplanung | 5.6.0 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.12.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.15.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.7 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -1359,7 +1359,9 @@ The formulas and methods behind the suite's figures, kept current with the code.
   of up to 5 Nominatim matches for the text (from 3 characters, 400 ms after
   the last keystroke) the first with harbours or marinas of the chart within
   6 NM is the centre; listed are up to 10 of them by great-circle distance, the
-  same name within 0.3 NM once. Distance from the yacht (SailPilot): the
+  same name within 0.3 NM once. Towns, places and villages of the chart whose
+  point lies within 500 m of the coastline and with no harbour or marina within
+  0.5 NM count as well, marked as places without a charted harbour. Distance from the yacht (SailPilot): the
   great-circle distance when the straight line crosses no more than 0.1 NM of
   land (measured from either end), otherwise the length of the way around land
   up to 60 NM great-circle distance, otherwise none.

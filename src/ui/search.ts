@@ -18,7 +18,7 @@ export interface SuchAktion {
 const MIN_ZEICHEN = 3;
 const DEBOUNCE_MS = 400;
 
-interface Hafen { name: string; lat: number; lon: number; sm: number }
+interface Hafen { name: string; lat: number; lon: number; sm: number; ort?: true }
 
 export function addLocationSearch(map: L.Map, aktionen: readonly SuchAktion[] = []): void {
   const marken = L.layerGroup().addTo(map);
@@ -104,7 +104,7 @@ export function addLocationSearch(map: L.Map, aktionen: readonly SuchAktion[] = 
         const de = aktuelleSprache();
         list.innerHTML = `<li class="search-kopf" role="presentation">${escapeHtml(wort('search.um').replace('{ort}', [um.anzeige, um.land].filter(Boolean).join(', ')))}</li>`
           + treffer.map((t, i) => `<li role="option" data-i="${i}" aria-selected="${i === aktiv}" class="${i === aktiv ? 'active' : ''}">`
-            + `${escapeHtml(t.name)} <small>${escapeHtml(`${nf(t.sm, 1, de)} ${de === 'de' ? 'sm' : 'NM'}`)}</small></li>`).join('');
+            + `${escapeHtml(t.name)} <small>${escapeHtml(`${t.ort ? `${wort('search.ortOhneHafen')} · ` : ''}${nf(t.sm, 1, de)} ${de === 'de' ? 'sm' : 'NM'}`)}</small></li>`).join('');
         list.hidden = false;
         list.querySelectorAll<HTMLLIElement>('li[data-i]').forEach((li) => {
           li.addEventListener('mousedown', (e) => { e.preventDefault(); auswaehlen(treffer[Number(li.dataset['i'])]!); });
