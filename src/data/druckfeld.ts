@@ -3,6 +3,8 @@ import { glaetteDruckfeld, DRUCKFELD_STUNDEN, type DruckGitter, type DruckfeldSc
 import type { FrontenFelder } from '@/core/fronten';
 import type { Punkt } from '@/core/types';
 
+export const DRUCKMODELL = 'ecmwf_ifs025';
+
 const SCHRITT_LAT = 1.5;
 const SCHRITT_LON = 2;
 
@@ -62,6 +64,8 @@ export async function fetchDruckfeld(
 
       + `&hourly=pressure_msl,temperature_850hPa,dew_point_850hPa`
       + `,wind_speed_850hPa,wind_direction_850hPa`
+
+      + `&models=${DRUCKMODELL}`
       + `&wind_speed_unit=kn&timezone=UTC&forecast_days=${FORECAST_DAYS}`;
     const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) return null;

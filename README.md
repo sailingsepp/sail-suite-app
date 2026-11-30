@@ -6,8 +6,8 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 5.6.1 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 5.12.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **VoyagePlan** · Törnplanung | 5.6.2 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 5.12.2 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
 | **SailPilot** · TörnNavLog | 6.16.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.7 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
