@@ -84,7 +84,10 @@ const STAND_MS = 5_000;
 
 const VERALTET_UNTERWEGS_MS = 2 * 60_000;
 
-const sprache: Sprache = aktuelleSprache();
+const sprache: Sprache = ((): Sprache => {
+  const p = new URLSearchParams(location.search).get('sprache');
+  return p === 'de' || p === 'en' ? p : aktuelleSprache();
+})();
 const wort = (s: string, ersatz: Record<string, string> = {}): string =>
   (STRINGS[sprache][s] ?? s).replace(/\{(\w+)\}/g, (_, k: string) => ersatz[k] ?? '');
 const $ = (id: string) => document.getElementById(id);
@@ -1124,6 +1127,20 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) void
 const kommentare = initKommentare({ api, wort, sprache });
 $('st-neu')?.addEventListener('click', () => { zoomVoll = true; void lade(); void kommentare.lade(); });
 $('st-neu')!.textContent = wort('aktualisieren');
+
+const sprachKnopf = $('st-sprache');
+if (sprachKnopf) {
+  sprachKnopf.textContent = wort('sprache.knopf');
+  sprachKnopf.setAttribute('aria-label', wort('sprache.aria'));
+  sprachKnopf.setAttribute('lang', sprache === 'de' ? 'en' : 'de');
+  sprachKnopf.addEventListener('click', () => {
+    const u = new URL(location.href);
+    u.searchParams.set('sprache', sprache === 'de' ? 'en' : 'de');
+    location.replace(u.toString());
+  });
+}
+document.title = wort('titel');
+document.querySelector('meta[name="description"]')?.setAttribute('content', wort('beschreibung'));
 for (const el of document.querySelectorAll<HTMLElement>('[data-st]')) el.textContent = wort(el.dataset.st!);
 $('st-meldung')!.textContent = wort('laedt');
 void lade();
