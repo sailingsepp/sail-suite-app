@@ -663,7 +663,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyagebook" title="Version 5.2.7">v5.2.7</span>
+          <span class="app-version" data-app="voyagebook" title="Version 5.2.8">v5.2.8</span>
         </span>
       </a>
     </li>
@@ -722,7 +722,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="coursecast" title="Version 5.12.2">v5.12.2</span>
+          <span class="app-version" data-app="coursecast" title="Version 5.12.3">v5.12.3</span>
         </span>
       </a>
     </li>
@@ -2377,7 +2377,14 @@
   var ziel = '/';
 
   function sicheresZiel(x) {
-    return typeof x === 'string' && x.charAt(0) === '/' && x.charAt(1) !== '/' && x.charAt(1) !== '\\' ? x : '/';
+
+    if (typeof x !== 'string' || x.charAt(0) !== '/' || /[\u0000-\u0020\\]/.test(x)) return '/';
+    try {
+      var u = new URL(x, location.origin);
+
+      var z = u.pathname + u.search + u.hash;
+      return u.origin === location.origin && z.charAt(1) !== '/' ? z : '/';
+    } catch (e) { return '/'; }
   }
 
   function holeAnzeigename() {

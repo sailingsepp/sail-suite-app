@@ -30,7 +30,7 @@ interface MyMemoryAntwort {
 
 async function uebersetzeHaeppchen(text: string): Promise<string | null> {
 
-  const url = `${API}?${new URLSearchParams({ q: text, langpair: 'de|en', de: 'seep@gmx.at' }).toString()}`;
+  const url = `${API}?${new URLSearchParams({ q: text, langpair: 'de|en', de: 'sepp@sail-suite.app' }).toString()}`;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;

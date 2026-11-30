@@ -149,7 +149,7 @@ function fuelleWaehrungen(wahl: string): void {
   if (!sel) return;
   const liste = [...new Set([ortsWaehrung, 'EUR', gemerkteWaehrung(), wahl, ...buchungen.map((b) => b.waehrung)]
     .filter((w): w is string => !!w))];
-  sel.innerHTML = liste.map((w) => `<option value="${w}">${w}</option>`).join('');
+  sel.innerHTML = liste.map((w) => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
   sel.value = wahl;
   setzePlatzhalter();
 }
