@@ -9,7 +9,7 @@ import { fetchTiefenprofil } from './bathymetrie';
 import { liegtImWasser } from './landcheck';
 import { ladeHoheitImGebiet } from './hoheitKacheln';
 import { vtgInBox, vtgAlsKueste, quertVtg } from '@/core/messinaVtg';
-import { flachAlsSperre, tiefgangStufe } from '@/core/tiefen';
+import { flachAlsSperre, tiefgangStufe, FLACH_FREI_SM } from '@/core/tiefen';
 import { landKachelnFuerBox } from '@/core/kartenKacheln';
 import { ladeTiefenImGebiet, tiefenJetzt } from './tiefenKacheln';
 
@@ -275,11 +275,20 @@ export async function planeRoute(
   const stufe = tiefgangStufe(tiefgangM);
   if (u && stufe !== null) {
 
-    const mitAbstand = await flachImGebiet(box, stufe, [a, b], flachAbstandSm(abstandSm));
-    if (mitAbstand.length) {
-      let mitFlach = durchHafen(weg([...sperre, ...mitAbstand]));
-      if (!mitFlach) mitFlach = durchHafen(weg([...sperre, ...await flachImGebiet(box, stufe, [a, b], 0)]));
-      if (mitFlach) { u = mitFlach; flach = 'umfahren'; } else flach = 'kein-weg';
+    const ersterVersuch = await flachImGebiet(box, stufe, [a, b], flachAbstandSm(abstandSm));
+    if (ersterVersuch.length) {
+      const gefahrSperre = (d: number): [Punkt, Punkt][] => {
+        if (d === abstandSm) return sperre;
+        const s: [Punkt, Punkt][] = [...(kueste ?? [])];
+        for (const g of g0.gefahren) s.push(...gefahrAlsKueste(g, d));
+        return s;
+      };
+      flach = 'kein-weg';
+      for (const [n, v] of flachVersuche(abstandSm).entries()) {
+        const fl = n === 0 ? ersterVersuch : await flachImGebiet(box, stufe, [a, b], v.flachAbstandSm, v.freiSm);
+        const mitFlach = durchHafen(weg([...gefahrSperre(v.gefahrAbstandSm), ...fl]));
+        if (mitFlach) { u = mitFlach; flach = 'umfahren'; break; }
+      }
     }
   }
 
@@ -299,10 +308,29 @@ export function flachAbstandSm(abstandSm: number): number {
   return Math.min(abstandSm, Math.max(FLACH_ABSTAND_MIN_SM, abstandSm / 2));
 }
 
-async function flachImGebiet(box: Box, stufe: number, frei: readonly Punkt[], abstandSm: number): Promise<[Punkt, Punkt][]> {
+export interface FlachVersuch { flachAbstandSm: number; freiSm: number; gefahrAbstandSm: number }
+
+export const GEFAHR_ABSTAND_NACHGEBEN_MIN_SM = 0.05;
+
+export function flachVersuche(abstandSm: number): FlachVersuch[] {
+  const halb = Math.max(GEFAHR_ABSTAND_NACHGEBEN_MIN_SM, abstandSm / 2);
+  const roh: FlachVersuch[] = [
+    { flachAbstandSm: flachAbstandSm(abstandSm), freiSm: FLACH_FREI_SM, gefahrAbstandSm: abstandSm },
+    { flachAbstandSm: 0, freiSm: FLACH_FREI_SM, gefahrAbstandSm: abstandSm },
+    { flachAbstandSm: 0, freiSm: FLACH_FREI_SM, gefahrAbstandSm: halb },
+    { flachAbstandSm: 0, freiSm: 1, gefahrAbstandSm: halb },
+    { flachAbstandSm: 0, freiSm: 2, gefahrAbstandSm: halb },
+  ];
+  return roh.filter((v, i) => roh.findIndex((w) => w.flachAbstandSm === v.flachAbstandSm && w.freiSm === v.freiSm
+    && w.gefahrAbstandSm === v.gefahrAbstandSm) === i);
+}
+
+async function flachImGebiet(
+  box: Box, stufe: number, frei: readonly Punkt[], abstandSm: number, freiSm = FLACH_FREI_SM,
+): Promise<[Punkt, Punkt][]> {
   await ladeTiefenImGebiet(box, navigator.onLine).catch(() => false);
   const flaechen = landKachelnFuerBox(box).flatMap((k) => tiefenJetzt(k.name)?.flaechen ?? []);
-  return flachAlsSperre(flaechen, stufe, box, frei, undefined, abstandSm);
+  return flachAlsSperre(flaechen, stufe, box, frei, freiSm, abstandSm);
 }
 
 export interface RoutenPruefung {
