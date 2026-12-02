@@ -151,7 +151,8 @@ async function eintragen(): Promise<void> {
     return;
   }
   schliesse();
-  const jetzt = new Date();
+
+  const jetzt = new Date(Math.min(m.t, Date.now()));
   const datum = `${jetzt.getFullYear()}-${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}`;
   const l = Math.round(liter * 10) / 10;
   await trageAmToernEin({ datum, liter: l, ort: m.name ? m.name.slice(0, 100) : null }).catch(() => {});
