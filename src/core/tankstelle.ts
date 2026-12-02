@@ -50,8 +50,18 @@ export interface TankMerker {
 }
 
 export const TANKSTOPP_STILL_MIN = 3;
-export const TANKSTOPP_STILL_M = 25;
+export const TANKSTOPP_STILL_M = 30;
 export const TANKSTOPP_WEG_M = 80;
+
+export const STILL_MITTE_S = 60;
+
+export const STILL_DRAUSSEN_S = 30;
+
+function median(werte: number[]): number {
+  const w = [...werte].sort((a, b) => a - b);
+  const m = w.length >> 1;
+  return w.length % 2 ? w[m]! : (w[m - 1]! + w[m]!) / 2;
+}
 
 export function liegtStill(
   fixe: readonly { t: number; lat: number; lon: number; acc?: number }[],
@@ -60,23 +70,29 @@ export function liegtStill(
   radiusM = TANKSTOPP_STILL_M,
 ): { seit: number; lat: number; lon: number } | null {
 
-  const gut = (f: { acc?: number }) => !(typeof f.acc === 'number' && f.acc > 30);
-  let i = fixe.length - 1;
-  while (i >= 0 && !gut(fixe[i]!)) i--;
-  const letzter = i >= 0 ? fixe[i]! : null;
+  const gut = fixe.filter((f) => !(typeof f.acc === 'number' && f.acc > 30));
+  const letzter = gut.at(-1);
   if (!letzter || jetzt - letzter.t > 2 * 60_000) return null;
+  const ende = gut.filter((f) => f.t >= letzter.t - STILL_MITTE_S * 1000);
+  const mitte = { lat: median(ende.map((f) => f.lat)), lon: median(ende.map((f) => f.lon)) };
   let seit = letzter.t;
   let sLat = 0, sLon = 0, n = 0;
   let weg = false;
-  for (; i >= 0; i--) {
-    const f = fixe[i]!;
-    if (!gut(f)) continue;
-    if (distNM(f.lat, f.lon, letzter.lat, letzter.lon) * 1852 > radiusM) { weg = true; break; }
+
+  let draussenAb: number | null = null;
+  for (let i = gut.length - 1; i >= 0; i--) {
+    const f = gut[i]!;
+    if (distNM(f.lat, f.lon, mitte.lat, mitte.lon) * 1852 > radiusM) {
+      draussenAb ??= f.t;
+      if (draussenAb - f.t >= STILL_DRAUSSEN_S * 1000) { weg = true; break; }
+      continue;
+    }
+    draussenAb = null;
     sLat += f.lat; sLon += f.lon; n++;
     seit = f.t;
   }
 
-  if (!weg || letzter.t - seit < minuten * 60_000) return null;
+  if (!weg || n === 0 || letzter.t - seit < minuten * 60_000) return null;
   return { seit, lat: sLat / n, lon: sLon / n };
 }
 

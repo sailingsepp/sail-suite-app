@@ -4,7 +4,7 @@ import { SCHLUESSEL } from '@/shell/speicherschluessel';
 import { nf } from '@/core/time';
 import { leseZahl } from '@/core/kompendium';
 import { summeLiter, tankvorgaengeAus, type Tankvorgang } from '@/core/tankvorgaenge';
-import { istTankMerker, liegtStill, sollTankstoppFragen, tankstoppText, TANKSTOPP_WEG_M, type TankMerker, type Tankstelle } from '@/core/tankstelle';
+import { istTankMerker, liegtStill, sollTankstoppFragen, tankstoppText, TANKSTOPP_STILL_M, TANKSTOPP_WEG_M, type TankMerker, type Tankstelle } from '@/core/tankstelle';
 import { distNM } from '@/core/geo';
 import type { Fix } from '@/core/spur';
 import { tankstelleNeben } from '@/data/tankstelle';
@@ -89,7 +89,12 @@ export function nachWeiterfahren(): void {
   feld?.focus();
 }
 
-let gesuchtFuer: number | null = null;
+let gesuchtFuer: { seit: number; lat: number; lon: number } | null = null;
+const GLEICHER_HALT_MS = 10 * 60_000;
+
+function gleicherHalt(a: { seit: number; lat: number; lon: number } | null, b: { seit: number; lat: number; lon: number }): boolean {
+  return !!a && Math.abs(a.seit - b.seit) < GLEICHER_HALT_MS && distNM(a.lat, a.lon, b.lat, b.lon) * 1852 <= TANKSTOPP_STILL_M;
+}
 
 let wiederAb = 0;
 const WIEDER_NACH_MS = 60_000;
@@ -105,19 +110,19 @@ export function beobachteUnterwegs(z: Zustand, fixe: readonly Fix[]): void {
     return;
   }
   const still = liegtStill(fixe, jetzt);
-  if (!still || gesuchtFuer === still.seit || jetzt < wiederAb) return;
-  gesuchtFuer = still.seit;
+  if (!still || gleicherHalt(gesuchtFuer, still) || jetzt < wiederAb) return;
+  gesuchtFuer = still;
   const fahrt = z.fahrt.id;
   void tankstelleNeben({ lat: still.lat, lon: still.lon }).then((s) => {
 
-    if (s === undefined) { if (gesuchtFuer === still.seit) gesuchtFuer = null; wiederAb = Date.now() + WIEDER_NACH_MS; return; }
+    if (s === undefined) { if (gesuchtFuer === still) gesuchtFuer = null; wiederAb = Date.now() + WIEDER_NACH_MS; return; }
     if (s && aktuellerZustand().fahrt?.id === fahrt && !liesMerker()) {
       schreibeMerker({ fahrt, t: still.seit, lat: s.lat, lon: s.lon, name: s.name, abstandM: s.abstandM });
 
       meldeKurz(wort('tank.erkannt').replace('{name}', s.name ? ` (${s.name})` : ''));
       sage(ANSAGE.tankstelle);
     }
-  }).catch(() => { if (gesuchtFuer === still.seit) gesuchtFuer = null; wiederAb = Date.now() + WIEDER_NACH_MS; });
+  }).catch(() => { if (gesuchtFuer === still) gesuchtFuer = null; wiederAb = Date.now() + WIEDER_NACH_MS; });
 }
 
 function schliesse(): void {
