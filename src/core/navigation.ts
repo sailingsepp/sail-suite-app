@@ -26,6 +26,10 @@ export const ANKUNFT_STUFEN_SM = [0.05, 0.1, 0.2, 0.5] as const;
 
 export const ankunftSm = (wp: NavWegpunkt): number => (wp.radiusSm !== undefined && wp.radiusSm > 0 ? wp.radiusSm : ANKUNFT_SM);
 
+function schenkelHaelfteSm(vor: Punkt, wp: Punkt): number {
+  return distNM(vor.lat, vor.lon, wp.lat, wp.lon) / 2;
+}
+
 export const VORBEI_SM = 0.5;
 
 export const SOG_FENSTER_S = 90;
@@ -142,7 +146,8 @@ export function pruefeFortschritt(route: NavRoute, boot: Punkt): Fortschritt {
   const wp = route.wegpunkte[i], vor = route.wegpunkte[i - 1], nach = route.wegpunkte[i + 1];
   if (!wp || !vor) return { art: 'gleich' };
   const d = distNM(boot.lat, boot.lon, wp.lat, wp.lon);
-  let erreicht = d <= ankunftSm(wp);
+  const haelfte = schenkelHaelfteSm(vor, wp);
+  let erreicht = d <= Math.min(ankunftSm(wp), haelfte);
   if (!erreicht) {
     const B = eben(boot, wp), V = eben(vor, wp);
     const ein = norm({ x: -V.x, y: -V.y });
@@ -156,7 +161,7 @@ export function pruefeFortschritt(route: NavRoute, boot: Punkt): Fortschritt {
     }
 
     const vorDemWp = -(B.x * ein.x + B.y * ein.y);
-    const halbierende = B.x * schwelle.x + B.y * schwelle.y > 0 && vorDemWp <= VORBEI_SM;
+    const halbierende = B.x * schwelle.x + B.y * schwelle.y > 0 && vorDemWp <= Math.min(VORBEI_SM, haelfte);
     erreicht = halbierende || B.x * ein.x + B.y * ein.y > 0;
   }
   if (!erreicht) return { art: 'gleich' };
@@ -191,11 +196,12 @@ export function zeitBisPassage(route: NavRoute | null, boot: Punkt | null, sogKn
     if (th !== null) {
 
       const vorDemWp = (t: number) => -((B.x + v.x * t) * ein.x + (B.y + v.y * t) * ein.y);
-      if (vorDemWp(th) <= VORBEI_SM) nimm(th);
+      const grenze = Math.min(VORBEI_SM, schenkelHaelfteSm(vor, wp));
+      if (vorDemWp(th) <= grenze) nimm(th);
       else {
         const naeher = v.x * ein.x + v.y * ein.y;
         if (naeher > 0) {
-          const t2 = (vorDemWp(0) - VORBEI_SM) / naeher;
+          const t2 = (vorDemWp(0) - grenze) / naeher;
           if (t2 >= th && (B.x + v.x * t2) * summe.x + (B.y + v.y * t2) * summe.y > 0) nimm(t2);
         }
       }
@@ -203,7 +209,7 @@ export function zeitBisPassage(route: NavRoute | null, boot: Punkt | null, sogKn
   }
 
   const d = Math.hypot(B.x, B.y);
-  const radius = ankunftSm(wp);
+  const radius = Math.min(ankunftSm(wp), schenkelHaelfteSm(vor, wp));
   if (d > radius) {
     const zu = -(v.x * B.x + v.y * B.y) / d;
     if (zu > 0) {

@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 5.6.3 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 5.12.4 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.18.5 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.18.6 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.9 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -1314,9 +1314,10 @@ The formulas and methods behind the suite's figures, kept current with the code.
   reaches its edge at 0.3 NM. The map draws the corridor once its width
   2 · 0.1 · 1852 m / (40 075 016.686 m · cos φ / (256 · 2^zoom)) is at least
   18 px.
-- **Waypoint switching**: arrival circle 0.05 NM, or crossing the bisector of
+- **Waypoint switching**: arrival circle 0.05 NM (at most half the incoming leg), or crossing the bisector of
   the two legs (half-plane perpendicular to the sum of their unit vectors) or
-  the perpendicular to the incoming leg through the waypoint, at any distance;
+  the perpendicular to the incoming leg through the waypoint, at any distance
+  (the bisector only from min(0.5 NM, half the incoming leg) before the waypoint);
   at the destination the perpendicular alone. Catching up: more than 0.5 NM from the current
   waypoint, the boat moves on to a later leg when it lies within 1 NM of it,
   beyond its start, closer to it than to the current leg, at 1 kn or more and
