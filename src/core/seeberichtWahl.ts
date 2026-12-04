@@ -49,3 +49,14 @@ export function gewaesserStaat(
   if (!a) return null;
   return (a.hoheit ? staat(a.hoheit) : null) ?? (a.awz ? staat(a.awz) : null);
 }
+
+export const ARPAS_BOLLETTINO_URL = 'https://www.sar.sardegna.it/servizi/meteo/bollettinomare_it.asp';
+const ARPAS_GEBIETE = new Set([
+  'LIGURIAN SEA', 'CORSICAN SEA', 'SARDINIAN SEA', 'SARDINIAN CHANNEL', 'NORTHERN TYRRHENIAN SEA',
+  'CENTRAL TYRRHENIAN SEA WEST SIDE', 'CENTRAL TYRRHENIAN SEA EAST SIDE', 'SOUTHERN TYRRHENIAN SEA WEST SIDE',
+  'SOUTHERN TYRRHENIAN SEA EAST SIDE', 'SICILY STRAIT', 'SOUTHERN JONIAN SEA',
+]);
+
+export function arpasBollettinoPasst(meteomarGebiete: readonly string[]): boolean {
+  return meteomarGebiete.some((g) => ARPAS_GEBIETE.has(g));
+}

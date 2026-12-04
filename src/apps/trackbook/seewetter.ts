@@ -5,7 +5,7 @@ import { holeGebietsBericht, ladeMeteomarSeegebiete } from '@/data/seebericht';
 import { describeSeewetterbericht, describeGebietsSeewetterbericht, gebietsBerichtAlsAmtlich, amtlicheWarnung, describeZweitfassung } from '@/briefing/amtlich';
 import { seegebieteAn, istGriechisch } from '@/core/hnmsSeegebiet';
 import { mgmGebietAn } from '@/core/mgmSeegebiet';
-import { seeberichtLand, inAdriaBox, beiZypern, passendeGebiete, ZYPERN_KUESTE, gewaesserStaat, warnlageUnklar, staatGefragt, type SeeberichtLand } from '@/core/seeberichtWahl';
+import { seeberichtLand, inAdriaBox, beiZypern, passendeGebiete, ZYPERN_KUESTE, gewaesserStaat, arpasBollettinoPasst, ARPAS_BOLLETTINO_URL, warnlageUnklar, staatGefragt, type SeeberichtLand } from '@/core/seeberichtWahl';
 import { fetchSeegebiet } from '@/data/seegebiete';
 import { hoheitAusKacheln } from '@/data/hoheitKacheln';
 import { hoheitsStaat } from '@/briefing/seegebiet';
@@ -149,8 +149,24 @@ async function lade(): Promise<void> {
     inhalt.appendChild(p);
     if (erneut) erneut.hidden = false;
   } finally {
+    if (nr === abruf && land === 'it' && arpasBollettinoPasst(lage.it)) haengeArpasAn(inhalt);
     void haengeWarnungenAn(inhalt, nr, warnP, pos ?? null);
   }
+}
+
+function haengeArpasAn(inhalt: HTMLElement): void {
+  const p = document.createElement('p');
+  p.className = 'tb-sw-arpas';
+  const a = document.createElement('a');
+  a.href = ARPAS_BOLLETTINO_URL;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.textContent = wort('seewetter.arpas');
+  const q = document.createElement('span');
+  q.className = 'tb-sw-mw-dienst';
+  q.textContent = ` ${wort('seewetter.arpasQuelle')}`;
+  p.append(a, q);
+  inhalt.appendChild(p);
 }
 
 async function haengeWarnungenAn(

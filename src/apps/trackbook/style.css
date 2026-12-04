@@ -411,6 +411,8 @@ html.nav-an[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-tbSeezeic
 .tb-sw-warnung b { color: var(--red); }
 .tb-sw-kopf { color: var(--muted); }
 .tb-sw-quelle { font-size: 11px; color: var(--muted); margin-top: 14px; }
+.tb-sw-arpas { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.tb-sw-arpas a { color: var(--teal); font-weight: 600; }
 .tb-sw-fehlt { font-weight: 600; }
 
 .tb-sw-eigen { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--teal); border-left-width: 4px; }
