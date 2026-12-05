@@ -64,6 +64,22 @@ export function uhrzeitFeld(t: number): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+export function datumFeld(t: number): string {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function ausDatumUndUhrzeit(datum: string, hhmm: string): number | null {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum.trim());
+  const u = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+  if (!d || !u) return null;
+  const j = +d[1]!, m = +d[2]!, tag = +d[3]!, h = +u[1]!, min = +u[2]!;
+  if (m < 1 || m > 12 || tag < 1 || tag > 31 || h > 23 || min > 59) return null;
+  const x = new Date(j, m - 1, tag, h, min, 0, 0);
+
+  return x.getMonth() === m - 1 && x.getDate() === tag ? x.getTime() : null;
+}
+
 type Festmachart = 'heck' | 'bug' | 'laengsseits' | 'boje';
 
 export interface ArtWahl {

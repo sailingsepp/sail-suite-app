@@ -1104,6 +1104,12 @@ export async function bearbeiteEintrag(
     else delete hier.liegeart;
   }
   if (t !== hier.t || hier.art !== altArt) {
+
+    if (hier.art === 'foto' && t !== hier.t && z.fahrt && z.fahrt.id === hier.fahrt) {
+      const pos = positionZurZeit(fixe, t);
+      hier.lat = pos?.lat ?? null;
+      hier.lon = pos?.lon ?? null;
+    }
     hier.t = t;
     await vermerkeGeloescht(hier.fahrt, alt).catch(() => {});
     if (z.fahrt && z.fahrt.id === hier.fahrt) {
@@ -1112,6 +1118,10 @@ export async function bearbeiteEintrag(
   }
   await aktualisiereEintrag(hier);
   meldeZustand();
+}
+
+export function fahrtZeitraum(fahrt: string): { von: number; bis: number } | null {
+  return z.fahrt && z.fahrt.id === fahrt ? { von: z.fahrt.begonnen, bis: Date.now() } : null;
 }
 
 export async function loescheEintragVonHand(eintrag: LogEintrag): Promise<() => Promise<void>> {

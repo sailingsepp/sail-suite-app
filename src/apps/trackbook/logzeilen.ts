@@ -5,12 +5,12 @@ import { STRINGS } from './strings';
 import { ORTS_EINTRAEGE } from '@/core/ortsmarken';
 import { eintragArtName } from '@/core/logbuchText';
 import {
-  wischStufe, mitUhrzeit, uhrzeitFeld, KNOPF_BREITE_PX, ART_WAHL, artWaehlbar, artWahlVon, artWahlWert, artWahlAusWert,
+  wischStufe, mitUhrzeit, uhrzeitFeld, datumFeld, ausDatumUndUhrzeit, KNOPF_BREITE_PX, ART_WAHL, artWaehlbar, artWahlVon, artWahlWert, artWahlAusWert,
   type WischStufe,
 } from '@/core/logbuchBearbeiten';
 import { ortsangabeLogbuch } from '@/data/places';
 import { loescheBild, type LogEintrag } from '@/data/logdb';
-import { bearbeiteEintrag, loescheEintragVonHand } from './aufzeichnung';
+import { bearbeiteEintrag, loescheEintragVonHand, fahrtZeitraum } from './aufzeichnung';
 
 const RUECKGAENGIG_MS = 6000;
 
@@ -196,6 +196,15 @@ function oeffneBearbeiten(e: LogEintrag): void {
   if (art) art.hidden = !!(wahlBox && !wahlBox.hidden);
   const zeit = document.getElementById('in-bearbeiten-zeit') as HTMLInputElement | null;
   if (zeit) zeit.value = uhrzeitFeld(e.t);
+
+  const datum = document.getElementById('in-bearbeiten-datum') as HTMLInputElement | null;
+  const datumBox = document.getElementById('tb-bearbeiten-datum');
+  const raum = e.art === 'foto' ? fahrtZeitraum(e.fahrt) : null;
+  if (datumBox) datumBox.hidden = !raum;
+  if (datum) {
+    datum.value = datumFeld(e.t);
+    if (raum) { datum.min = datumFeld(raum.von); datum.max = datumFeld(raum.bis); }
+  }
   const text = document.getElementById('in-bearbeiten-text') as HTMLTextAreaElement | null;
   if (text) text.value = e.text ?? '';
   const ort = document.getElementById('tb-bearbeiten-ort');
@@ -226,7 +235,18 @@ export function initLogBearbeiten(): void {
     const text = document.getElementById('in-bearbeiten-text') as HTMLTextAreaElement | null;
 
     let t = e.t;
-    if (zeit && zeit.value && zeit.value !== uhrzeitFeld(e.t)) t = mitUhrzeit(e.t, zeit.value) ?? e.t;
+    const datum = document.getElementById('in-bearbeiten-datum') as HTMLInputElement | null;
+    const raum = e.art === 'foto' ? fahrtZeitraum(e.fahrt) : null;
+    if (raum && datum && zeit && (datum.value !== datumFeld(e.t) || zeit.value !== uhrzeitFeld(e.t))) {
+
+      const neu = ausDatumUndUhrzeit(datum.value, zeit.value);
+      const protokoll = document.getElementById('tb-bearbeiten-protokoll');
+      if (neu === null || neu < raum.von - 60_000 || neu > raum.bis + 60_000) {
+        if (protokoll) { protokoll.hidden = false; protokoll.textContent = wort('bearbeiten.ausserhalb'); }
+        return;
+      }
+      t = neu;
+    } else if (zeit && zeit.value && zeit.value !== uhrzeitFeld(e.t)) t = mitUhrzeit(e.t, zeit.value) ?? e.t;
     const wahl = document.getElementById('in-bearbeiten-art') as HTMLSelectElement | null;
     const wahlBox = document.getElementById('tb-bearbeiten-artwahl');
     const artWahl = wahl && wahlBox && !wahlBox.hidden ? artWahlAusWert(wahl.value) ?? undefined : undefined;

@@ -784,7 +784,7 @@ html.nav-an[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-tbSeezeic
 :root[data-theme="nacht"] .tb-akt-loeschen { color: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .tb-wisch-inhalt { transition: none; } }
 
-#tb-bearbeiten-modal input[type="time"], #tb-eintrag-modal input[type="time"], #tb-antrieb-modal input[type="time"] { max-width: 160px; }
+#tb-bearbeiten-modal input[type="time"], #tb-bearbeiten-modal input[type="date"], #tb-eintrag-modal input[type="time"], #tb-antrieb-modal input[type="time"] { max-width: 160px; }
 #tb-eintrag-modal label, #tb-antrieb-modal label { display: block; margin-top: 8px; }
 #tb-eintrag-modal input[type="time"], #tb-antrieb-modal input[type="time"] {
   display: block; margin: 4px 0 6px; padding: 10px 12px; border-radius: 10px; min-height: 44px; box-sizing: border-box;
