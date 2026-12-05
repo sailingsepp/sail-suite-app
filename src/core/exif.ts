@@ -1,6 +1,10 @@
 export interface ExifAngaben {
 
-  aufnahme: { jahr: number; monat: number; tag: number; stunde: number; minute: number; sekunde: number; versatzMin: number | null } | null;
+  aufnahme: {
+    jahr: number; monat: number; tag: number; stunde: number; minute: number; sekunde: number; versatzMin: number | null;
+
+    quelle: 'original' | 'digitalisiert' | 'datei';
+  } | null;
   gps: { lat: number; lon: number } | null;
 }
 
@@ -76,7 +80,10 @@ function liesTiff(d: DataView, start: number): ExifAngaben {
   const gps = gpsPos ? ifd(u32(gpsPos.wert)) : new Map();
 
   let aufnahme: ExifAngaben['aufnahme'] = null;
-  const zeit = text(exif.get(0x9003)) ?? text(ifd0.get(0x0132));
+
+  const original = text(exif.get(0x9003)), digital = text(exif.get(0x9004));
+  const zeit = original ?? digital ?? text(ifd0.get(0x0132));
+  const quelle: 'original' | 'digitalisiert' | 'datei' = original ? 'original' : digital ? 'digitalisiert' : 'datei';
   const m = zeit?.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
 
   const imBereich = m && +m[1]! > 1990 && +m[2]! >= 1 && +m[2]! <= 12 && +m[3]! >= 1 && +m[3]! <= 31
@@ -86,6 +93,7 @@ function liesTiff(d: DataView, start: number): ExifAngaben {
     aufnahme = {
       jahr: +m[1]!, monat: +m[2]!, tag: +m[3]!, stunde: +m[4]!, minute: +m[5]!, sekunde: +m[6]!,
       versatzMin: versatz ? (versatz[1] === '-' ? -1 : 1) * (+versatz[2]! * 60 + +versatz[3]!) : null,
+      quelle,
     };
   }
 
@@ -118,4 +126,15 @@ export function zonenVersatzMs(zone: string, um: number): number {
   } catch {
     return 0;
   }
+}
+
+export const UEBERGABE_MS = 3 * 60_000;
+
+export function verlaesslicheZeiten(
+  zeiten: readonly ({ t: number; quelle: NonNullable<ExifAngaben['aufnahme']>['quelle'] } | null)[], jetzt: number,
+): (number | null)[] {
+  const nah = (t: number) => Math.abs(jetzt - t) <= UEBERGABE_MS;
+  const vorhanden = zeiten.filter((z): z is NonNullable<typeof z> => z !== null);
+  const alleNah = vorhanden.length >= 2 && vorhanden.every((z) => nah(z.t));
+  return zeiten.map((z) => (!z || alleNah || (z.quelle === 'datei' && nah(z.t)) ? null : z.t));
 }

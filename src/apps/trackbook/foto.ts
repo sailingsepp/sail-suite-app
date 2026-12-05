@@ -1,5 +1,5 @@
 import { darfBildSpeichern, bildKennung, aufnahmeZeit, fahrtZurAufnahme } from '@/core/bild';
-import { liesExif, exifZeitpunkt } from '@/core/exif';
+import { liesExif, exifZeitpunkt, verlaesslicheZeiten } from '@/core/exif';
 import { verkleinere } from '@/data/bild';
 import {
   speichereBild, holeBild, speicherZustand, alleFahrten, ladeFixe, ladeEintraege, type Bild, type LogEintrag,
@@ -173,7 +173,9 @@ export function initFoto(
     try {
       const exif = liesExif(await datei.slice(0, 256 * 1024).arrayBuffer());
       if (!exif.aufnahme) return null;
-      return Math.round(exifZeitpunkt(exif.aufnahme, Intl.DateTimeFormat().resolvedOptions().timeZone) / 1000) * 1000;
+      const t = Math.round(exifZeitpunkt(exif.aufnahme, Intl.DateTimeFormat().resolvedOptions().timeZone) / 1000) * 1000;
+
+      return verlaesslicheZeiten([{ t, quelle: exif.aufnahme.quelle }], Date.now())[0] ?? null;
     } catch {
       return null;
     }
@@ -200,13 +202,18 @@ export function initFoto(
 
     const ohneFahrtZeiten: string[] = [];
     meldung(wort('foto.albumLaeuft').replace('{n}', String(dateien.length)));
-    for (const datei of dateien) {
+
+    const gelesen = await Promise.all(dateien.map(async (datei) => {
+      try { return liesExif(await datei.slice(0, 256 * 1024).arrayBuffer()); } catch { return null; }
+    }));
+
+    const zeiten = verlaesslicheZeiten(gelesen.map((e) => (e?.aufnahme
+      ? { t: Math.round(exifZeitpunkt(e.aufnahme, geraeteZone) / 1000) * 1000, quelle: e.aufnahme.quelle } : null)), jetzt);
+    for (const [k, datei] of dateien.entries()) {
       try {
-
-        const exif = liesExif(await datei.slice(0, 256 * 1024).arrayBuffer());
-        if (!exif.aufnahme) { zahl.ohneZeit++; continue; }
-
-        const t = Math.round(exifZeitpunkt(exif.aufnahme, geraeteZone) / 1000) * 1000;
+        const exif = gelesen[k];
+        const t = zeiten[k];
+        if (!exif?.aufnahme || t === null || t === undefined) { zahl.ohneZeit++; continue; }
         const fahrt = fahrtZurAufnahme(fahrten, t, jetzt);
         if (!fahrt) {
           zahl.ohneFahrt++;
