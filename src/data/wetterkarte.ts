@@ -1,6 +1,6 @@
 import { nDate } from '@/core/time';
 import type { Punkt } from '@/core/types';
-import { feldDeckt, wetterGitter, WETTER_NEU_MS, WETTER_ABRUF_STUNDEN, WETTER_BLOCK, type WetterFeld } from '@/core/wetterkarte';
+import { feldDeckt, wetterGitter, wetterAbschnitt, WETTER_NEU_MS, WETTER_ABRUF_STUNDEN, WETTER_BLOCK, type WetterFeld } from '@/core/wetterkarte';
 import { holeOpenMeteoJson, OpenMeteoKontingent } from './openMeteoNetz';
 import { RECHENMODELL, VERGLEICHSMODELL } from './openMeteo';
 
@@ -163,8 +163,10 @@ async function ergaenzeStrom(f: WetterFeld): Promise<boolean> {
 
 export type WetterLaden = { feld: WetterFeld | null; neu: boolean; fehler?: 'kontingent' | 'netz' | 'ohneOrt' };
 
-export async function ladeWetterkarte(punkte: readonly Punkt[], netz: boolean, jetzt = Date.now()): Promise<WetterLaden> {
+export async function ladeWetterkarte(route: readonly Punkt[], netz: boolean, jetzt = Date.now()): Promise<WetterLaden> {
   const alt = await abgelegtesWetter();
+
+  const punkte = wetterAbschnitt(route);
   if (!punkte.length) return alt ? { feld: alt, neu: false } : { feld: null, neu: false, fehler: 'ohneOrt' };
 
   const altesRaster = !!alt && alt.lats.length > 1 && alt.lats[1]! - alt.lats[0]! > wetterGitter(punkte).schritt + 1e-6;

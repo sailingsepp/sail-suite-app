@@ -7,13 +7,15 @@ export const WETTER_SCHRITT_GRAD = 0.1;
 export const WETTER_RAND_GRAD = 1.5;
 export const WETTER_RAND_OHNE_ROUTE_GRAD = 2.5;
 
-export const WETTER_MAX_PUNKTE = 3000;
+export const WETTER_MAX_PUNKTE = 750;
+
+export const WETTER_VORAUS_KN = 8;
 
 export const WETTER_BLOCK = 900;
 
 export const WETTER_ABRUF_STUNDEN = 14;
 
-export const WETTER_NEU_MS = 3 * 3600_000;
+export const WETTER_NEU_MS = 6 * 3600_000;
 
 export type WetterEbene = 'wind' | 'boeen' | 'regen' | 'gewitter' | 'blitze' | 'strom';
 export type GewitterStufe = 'gewitter' | 'neigung';
@@ -268,6 +270,24 @@ export function flaechenStufen(f: WetterFeld, t: number, breite: number, hoehe: 
   for (let r = 0; r < hoehe; r++) {
     const i = naechster(f.lats, zeilen[r]!);
     for (let c = 0; c < breite; c++) aus[r * breite + c] = stufe[i * f.lons.length + spalten[c]!]!;
+  }
+  return aus;
+}
+
+export function wetterAbschnitt(punkte: readonly Punkt[], sm = WETTER_VORAUS_KN * WETTER_ABRUF_STUNDEN): Punkt[] {
+  if (punkte.length < 2) return [...punkte];
+  const aus: Punkt[] = [punkte[0]!];
+  let weg = 0;
+  for (let i = 1; i < punkte.length; i++) {
+    const a = punkte[i - 1]!, b = punkte[i]!;
+    const d = distNM(a.lat, a.lon, b.lat, b.lon);
+    if (weg + d >= sm) {
+      const f = d > 0 ? (sm - weg) / d : 0;
+      aus.push({ lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f });
+      return aus;
+    }
+    weg += d;
+    aus.push(b);
   }
   return aus;
 }
