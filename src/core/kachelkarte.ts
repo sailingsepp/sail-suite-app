@@ -23,18 +23,25 @@ export function waehleAusschnitt(
   breitePx: number, hoehePx: number, randAnteil = 0.1, maxZoom = 15, minZoom = 3,
 ): Ausschnitt | null {
   if (!punkte.length) return null;
+
+  let nord = -Infinity, sued = Infinity, ost = -Infinity, west = Infinity;
+  for (const q of punkte) {
+    if (q.lat > nord) nord = q.lat;
+    if (q.lat < sued) sued = q.lat;
+    if (q.lon > ost) ost = q.lon;
+    if (q.lon < west) west = q.lon;
+  }
   const nutzB = breitePx * (1 - 2 * randAnteil);
   const nutzH = hoehePx * (1 - 2 * randAnteil);
+  const ecken = (zz: number) => ({ lo: weltPx(nord, west, zz), ru: weltPx(sued, ost, zz) });
   let z = maxZoom;
   for (; z > minZoom; z--) {
-    const p = punkte.map((q) => weltPx(q.lat, q.lon, z));
-    const spanX = Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x));
-    const spanY = Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y));
-    if (spanX <= nutzB && spanY <= nutzH) break;
+    const { lo, ru } = ecken(z);
+    if (ru.x - lo.x <= nutzB && ru.y - lo.y <= nutzH) break;
   }
-  const p = punkte.map((q) => weltPx(q.lat, q.lon, z));
-  const mx = (Math.max(...p.map((q) => q.x)) + Math.min(...p.map((q) => q.x))) / 2;
-  const my = (Math.max(...p.map((q) => q.y)) + Math.min(...p.map((q) => q.y))) / 2;
+  const { lo, ru } = ecken(z);
+  const mx = (lo.x + ru.x) / 2;
+  const my = (lo.y + ru.y) / 2;
   return { z, x0: mx - breitePx / 2, y0: my - hoehePx / 2, breitePx, hoehePx };
 }
 
