@@ -85,6 +85,7 @@ import { baueGpx, gpxDateiname, biete } from './export';
 import { loeseOrteAuf } from './orte';
 import { initNetz, aufNetzwechsel, istOnline } from './netz';
 import { initLivestream, liveBeiZustand, meldeStopp } from './livestream';
+import { initBisDatum, merkeBisAusStopp, sendeBisDatum } from './bisDatum';
 import { initTankstopp, sucheTankstelle, merkeTankstelle, nachWeiterfahren, beobachteUnterwegs } from './tankstopp';
 import { ladeRevierVor, vorladePlan, kachelZahl, brichVorladenAb, MAX_KACHELN } from './vorladen';
 import {
@@ -912,6 +913,8 @@ $('btn-stop')?.addEventListener('click', () => {
     sage(ANSAGE.logStopp);
 
     void meldeStopp();
+
+    if (toern && !toern.beendet) { merkeBisAusStopp(toern.id); void sendeBisDatum(); }
     setzeToern(null);
 
     navStopp();
@@ -1089,6 +1092,7 @@ aufSprachwechsel(() => {
 
 void loeseOrteAuf();
 window.addEventListener('online', () => void loeseOrteAuf());
+initBisDatum();
 setInterval(() => void loeseOrteAuf(), 5 * 60_000);
 
 async function sichereSpuren(): Promise<void> {

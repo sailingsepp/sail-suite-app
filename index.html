@@ -663,7 +663,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyagebook" title="Version 5.2.9">v5.2.9</span>
+          <span class="app-version" data-app="voyagebook" title="Version 5.2.10">v5.2.10</span>
         </span>
       </a>
     </li>
@@ -694,7 +694,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 5" data-en="Prod 5">Prod 5</span>
-          <span class="app-version" data-app="voyageplan" title="Version 5.6.3">v5.6.3</span>
+          <span class="app-version" data-app="voyageplan" title="Version 5.6.4">v5.6.4</span>
         </span>
       </a>
     </li>
@@ -757,7 +757,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="trackbook" title="Version 6.20.0">v6.20.0</span>
+          <span class="app-version" data-app="trackbook" title="Version 6.21.0">v6.21.0</span>
         </span>
       </a>
     </li>
@@ -1790,7 +1790,7 @@
   var lies = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var schreib = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {  } };
 
-  ['merken', 'sprache', 'theme', 'tour-gesehen', 'einstieg-gesehen', 'sidebar-width', 'map-height', 'plan-map-height', 'plan-sidebar-width', 'plan-sidebar-left', 'plan-seamarks', 'book-list', 'routes', 'stream-name', 'stopp-gemeldet', 'tankstelle', 'seegrenze-zuletzt', 'seegrenze-verlassen', 'anker-drossel', 'ziel-namen', 'theme-ort', 'nav-wetter', 'nav-kartenstil', 'blitz-radius', 'blitz-gewarnt', 'laufband-aus', 'ein-bildschirm-stufe', 'nav-kopf-klein', 'meeresgebiet', 'meerengen', 'bordkasse-ausstand', 'bordkasse-waehrung', 'wechselkurse', 'fehlstart-bereinigt', 'live-ersetzen']
+  ['merken', 'sprache', 'theme', 'tour-gesehen', 'einstieg-gesehen', 'sidebar-width', 'map-height', 'plan-map-height', 'plan-sidebar-width', 'plan-sidebar-left', 'plan-seamarks', 'book-list', 'routes', 'stream-name', 'stopp-gemeldet', 'tankstelle', 'seegrenze-zuletzt', 'seegrenze-verlassen', 'anker-drossel', 'ziel-namen', 'theme-ort', 'nav-wetter', 'nav-kartenstil', 'blitz-radius', 'blitz-gewarnt', 'laufband-aus', 'ein-bildschirm-stufe', 'nav-kopf-klein', 'meeresgebiet', 'meerengen', 'bordkasse-ausstand', 'bordkasse-waehrung', 'wechselkurse', 'fehlstart-bereinigt', 'live-ersetzen', 'bis-offen']
     .forEach(function (n) {
       var alt = lies('leinen-los:' + n);
       if (alt === null) return;

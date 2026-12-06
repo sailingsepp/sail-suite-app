@@ -58,6 +58,8 @@ export const SCHLUESSEL = {
   fehlstartBereinigt: 'sail-suite:fehlstart-bereinigt',
 
   liveErsetzen: 'sail-suite:live-ersetzen',
+
+  bisOffen: 'sail-suite:bis-offen',
 } as const;
 
 const ALT = 'leinen-los:';

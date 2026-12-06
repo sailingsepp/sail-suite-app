@@ -87,6 +87,8 @@ export interface FahrtMitSpur {
   wechsel?: AntriebWechsel[];
 
   liegeOrte?: { t: number; name: string }[];
+
+  beendet?: number | null;
 }
 
 export const NACHTLIEGEN_MIN_S = 4 * 3600;
@@ -171,7 +173,7 @@ export function toernBilanz(fahrten: FahrtMitSpur[], opt: BilanzOptionen = {}): 
     const f = ts.f;
     const a = werteSpurAus(ts.fixe, opt.spur ?? {}, f.manuellePausen ?? []);
 
-    if (ts.geteilt && a.streckeNM < ETAPPE_MIN_NM) continue;
+    if (a.streckeNM < ETAPPE_MIN_NM && (ts.geteilt || f.beendet != null)) continue;
     const erster = a.punkte[0];
     const letzter = a.punkte[a.punkte.length - 1];
     if (!erster || !letzter) continue;
@@ -300,6 +302,12 @@ export function ablegenAnlegen(
   if (ersterStart) raus.ablegen = ersterStart.t;
   if (ende) { raus.anlegen = ende.t; raus.anlegenArt = ende.art; }
   return raus;
+}
+
+export function bisNachStopp(von: string | null, bisAlt: string | null, stoppTag: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(stoppTag)) return null;
+  if (von && stoppTag < von) return null;
+  return bisAlt === stoppTag ? null : stoppTag;
 }
 
 export function toernAbgeschlossen(

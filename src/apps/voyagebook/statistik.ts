@@ -125,6 +125,7 @@ function mitSpurAufbauen(quellen: FahrtPayload[]): FahrtMitSpur[] {
       ...(f.manuellePausen ? { manuellePausen: f.manuellePausen } : {}),
       wechsel: wechselAusEintraegen(eintraege),
       liegeOrte: marken.flatMap((m) => (m.name ? [{ t: m.t, name: m.name }] : [])),
+      beendet: f.beendet ?? null,
     });
   }
   return raus;

@@ -52,6 +52,7 @@ async function mitSpurAufbauen(fahrten: readonly Fahrt[]): Promise<FahrtMitSpur[
       id: f.id, fixe,
       ...(orte.start ? { vonOrt: orte.start } : {}),
       ...(orte.ziel ? { nachOrt: orte.ziel } : {}),
+      beendet: f.beendet ?? null,
     });
   }
   return raus;
