@@ -48,6 +48,11 @@ const warnHoerer: (() => void)[] = [];
 
 export function beiWarnung(f: () => void): void { warnHoerer.push(f); }
 
+const stationsHoerer: (() => void)[] = [];
+export function beiStationen(f: () => void): void { stationsHoerer.push(f); }
+
+export function aktuelleStationen(): readonly Wetterstation[] { return stationen; }
+
 export function amtlicheGewitterwarnung(jetzt = Date.now()): { stufe: 2 | 3 | 4 } | null {
   return gewitterWarnung && jetzt - gewitterWarnung.bei <= WARN_GILT_MS ? { stufe: gewitterWarnung.stufe } : null;
 }
@@ -192,6 +197,7 @@ function rufeAb(lage: Lage): void {
       stationen = antwort.stationen;
       abgerufenBei = lage;
       zeichne(false);
+      for (const f of stationsHoerer) f();
     } finally {
       laeuftAbruf = false;
     }

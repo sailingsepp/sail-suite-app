@@ -14,7 +14,8 @@ import { STRINGS } from './strings';
 import { standOrt } from './standortName';
 import { beiZielname, zielname } from '@/shell/zielname';
 import { beiBlitzen, beobachteterBlitz } from './blitzwache';
-import { amtlicheGewitterwarnung, beiWarnung } from './stationen';
+import { aktuelleStationen, amtlicheGewitterwarnung, beiStationen, beiWarnung } from './stationen';
+import { messungTeile, naechsteMessung } from '@/briefing/stationen';
 import { uhrLtVon } from '@/core/time';
 import { richtungAusgeschrieben } from '@/map/wetterbild';
 
@@ -174,6 +175,7 @@ beiZielname(() => { if (zuletzt) zeichneZielwetter(zuletzt); });
 
 beiBlitzen(() => { if (zuletzt) zeichneZielwetter(zuletzt); });
 beiWarnung(() => { if (zuletzt) zeichneZielwetter(zuletzt); });
+beiStationen(() => { if (zuletzt?.amLiegeplatz) zeichneZielwetter(zuletzt); });
 function ortsname(o: WetterOrt): string | null {
   if (o.art === 'position') return standOrt({ lat: o.lat, lon: o.lon })?.name ?? positionText(o.lat, o.lon, aktuelleSprache());
 
@@ -231,9 +233,18 @@ export function zeichneZielwetter(o: WetterOrt | null): void {
     return `<div class="tb-zw-stunde${gw ? ` tb-zw-gw-${gw}` : ''}"><span class="tb-zw-uhr">${v.zeit.slice(11, 13)}</span>${pfeil(v.windAus)}`
       + `<b>${Math.round(v.windKn)}</b><i class="tb-zw-farbig tb-zw-stufe-${stufe(beaufort(Math.round(v.boeenKn ?? v.windKn)))}">${b ?? '–'}</i></div>`;
   }).join('');
+
+  const station = o.amLiegeplatz && o.art === 'position' ? naechsteMessung(aktuelleStationen(), o, Date.now()) : null;
+  const messung = station ? messungTeile(station, o, Date.now(), sprache) : null;
+  const messText = messung ? `${wort('zw.gemessen')} ${messung.ort}: ${messung.wind} · ${messung.alter}` : null;
+  const messHtml = messung
+    ? `<p class="tb-zw-messung"><span class="tb-zw-k">${escapeHtml(wort('zw.gemessen'))}</span> ${escapeHtml(messung.ort)}: `
+      + `<b class="${messung.stufe === 'gelb' || messung.stufe === 'rot' ? `tb-laufband-${messung.stufe}` : ''}">${escapeHtml(messung.wind)}</b>`
+      + ` · ${escapeHtml(messung.alter)} · ${escapeHtml(`${wort('zw.quelle')}: ${messung.quelle}`)}</p>`
+    : '';
   const label = [titel, name, stand, `${wort('zw.aus').replace('{r}', r)} ${kn} kn, ${bft} Bft`,
     boe != null ? `${wort('zw.boeen')} ${boe} kn` : null,
-    iconHoeher ? wort('zw.boeenIcon').replace('{kn}', String(boeIcon)) : null, `${himmel}, ${temp}`].filter(Boolean).join('. ');
+    iconHoeher ? wort('zw.boeenIcon').replace('{kn}', String(boeIcon)) : null, `${himmel}, ${temp}`, messText].filter(Boolean).join('. ');
   el.innerHTML = kopf
     + `<p class="tb-hinweis tb-zw-zeit">${escapeHtml(stand)}</p>`
     + `<div class="tb-zw-haupt" role="img" aria-label="${escapeHtml(label)}">`
@@ -245,6 +256,7 @@ export function zeichneZielwetter(o: WetterOrt | null): void {
     + `<span>${boeBft != null ? `${boeBft} Bft` : ''}</span>`
     + (iconHoeher ? `<span class="tb-zw-zweitmodell">${escapeHtml(wort('zw.boeenIcon').replace('{kn}', String(boeIcon)))}</span>` : '')
     + '</div></div>'
+    + messHtml
     + `<div class="tb-zw-farbig">${bftBalken(bft)}</div>`
     + `<div class="tb-zw-verlauf" aria-hidden="true">${verlauf}</div>`
     + uebersicht(daten, i, sprache, o)

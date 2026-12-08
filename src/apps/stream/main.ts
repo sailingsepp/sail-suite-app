@@ -27,6 +27,8 @@ import { meilenEinesTages, addiere, type Meilen } from './meilen';
 import { tagMitLive } from './tagLive';
 import { wetterKachel, wetterZurStunde } from './wetter';
 import { holeStundenwetter } from '@/data/stundenwetter';
+import { holeStationen, type Wetterstation } from '@/data/stationen';
+import { messungTeile, naechsteMessung, MESSUNG_MAX_SM } from '@/briefing/stationen';
 import type { Stundenwetter } from '@/core/zielwetter';
 import { tagGruppen, brauchtTagTrenner, fahrtagZeit, fahrtagBereiche } from './tagLive';
 import { distNM } from '@/core/geo';
@@ -978,6 +980,10 @@ const WETTER_SM = 2;
 let wetter: { w: Stundenwetter; t: number; lat: number; lon: number } | null = null;
 let wetterLaedt = false;
 
+const STATIONEN_MS = 10 * 60_000;
+let stationen: { s: Wetterstation[]; t: number; lat: number; lon: number } | null = null;
+let stationenLaedt = false;
+
 async function zeigeWetter(pos: [number, number] | null): Promise<void> {
   const kachel = $('st-wetter')!;
   if (!pos) { kachel.hidden = true; return; }
@@ -992,7 +998,20 @@ async function zeigeWetter(pos: [number, number] | null): Promise<void> {
   const jetzt = wetter ? wetterZurStunde(wetter.w, Date.now()) : null;
   kachel.hidden = !jetzt;
 
-  if (jetzt) kachel.innerHTML = wetterKachel(jetzt, sprache, !!aktuellesLive && !istUnterwegs());
+  const amLiegeplatz = !!aktuellesLive && !istUnterwegs();
+  if (amLiegeplatz) {
+    const alt = !stationen || Date.now() - stationen.t >= STATIONEN_MS || distNM(stationen.lat, stationen.lon, pos[0], pos[1]) > WETTER_SM;
+    if (alt && !stationenLaedt) {
+      stationenLaedt = true;
+      const a = await holeStationen(pos[0], pos[1], MESSUNG_MAX_SM);
+      stationenLaedt = false;
+      if (a) stationen = { s: a.stationen, t: Date.now(), lat: pos[0], lon: pos[1] };
+    }
+  }
+  const yacht = { lat: pos[0], lon: pos[1] };
+  const station = amLiegeplatz && stationen ? naechsteMessung(stationen.s, yacht, Date.now()) : null;
+  const messung = station ? messungTeile(station, yacht, Date.now(), sprache) : null;
+  if (jetzt) kachel.innerHTML = wetterKachel(jetzt, sprache, amLiegeplatz, messung);
 }
 
 let aktuellesLive: Live | null = null;

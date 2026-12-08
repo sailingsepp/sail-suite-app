@@ -122,3 +122,30 @@ export function laufbandQuellen(stationen: readonly LaufbandStation[], sprache: 
     ? `Source: ${namen}`
     : `Quelle: ${namen}`;
 }
+
+export const MESSUNG_MAX_SM = 10;
+export const MESSUNG_MAX_ALTER_MS = 90 * 60_000;
+
+export function naechsteMessung<T extends LaufbandStation>(
+  stationen: readonly T[], yacht: { lat: number; lon: number }, jetzt: number,
+): T | null {
+  let best: { s: T; d: number } | null = null;
+  for (const s of stationen) {
+    if (s.windKn == null) continue;
+    const alt = jetzt - Date.parse(s.zeit);
+    if (!(alt >= -5 * 60_000 && alt <= MESSUNG_MAX_ALTER_MS)) continue;
+    const d = distNM(yacht.lat, yacht.lon, s.lat, s.lon);
+    if (d > MESSUNG_MAX_SM) continue;
+    if (!best || d < best.d) best = { s, d };
+  }
+  return best ? best.s : null;
+}
+
+export function messungTeile(
+  s: LaufbandStation, yacht: { lat: number; lon: number }, jetzt: number, sprache: Sprache = 'de',
+): { ort: string; wind: string; stufe: Stufe | null; alter: string; quelle: string } | null {
+  const w = wind(s, sprache);
+  if (!w) return null;
+  const ort = laufbandTeile([s], yacht, jetzt, sprache)[0]![0]!.text;
+  return { ort, wind: w, stufe: windStufe(s), alter: alter(jetzt - Date.parse(s.zeit), sprache), quelle: QUELLENNAME[s.quelle] ?? s.quelle };
+}
