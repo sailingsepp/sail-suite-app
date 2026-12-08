@@ -1,5 +1,5 @@
 import type { Punkt } from '@/core/types';
-import { boxUm, randFuer, randZweiterVersuch, umfahreLand, liegtAnLand, TEILUNG_TIEFE, type Box } from '@/core/landumfahrung';
+import { boxUm, randFuer, randZweiterVersuch, umfahreLand, liegtAnLand, naechstesWasser, TEILUNG_TIEFE, type Box } from '@/core/landumfahrung';
 import { ohneMolen } from '@/core/molen';
 import { hafenDaten } from './umfahrung';
 import { gefahrAlsKueste, pruefeGefahren, ohneStummel, planStart, type Gefahr, type GefahrenBefund } from '@/core/navigation';
@@ -235,10 +235,15 @@ export async function planeRoute(
   let kueste = k?.linien ?? null;
   let vtg = vtgInBox(box) ? vtgAlsKueste() : null;
   let rand: number | undefined;
+
+  const startW = kueste && liegtAnLand(a, kueste) ? naechstesWasser(a, kueste) : null;
+  const zielW = kueste && liegtAnLand(b, kueste) ? naechstesWasser(b, kueste) : null;
+  const wa = startW ?? a, wb = zielW ?? b;
+  const mitEnden = (punkte: Punkt[]): Punkt[] => [...(startW ? [a] : []), ...punkte, ...(zielW ? [b] : [])];
   const weg = (sperre: [Punkt, Punkt][]): { punkte: Punkt[]; umfahren: boolean } | null => {
-    if (!sperre.length && !vtg) return { punkte: [a, b], umfahren: false };
-    return (vtg && umfahreLand(a, b, [...sperre, ...vtg], TEILUNG_TIEFE, rand ?? randFuer(a, b), true))
-      || (sperre.length ? umfahreLand(a, b, sperre, TEILUNG_TIEFE, rand) : { punkte: [a, b], sm: 0, umfahren: false });
+    if (!sperre.length && !vtg) return { punkte: [wa, wb], umfahren: false };
+    return (vtg && umfahreLand(wa, wb, [...sperre, ...vtg], TEILUNG_TIEFE, rand ?? randFuer(wa, wb), true))
+      || (sperre.length ? umfahreLand(wa, wb, sperre, TEILUNG_TIEFE, rand) : { punkte: [wa, wb], sm: 0, umfahren: false });
   };
   melde?.({ phase: 'weg' });
   let u0 = weg([...(kueste ?? [])]);
@@ -263,7 +268,7 @@ export async function planeRoute(
   };
   u0 = durchHafen(u0);
   const hafenSperre = [...hafen.kueste, ...hafen.molen];
-  if (u0) vorlaeufig?.(ohneStummel(u0.punkte, hafenSperre));
+  if (u0) vorlaeufig?.(mitEnden(ohneStummel(u0.punkte, hafenSperre)));
   const g0 = await gefahrenEntlang(u0?.punkte ?? [a, b], (n, von) => melde?.({ phase: 'gefahren', n, von }));
   melde?.({ phase: 'weg' });
   const sperre: [Punkt, Punkt][] = [...(kueste ?? [])];
@@ -300,7 +305,8 @@ export async function planeRoute(
     gefahrenUnvollstaendig: g0.unvollstaendig || g1.unvollstaendig, box,
   };
   if (!u) return { punkte: [a, b], gerade: false, ohneWeg: true, flach, daten };
-  return { punkte: ohneStummel(u.punkte, hafenSperre), gerade: !u.umfahren, ohneWeg: false, flach, daten };
+
+  return { punkte: mitEnden(ohneStummel(u.punkte, hafenSperre)), gerade: !u.umfahren && !startW && !zielW, ohneWeg: false, flach, daten };
 }
 
 export const FLACH_ABSTAND_MIN_SM = 0.1;

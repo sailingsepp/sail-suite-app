@@ -140,6 +140,27 @@ export function liegtAnLand(p: Punkt, kueste: readonly [Punkt, Punkt][]): boolea
   return istLandSeite(p, kuesteNah(p, kueste, ANSCHLUSS_MAX_SM + 3), 1) === true;
 }
 
+export const WASSER_SUCHE_MAX_SM = 0.1;
+
+export const WASSER_SUCHE_SCHRITT_SM = 0.005;
+
+export function naechstesWasser(
+  p: Punkt, kueste: readonly [Punkt, Punkt][], maxSm = WASSER_SUCHE_MAX_SM, schrittSm = WASSER_SUCHE_SCHRITT_SM,
+): Punkt | null {
+  const nah = kuesteNah(p, kueste, ANSCHLUSS_MAX_SM + 3);
+  const cos = Math.max(0.2, Math.cos((p.lat * Math.PI) / 180));
+  for (let r = schrittSm; r <= maxSm + 1e-9; r += schrittSm) {
+    const n = Math.max(8, Math.ceil((2 * Math.PI * r) / schrittSm));
+    for (let k = 0; k < n; k++) {
+      const w = (2 * Math.PI * k) / n;
+      const q = { lat: p.lat + (r * Math.cos(w)) / 60, lon: p.lon + (r * Math.sin(w)) / (60 * cos) };
+      if (istLandSeite(q, nah, 1) === true) continue;
+      if (kreuzungsZahl(p, q, nah) === 1) return q;
+    }
+  }
+  return null;
+}
+
 export function geradeUeberWasser(
   a: Punkt, b: Punkt, kueste: readonly [Punkt, Punkt][], aAnLand?: boolean,
 ): boolean {

@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 5.6.4 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 5.12.4 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.21.1 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.21.4 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.11 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -600,7 +600,10 @@ The formulas and methods behind the suite's figures, kept current with the code.
   crosses, the part up to 0.05 nm beyond the last crossing is searched again in
   a 0.003 nm grid (frames 0.15, 0.5 and 1 nm; first with two cells clearance,
   then without); a start on a mole or ashore begins at the nearest free water
-  cell within 0.04 nm. The new part is then straightened: from each point to
+  cell within 0.04 nm. In SailPilot a start or destination ashore is routed to
+  the nearest point afloat off the same shore (rings in 0.005 nm steps up to
+  0.1 nm, first point clockwise from north whose line to the tapped point
+  crosses exactly one coastline); the tapped point stays as the first or last leg. The new part is then straightened: from each point to
   the farthest later point (up to 2 nm beyond, every 0.05 nm along the old
   route) whose line crosses neither coastline nor mole and keeps 0.01 nm from
   every mole. SailPilot keeps route points closer than 0.05 nm when the line

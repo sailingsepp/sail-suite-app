@@ -43,6 +43,7 @@ import { mondSvg } from '@/map/mondbild';
 import { kurslinienEnde, restUndAnkunft, type StreamRoute } from '@/core/streamRoute';
 import { initKommentare } from './kommentare';
 import { kartenmarke } from '@/map/kartenmarke';
+import { halte, naechte, pausenEnde, type HaltQuelle } from '@/core/streamHalte';
 
 const fotoMarke = kartenmarke(['foto']);
 
@@ -865,26 +866,17 @@ async function zeichneAlleTage(s: Seite): Promise<Tag[]> {
 
 const LIEGE_EINTRAEGE = new Set(['anlegen', 'ankern', 'treiben']);
 
-const GLEICHER_PLATZ_M = 200;
-
-interface Platz { lat: number; lon: number; nacht: boolean; name: string; zeilen: string[] }
-
 function zeichneOrte(tage: Tag[], live: Live | null, beendet: boolean): void {
   ebeneOrte.clearLayers();
   if (!karte) return;
-  const plaetze: Platz[] = [];
-  const dazu = (lat: number, lon: number, nacht: boolean, name: string, zeile: string) => {
-    const da = plaetze.find((p) => Math.hypot(p.lat - lat, (p.lon - lon) * Math.cos((lat * Math.PI) / 180)) * 60 * 1852 < GLEICHER_PLATZ_M);
-    if (!da) { plaetze.push({ lat, lon, nacht, name, zeilen: [zeile] }); return; }
-    da.nacht ||= nacht;
-    da.name ||= name;
-    da.zeilen.push(zeile);
-  };
+  const quellen: HaltQuelle[] = [];
   tage.forEach((tag, i) => {
     const zone = tag.fahrt.zeitzone;
     for (const o of tag.orte) {
       if (o.art !== 'pause' || o.lat == null || o.lon == null || o.t == null) continue;
-      dazu(o.lat, o.lon, false, o.name ? lateinisch(o.name) : '', `${wort('ort.pause')} · ${datum(o.t, zone)} ${uhrzeit(o.t, zone)}`);
+      const platz = { lat: o.lat, lon: o.lon };
+      quellen.push({ ...platz, t: o.t, bis: pausenEnde(tag.punkte, o.t, platz, tag.fahrt.beendet ?? o.t), art: 'pause', zone,
+        name: o.name ? lateinisch(o.name) : '' });
     }
     const ziel = tag.orte.filter((o) => o.art === 'ziel' && o.lat != null && o.lon != null).pop();
     const letzter = tag.punkte[tag.punkte.length - 1];
@@ -892,27 +884,38 @@ function zeichneOrte(tage: Tag[], live: Live | null, beendet: boolean): void {
     const lon = ziel?.lon ?? letzter?.[2];
     const t = ziel?.t ?? letzter?.[0] ?? tag.fahrt.beendet;
     if (lat == null || lon == null || t == null) return;
-    const naechster = tage[i + 1]?.fahrt.begonnen ?? live?.fahrt.begonnen;
+    const folgend = tage[i + 1] ?? live;
+    const naechster = folgend?.fahrt.begonnen;
     const ankunft = beendet && naechster == null;
     const nacht = !ankunft && (naechster == null || tagIn(naechster, zone) !== tagIn(t, zone));
-    const art = ankunft ? wort('ort.ankunft') : nacht ? wort('ort.nacht') : wort('ort.pause');
-    dazu(lat, lon, nacht, ziel?.name ? lateinisch(ziel.name) : '',
-      `${art} · ${datum(t, zone)} ${uhrzeit(t, zone)} · ${lageText(lageNachTag(tag.eintraege), tag.eintraege)}`);
+
+    const bis = folgend ? pausenEnde(folgend.punkte, t, { lat, lon }, naechster ?? t) : t;
+    quellen.push({ lat, lon, t, bis, art: ankunft ? 'ankunft' : nacht ? 'nacht' : 'pause', zone,
+      name: ziel?.name ? lateinisch(ziel.name) : '', lageText: lageText(lageNachTag(tag.eintraege), tag.eintraege) });
   });
   if (live) {
     const zone = live.fahrt.zeitzone;
     for (const e of live.eintraege) {
       if (!LIEGE_EINTRAEGE.has(e.art) || e.lat == null || e.lon == null) continue;
-      dazu(e.lat, e.lon, false, eintragInhalt(e.art, e.text, sprache),
-        `${eintragArtName(e.art, sprache, e.liegeart)} · ${datum(e.t, zone)} ${uhrzeit(e.t, zone)}`);
+      const platz = { lat: e.lat, lon: e.lon };
+      quellen.push({ ...platz, t: e.t, bis: pausenEnde(live.punkte, e.t, platz, e.t), art: 'liege', zone,
+        name: eintragInhalt(e.art, e.text, sprache), liegeText: eintragArtName(e.art, sprache, e.liegeart) });
     }
   }
-  for (const p of plaetze) {
-    const name = p.name || positionText(p.lat, p.lon, sprache);
-    const icon = L.divIcon({ className: `st-ort${p.nacht ? ' st-ort-nacht' : ''}`, html: '<span aria-hidden="true"></span>',
-      iconSize: p.nacht ? [16, 16] : [12, 12] });
-    L.marker([p.lat, p.lon], { icon, keyboard: false, title: name })
-      .bindPopup(`<b>${escapeHtml(name)}</b><br>${p.zeilen.map(escapeHtml).join('<br>')}`)
+  for (const h of halte(quellen)) {
+    const name = h.name || positionText(h.lat, h.lon, sprache);
+    const nacht = h.art === 'nacht';
+    const art = h.art === 'ankunft' ? wort('ort.ankunft') : nacht ? wort('ort.nacht') : h.art === 'liege' && h.liegeText ? h.liegeText : wort('ort.pause');
+    const n = nacht ? naechte(h) : 0;
+
+    const zeit = n > 1
+      ? `${datum(h.von, h.zone)} ${uhrzeit(h.von, h.zone)}–${datum(h.bis, h.zone)} ${uhrzeit(h.bis, h.zone)}`
+      : `${datum(h.von, h.zone)} ${uhrzeit(h.von, h.zone)}`;
+    const zeile = [art, zeit, h.lageText].filter(Boolean).join(' · ');
+    const icon = L.divIcon({ className: `st-ort${nacht ? ' st-ort-nacht' : ''}`, html: '<span aria-hidden="true"></span>',
+      iconSize: nacht ? [16, 16] : [12, 12] });
+    L.marker([h.lat, h.lon], { icon, keyboard: false, title: name })
+      .bindPopup(`<b>${escapeHtml(name)}</b><br>${escapeHtml(zeile)}`)
       .addTo(ebeneOrte);
   }
 }
@@ -988,7 +991,8 @@ async function zeigeWetter(pos: [number, number] | null): Promise<void> {
   }
   const jetzt = wetter ? wetterZurStunde(wetter.w, Date.now()) : null;
   kachel.hidden = !jetzt;
-  if (jetzt) kachel.innerHTML = wetterKachel(jetzt, sprache);
+
+  if (jetzt) kachel.innerHTML = wetterKachel(jetzt, sprache, !!aktuellesLive && !istUnterwegs());
 }
 
 let aktuellesLive: Live | null = null;

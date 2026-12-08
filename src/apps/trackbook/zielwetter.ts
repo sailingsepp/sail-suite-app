@@ -217,7 +217,8 @@ export function zeichneZielwetter(o: WetterOrt | null): void {
   const r = richtungKurz(s.windAus, sprache);
   const stand = [
     o.ankunft ? wort('zw.ankunft').replace('{uhr}', isoLt(ortszeit(o.ankunft, daten.offsetS))) : null,
-    wort('zw.vorhersage').replace('{uhr}', isoLt(s.zeit)),
+
+    wort(o.amLiegeplatz ? 'zw.vorhersageOffen' : 'zw.vorhersage').replace('{uhr}', isoLt(s.zeit)),
     fehlgeschlagen ? wort('zw.stand').replace('{uhr}', isoLt(ortszeit(datenMs, daten.offsetS))) : null,
   ].filter(Boolean).join(' · ');
   const h = himmelAus(s.code);

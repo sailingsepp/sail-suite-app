@@ -80,6 +80,8 @@ export interface WetterOrt {
   name: string | null;
 
   ankunft: number | null;
+
+  amLiegeplatz?: boolean;
 }
 
 export function wetterOrt(
@@ -91,7 +93,7 @@ export function wetterOrt(
   if (unterwegs && ziel) {
     return { art: 'ziel', lat: ziel.lat, lon: ziel.lon, name: ziel.name.trim().length > 1 ? ziel.name.trim() : null, ankunft: ziel.etz };
   }
-  return position ? { art: 'position', lat: position.lat, lon: position.lon, name: null, ankunft: null } : null;
+  return position ? { art: 'position', lat: position.lat, lon: position.lon, name: null, ankunft: null, amLiegeplatz: !unterwegs } : null;
 }
 
 export function richtungKurz(grad: number, sprache: 'de' | 'en'): string {

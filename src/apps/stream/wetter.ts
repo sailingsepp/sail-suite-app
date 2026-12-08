@@ -24,11 +24,11 @@ export {
 import { himmelAus, himmelText, richtungAusgeschrieben, himmelBild, windBild, bftBalken } from '@/map/wetterbild';
 
 const T = {
-  de: { titel: 'Wetter an der Yacht', vorhersage: 'Vorhersage', quelle: 'Quelle', aus: 'aus', boeen: 'Böen bis', icon: 'ICON-EU' },
-  en: { titel: 'Weather at the yacht', vorhersage: 'Forecast', quelle: 'Source', aus: 'from', boeen: 'gusts up to', icon: 'ICON-EU' },
+  de: { titel: 'Wetter an der Yacht', vorhersage: 'Vorhersage', offen: 'Vorhersage offenes Wasser', quelle: 'Quelle', aus: 'aus', boeen: 'Böen bis', icon: 'ICON-EU' },
+  en: { titel: 'Weather at the yacht', vorhersage: 'Forecast', offen: 'Forecast open water', quelle: 'Source', aus: 'from', boeen: 'gusts up to', icon: 'ICON-EU' },
 } as const;
 
-export function wetterKachel(w: WetterJetzt, sprache: Sprache): string {
+export function wetterKachel(w: WetterJetzt, sprache: Sprache, amLiegeplatz = false): string {
   const t = T[sprache];
   const h = himmelAus(w.code);
 
@@ -49,7 +49,7 @@ export function wetterKachel(w: WetterJetzt, sprache: Sprache): string {
   const zeileWind = [name.charAt(0).toUpperCase() + name.slice(1), richtung].filter(Boolean).join(' ');
   const label = [himmel, temp, `${zeileWind}, ${kn} kn (${kmh} km/h, ${bft} Bft)`, boeen, icon].filter(Boolean).join('. ');
   return `<h2>${escapeHtml(t.titel)}</h2>`
-    + `<p class="st-unter st-wetter-stand">${escapeHtml(`${t.vorhersage} · ${uhr}`)}</p>`
+    + `<p class="st-unter st-wetter-stand">${escapeHtml(`${amLiegeplatz ? t.offen : t.vorhersage} · ${uhr}`)}</p>`
     + `<div class="st-wetter" role="img" aria-label="${escapeHtml(label)}">`
     + `<div class="st-wetter-teil">${himmelBild(h, w.tag)}<div><b class="st-wetter-gross">${escapeHtml(temp)}</b>`
     + `<span>${escapeHtml(himmel)}</span></div></div>`
