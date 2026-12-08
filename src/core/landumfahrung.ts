@@ -166,9 +166,7 @@ export function geradeUeberWasser(
 ): boolean {
   if (kueste.length === 0) return true;
   if (aAnLand ?? liegtAnLand(a, kueste)) return false;
-  if (kreuzungsZahl(a, b, kueste as [Punkt, Punkt][]) !== 0) return false;
-
-  return !amFluss(a, kueste) && !amFluss(b, kueste);
+  return kreuzungsZahl(a, b, kueste as [Punkt, Punkt][]) === 0;
 }
 
 export function naechsteZelleDerFlaeche(
@@ -443,10 +441,6 @@ export interface Durchfahrt {
 
   kette?: readonly Punkt[];
 
-  fluss?: true;
-  zugang?: Punkt;
-  zugangKette?: readonly Punkt[];
-
   bereich?: Box;
 }
 
@@ -482,13 +476,16 @@ export const DURCHFAHRTEN: readonly Durchfahrt[] = [
     name: 'Brindisi, innerer Hafen', enden: [P(40.648, 17.955), P(40.6436, 17.9488)], zelleSm: 0.003,
     kette: [P(40.64513, 17.9516), P(40.64442, 17.95061), P(40.64363, 17.94883)],
   },
+
   {
 
-    name: 'Krka bis Skradin', enden: [P(43.712, 15.830), P(43.81434, 15.92042)], zelleSm: 0.003, randSm: 1.2,
-    fluss: true, zugang: P(43.748, 15.868),
+    name: 'Kanal Sv. Ante', enden: [P(43.712, 15.830), P(43.748, 15.868)], zelleSm: 0.003, randSm: 1.2,
 
-    zugangKette: [P(43.72426, 15.85903), P(43.72836, 15.87611), P(43.72836, 15.87773), P(43.72912, 15.87992),
+    kette: [P(43.72426, 15.85903), P(43.72836, 15.87611), P(43.72836, 15.87773), P(43.72912, 15.87992),
       P(43.72941, 15.88), P(43.73854, 15.87636), P(43.74801, 15.86802)],
+  },
+  {
+    name: 'Krka bis Skradin', enden: [P(43.748, 15.868), P(43.81434, 15.92042)], zelleSm: 0.01, randSm: 1.5,
     kette: [
       P(43.7627, 15.84933), P(43.7652, 15.84874), P(43.7681, 15.84724), P(43.76872, 15.84689),
       P(43.7692, 15.8461), P(43.77022, 15.84432), P(43.77357, 15.84089), P(43.77413, 15.84065),
@@ -507,48 +504,6 @@ export const DURCHFAHRTEN: readonly Durchfahrt[] = [
   },
 ];
 
-const FLUSS_NAEHE_SM = 0.3;
-
-const flussQuerungen = new WeakMap<readonly [Punkt, Punkt][], Map<string, number[]>>();
-
-function querungenEntlang(d: Durchfahrt, kueste: readonly [Punkt, Punkt][]): number[] {
-  let je = flussQuerungen.get(kueste);
-  if (!je) { je = new Map(); flussQuerungen.set(kueste, je); }
-  const da = je.get(d.name);
-  if (da) return da;
-  const k = flussKette(d);
-  const summe = [0];
-  for (let i = 1; i < k.length; i++) summe.push(summe[i - 1]! + kreuzungsZahl(k[i - 1]!, k[i]!, kueste as [Punkt, Punkt][]));
-  je.set(d.name, summe);
-  return summe;
-}
-
-function flussKette(d: Durchfahrt): Punkt[] {
-  return [d.zugang!, ...(d.kette ?? []), d.enden[1]];
-}
-
-function flussZugang(d: Durchfahrt, kueste: readonly [Punkt, Punkt][], vereinfacht: boolean): Punkt[] | null {
-  const weg = durchfahrtsWegAusKueste({ ...d, name: `${d.name}:zugang`, enden: [d.enden[0], d.zugang!] }, kueste);
-  if (weg || !vereinfacht || !d.zugangKette) return weg;
-  return [d.enden[0], ...d.zugangKette, d.zugang!];
-}
-
-export function amFluss(p: Punkt, kueste: readonly [Punkt, Punkt][]): { d: Durchfahrt; i: number } | null {
-  for (const d of DURCHFAHRTEN) {
-    if (!d.fluss) continue;
-    const k = flussKette(d);
-    let i = -1, best = FLUSS_NAEHE_SM;
-    for (let j = 1; j < k.length; j++) {
-      const x = distNM(p.lat, p.lon, k[j]!.lat, k[j]!.lon);
-      if (x <= best) { best = x; i = j; }
-    }
-    if (i < 0) continue;
-    const q = kreuzungsZahl(p, k[i]!, kueste as [Punkt, Punkt][]) + querungenEntlang(d, kueste)[i]!;
-    if (q % 2 === 1) return { d, i };
-  }
-  return null;
-}
-
 const DURCHFAHRT_RAND_SM = 0.3;
 
 const DURCHFAHRT_UMWEG_MAX = 3;
@@ -560,12 +515,6 @@ const teilwege = new WeakMap<Wassergitter, Map<string, Punkt[] | null>>();
 const durchfahrtsWege = new WeakMap<readonly [Punkt, Punkt][], Map<string, Punkt[] | null>>();
 
 export function durchfahrtsWeg(d: Durchfahrt, kueste: readonly [Punkt, Punkt][], vereinfacht = false): Punkt[] | null {
-
-  if (d.fluss) {
-    if (!vereinfacht && querungenEntlang(d, kueste).at(-1) !== 1) return null;
-    const zugang = flussZugang(d, kueste, vereinfacht);
-    return zugang ? [...zugang, ...flussKette(d).slice(1)] : null;
-  }
   const weg = durchfahrtsWegAusKueste(d, kueste);
   if (weg || !vereinfacht || !d.kette) return weg;
   return [d.enden[0], ...d.kette, d.enden[1]];
@@ -604,7 +553,7 @@ export function wegImGitter(
     return w;
   };
   for (const d of DURCHFAHRTEN) {
-    if (d.fluss || !imGitter(d.enden[0]) || !imGitter(d.enden[1])) continue;
+    if (!imGitter(d.enden[0]) || !imGitter(d.enden[1])) continue;
     for (const umgekehrt of [false, true]) {
       const e = d.enden[umgekehrt ? 1 : 0], f = d.enden[umgekehrt ? 0 : 1];
       const schranke = distNM(a.lat, a.lon, e.lat, e.lon) + distNM(e.lat, e.lon, f.lat, f.lon) + distNM(f.lat, f.lon, b.lat, b.lon);
@@ -620,37 +569,7 @@ export function wegImGitter(
       if (sm < besterSm) { bester = entferneDoppelte(weg, kueste); besterSm = sm; }
     }
   }
-  return bester ?? flussWeg(a, b, kueste, vereinfacht, (p, q) => (imGitter(p) && imGitter(q) ? teil(p, q) : null));
-}
-
-function flussWeg(
-  a: Punkt, b: Punkt, kueste: readonly [Punkt, Punkt][], vereinfacht: boolean,
-  suche: (p: Punkt, q: Punkt) => Punkt[] | null,
-): Punkt[] | null {
-  const fa = amFluss(a, kueste), fb = amFluss(b, kueste);
-  if (!fa && !fb) return null;
-  const d = (fa ?? fb)!.d;
-  if (!durchfahrtsWeg(d, kueste, vereinfacht)) return null;
-  const k = flussKette(d);
-  if (fa && fb) {
-    if (fa.d !== fb.d) return null;
-    const teil = fa.i <= fb.i ? k.slice(fa.i, fb.i + 1) : k.slice(fb.i, fa.i + 1).reverse();
-    return entferneDoppelte([a, ...teil, b], kueste);
-  }
-
-  const zumZugang = (q: Punkt): Punkt[] | null => {
-    const direkt = suche(q, k[0]!);
-    if (direkt) return direkt;
-    const zugang = flussZugang(d, kueste, vereinfacht);
-    const see = zugang ? suche(q, zugang[0]!) : null;
-    return see && zugang ? [...see, ...zugang.slice(1)] : null;
-  };
-  if (fb) {
-    const hin = zumZugang(a);
-    return hin ? entferneDoppelte([...hin, ...k.slice(1, fb.i + 1), b], kueste) : null;
-  }
-  const zurueck = zumZugang(b);
-  return zurueck ? entferneDoppelte([a, ...k.slice(1, fa!.i + 1).reverse(), ...[...zurueck].reverse()], kueste) : null;
+  return bester;
 }
 
 function wegImGitterDirekt(
@@ -888,9 +807,6 @@ export function seeweg(
   vereinfacht = false,
 ): Punkt[] | null {
   if (kueste.length === 0) return null;
-
-  const ueberFluss = flussWeg(a, b, kueste, vereinfacht, (p, q) => seeweg(p, q, kueste, randSm, zelleSm, vereinfacht));
-  if (ueberFluss) return ueberFluss;
   const g = baueWassergitter(boxUm([a, b], randSm), kueste, zelleSm, 0);
   const flaeche = wasserflaechen(g);
   const groesse = new Map<number, number>();

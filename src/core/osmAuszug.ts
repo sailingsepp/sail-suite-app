@@ -40,6 +40,10 @@ export const OSMIUM_FILTER: readonly string[] = [
   'n/seamark:landmark:category',
 
   'w/route=ferry',
+
+  'w/natural=coastline',
+  'wr/natural=water',
+  'wr/waterway=riverbank',
   'nwr/seamark:type=separation_zone,separation_line,separation_boundary,separation_lane,separation_roundabout,separation_crossing,precautionary_area',
 ];
 

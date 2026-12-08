@@ -12,6 +12,8 @@ export interface KuestenIndex {
   gebiete: [number, number, number, number][];
 
   kacheln: string[];
+
+  binnenwasser?: { anzahl: number; kontrolle: string[] };
 }
 
 export interface KuestenKachel {

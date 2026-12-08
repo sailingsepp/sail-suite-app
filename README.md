@@ -6,9 +6,9 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 6.1.0 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 6.1.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.26.1 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyagePlan** · Törnplanung | 6.1.1 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 6.1.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.26.2 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.1 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -613,12 +613,9 @@ The formulas and methods behind the suite's figures, kept current with the code.
   a frame of 150 nm around start and destination, then 300 and 450 nm (cells
   grow to stay under 1.5 million); a port behind a narrow entrance that the
   coarse grid closes is connected through a 0.04 nm
-  grid within 6 nm, out to the nearest point with access to open water. A river that the OSM coastline closes off
-  is a river gate: from open water through the coast
-  data to a point before the closing line, then along the OSM river centre
-  line. A place lies on the river when the way from it to the nearest chain
-  point and down the chain crosses an odd number of coastlines; places on the
-  river get no straight legs.
+  grid within 6 nm, out to the nearest point with access to open water. Rivers, lakes and lagoons connected to the sea are
+  part of the coastline tiles and count as water; their narrow stretches are
+  passages like any other narrow channel.
 - **Alternative route** (CourseCast): arcs beside the route, offset
   perpendicular to the local course by d·sin(πf) over the middle 70 % of the
   distance (f = 0…1 along it), three offsets per side (8, 15 and 25 % of the
