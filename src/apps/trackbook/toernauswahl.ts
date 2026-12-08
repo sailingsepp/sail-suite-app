@@ -405,8 +405,10 @@ export async function initToernAuswahl(melde: (t: Toern | null) => void): Promis
 
   const vorhanden = await aktuellerToern();
 
-  if (!vorhanden) oeffneToernFenster();
-  else {
+  if (!vorhanden) {
+    melde(null);
+    void ladeUndZeigeAktiv();
+  } else {
 
     melde(vorhanden);
 

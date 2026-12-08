@@ -757,7 +757,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="trackbook" title="Version 6.25.1">v6.25.1</span>
+          <span class="app-version" data-app="trackbook" title="Version 6.25.2">v6.25.2</span>
         </span>
       </a>
     </li>
@@ -2649,6 +2649,10 @@
       crypto.getRandomValues(nonceBytes);
       var nonce = bytesZuBase64Url(nonceBytes);
       document.cookie = 'google_nonce=' + nonce + '; Domain=sail-suite.app; Path=/; Max-Age=300; SameSite=Lax; Secure';
+
+      document.cookie = location.hostname.indexOf('dev.') === 0
+        ? 'google_umgebung=dev; Domain=sail-suite.app; Path=/; Max-Age=300; SameSite=Lax; Secure'
+        : 'google_umgebung=; Domain=sail-suite.app; Path=/; Max-Age=0; SameSite=Lax; Secure';
       var nextB64 = bytesZuBase64Url(new TextEncoder().encode(ziel));
       var state = nonce + '.' + nextB64;
       var url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
