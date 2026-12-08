@@ -18,6 +18,7 @@ import { initModal, type ModalHandle } from '@/shell/modal';
 import { initUnterschrift, unterschriftLesen, leereUnterschrift } from './unterschrift';
 import { STRINGS } from './strings';
 import { funktionSchluessel } from '@/core/crewFunktion';
+import { toernAmServerVorbei } from '@/core/toernbilanz';
 
 const $ = (id: string) => document.getElementById(id);
 
@@ -104,6 +105,13 @@ async function pruefeNochAktiv(vorhanden: Toern, token: string): Promise<boolean
   if (abfrage.toern?.id === vorhanden.id) return true;
   const laufend = await laufendeFahrt();
   if (laufend && laufend.toern === vorhanden.id) {
+
+    const amServer = await holeServerToern(token, vorhanden.id);
+    if (amServer && toernAmServerVorbei(amServer)) {
+      await beendeToern(vorhanden.id);
+      location.reload();
+      return false;
+    }
 
     const neu = abfrage.toern;
     if (!neu) return true;

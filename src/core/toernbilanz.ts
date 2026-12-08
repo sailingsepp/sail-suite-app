@@ -310,11 +310,15 @@ export function bisNachStopp(von: string | null, bisAlt: string | null, stoppTag
   return bisAlt === stoppTag ? null : stoppTag;
 }
 
+export function toernAmServerVorbei(t: { beendet?: string | null; archiviert_am?: string | null; status?: string | null }): boolean {
+  return Boolean(t.beendet || t.archiviert_am || t.status === 'beendet');
+}
+
 export function toernAbgeschlossen(
   t: { beendet?: string | null; archiviert_am?: string | null; bis?: string | null; status?: string | null },
   jetzt: Date = new Date(),
 ): boolean {
-  if (t.beendet || t.archiviert_am || t.status === 'beendet') return true;
+  if (toernAmServerVorbei(t)) return true;
   if (!t.bis) return false;
   const heute = `${jetzt.getFullYear()}-${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}`;
   return t.bis < heute;
