@@ -5,6 +5,8 @@ import './vollbild.css';
 
 import L from 'leaflet';
 import { seekarteAuf } from '@/map/seekarte';
+import { luftbildAuf } from '@/map/luftbild';
+import { kartenStilWahl, kartenwahlAuf } from '@/map/kartenwahl';
 import { seekartenNamen } from '@/map/seekartenNamen';
 import { einFingerScrollt } from '@/map/einFinger';
 import { addVtgEbene } from '@/map/vtg';
@@ -77,7 +79,11 @@ if (karte) {
 
   einFingerScrollt(karte);
 
-  seekartenNamen(karte, seekarteAuf(karte), { netz: () => navigator.onLine });
+  const kartenwahl = kartenStilWahl('sail-suite:vp-kartenstil');
+  const seekarte = seekarteAuf(karte, () => navigator.onLine, undefined, kartenwahl.stil);
+  kartenwahl.beiWechsel(() => seekarte.neuZeichnen());
+  seekartenNamen(karte, seekarte, { netz: () => navigator.onLine });
+  kartenwahlAuf(karte, kartenwahl, luftbildAuf(karte, { speicher: 'sail-suite:vp-luftbild', nennungsFeld: true }), 'vp-kartenwahl');
 
   addLocationSearch(karte, [
     { text: () => wort('suche.alsStart'), aus: () => !rahmenAenderbar(), tun: (h) => void setzeHafen('start', h) },

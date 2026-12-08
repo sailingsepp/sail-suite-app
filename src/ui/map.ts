@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import { escapeHtml } from '@/core/html';
-import { luftbildAuf, luftbildKnopf } from '@/map/luftbild';
+import { luftbildAuf } from '@/map/luftbild';
+import { kartenStilWahl, kartenwahlAuf } from '@/map/kartenwahl';
 import { radarAuf, radarKnopf } from '@/map/radar';
 import { seekarteAuf } from '@/map/seekarte';
 import { seekartenNamen } from '@/map/seekartenNamen';
@@ -161,7 +162,9 @@ export class RouteMap {
     this.kritischLayer = L.layerGroup().addTo(this.map);
     this.nachtLayer = L.layerGroup().addTo(this.map);
 
-    const seekarte = seekarteAuf(this.map);
+    const kartenwahl = kartenStilWahl('sail-suite:cc-kartenstil');
+    const seekarte = seekarteAuf(this.map, () => navigator.onLine, undefined, kartenwahl.stil);
+    kartenwahl.beiWechsel(() => seekarte.neuZeichnen());
     seekartenNamen(this.map, seekarte, { netz: () => navigator.onLine });
 
     if (!this.map.getPane('ccSeezeichen')) this.map.createPane('ccSeezeichen').style.zIndex = '250';
@@ -170,14 +173,8 @@ export class RouteMap {
     }).addTo(this.map);
 
     const luftbild = luftbildAuf(this.map, { speicher: 'sail-suite:cc-luftbild', nennungsFeld: true });
-    const Knopf = L.Control.extend({
-      onAdd: () => {
-        const k = luftbildKnopf(luftbild, 'cc-luftbild-knopf');
-        L.DomEvent.disableClickPropagation(k);
-        return k;
-      },
-    });
-    new Knopf({ position: 'topright' }).addTo(this.map);
+
+    kartenwahlAuf(this.map, kartenwahl, luftbild, 'cc-luftbild-knopf');
 
     const radar = radarAuf(this.map, { pane: 'ccRadar', zIndex: 230, speicher: 'sail-suite:cc-radar', feld: true });
     const RadarKnopf = L.Control.extend({

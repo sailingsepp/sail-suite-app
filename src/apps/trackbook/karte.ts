@@ -13,6 +13,7 @@ import { macheDrehbar, type Drehung } from '@/map/drehung';
 import { aktuelleSprache, aufSprachwechsel } from '@/shell/sprache';
 import { STRINGS } from './strings';
 import { seekarteAuf, type KartenStil, type Seekarte } from '@/map/seekarte';
+import { kartenStilAus } from '@/map/kartenwahl';
 import { bereiteZellen, kartenIndexJetzt } from '@/data/landKacheln';
 import { einFingerScrollt } from '@/map/einFinger';
 import { vorauslinie, landquerung, VORAUS_MIN } from '@/core/vorauslinie';
@@ -389,10 +390,7 @@ let stil: KartenStil | null = null;
 export function kartenStil(): KartenStil {
   if (!stil) {
 
-    try {
-      const g = localStorage.getItem(STIL_KEY);
-      stil = g === 'basis' || g === 'topo2' ? g : 'topo1';
-    } catch { stil = 'topo1'; }
+    try { stil = kartenStilAus(localStorage.getItem(STIL_KEY)); } catch { stil = 'topo1'; }
   }
   return stil;
 }

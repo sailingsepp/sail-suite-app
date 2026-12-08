@@ -432,7 +432,7 @@ details.vp-woche-warum p { margin: .3rem 0 0; }
 .vp-wunschliste select option { background: var(--panel-2); color: var(--text); }
 .vp-planung-raster { align-items: end; }
 
-[data-theme="nacht"] .vp-karte .leaflet-map-pane > .leaflet-pane:not(.leaflet-seekarte-pane):not(.leaflet-seekartenNamen-pane) {
+[data-theme="nacht"] .vp-karte .leaflet-map-pane > .leaflet-pane:not(.leaflet-seekarte-pane):not(.leaflet-seekartenNamen-pane):not(.leaflet-luftbild-pane) {
   filter: grayscale(1) invert(1) sepia(1) hue-rotate(-50deg) saturate(6) brightness(.6) contrast(1.1);
 }
 [data-theme="nacht"] .vp-karte .leaflet-control-zoom a { background: var(--panel-2); color: var(--text); border-color: var(--line); }
@@ -451,3 +451,5 @@ footer { padding: 16px 16px 4px; }
 .vp-anspruch-toern b { color: var(--text); }
 
 #vp-planung [data-nur-woche][hidden] { display: none; }
+
+.vp-karte .leaflet-control-attribution.luftbild-nennung { max-width: 45%; line-height: 1.35; padding: 1px 5px; border-radius: 4px; }

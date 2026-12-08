@@ -1,0 +1,26 @@
+.kartenwahl { position: relative; }
+.kartenwahl-knopf {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+  border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+}
+.kartenwahl-knopf .icon { width: 22px; height: 22px; }
+.kartenwahl-knopf[aria-expanded="true"] { border-color: var(--amber); color: var(--amber); }
+.kartenwahl-knopf:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.kartenwahl-liste {
+  position: absolute; top: 0; right: 52px; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  z-index: 1000; min-width: 0; width: max-content; max-width: min(260px, calc(100vw - 90px));
+}
+.kartenwahl-liste[hidden] { display: none; }
+.kartenwahl-eintrag {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 8px; text-align: left;
+  font-family: inherit; font-size: 14px; line-height: 1.25; white-space: normal; background: transparent; color: var(--text);
+  border: 1px solid transparent; cursor: pointer;
+}
+.kartenwahl-eintrag .icon { width: 20px; height: 20px; flex: none; }
+.kartenwahl-eintrag:hover { background: var(--panel-2); }
+.kartenwahl-eintrag.an { border-color: var(--amber); color: var(--amber); }
+.kartenwahl-eintrag[data-stand="laedt"] { color: var(--muted); }
+.kartenwahl-eintrag[data-stand="fehlt"] span { text-decoration: line-through; color: var(--muted); }
+.kartenwahl-eintrag:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
