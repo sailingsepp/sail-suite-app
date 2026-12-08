@@ -1,4 +1,5 @@
 import { aktuelleSprache, aufSprachwechsel } from '@/shell/sprache';
+import { ankunftNachSchnitt } from '@/core/toernSchnitt';
 import { icon, type IconName } from '@/shell/icons';
 import { initModal } from '@/shell/modal';
 import { kursGrad, kursRw, nf, rwZeichen, uhrLtVon, hhmmInZone } from '@/core/time';
@@ -68,6 +69,8 @@ export interface NavAnbindung {
 
   schnittSeit(ms: number): number | null;
 
+  toernSchnitt(): number | null;
+
   tiefgangM(): number | null;
 
   etappen(): Promise<{ wegpunkte: Punkt[]; vonName: string | null; nachName: string | null } | 'offline' | 'keine' | 'ohneToern'>;
@@ -89,8 +92,8 @@ const WERKZEUGE: { w: Werkzeug; icon: IconName }[] = [
 const werkzeugListe = () => (einBildschirm()
   ? [{ w: 'log' as Werkzeug, icon: 'buch' as IconName }, ...WERKZEUGE.filter((x) => x.w !== 'anker')] : WERKZEUGE);
 
-export type KachelWert = 'SOG' | 'COG' | 'HDG' | 'VOR' | 'SET' | 'DFT' | 'BRG' | 'DTW' | 'ETA' | 'TTG' | 'XTE' | 'VMG' | 'DTZ' | 'ETZ' | 'ETR' | 'AVG' | 'SOT' | 'LT' | 'UTC';
-const ALLE_KACHELN: KachelWert[] = ['SOG', 'COG', 'HDG', 'VOR', 'SET', 'DFT', 'BRG', 'DTW', 'ETA', 'TTG', 'XTE', 'VMG', 'DTZ', 'ETZ', 'ETR', 'AVG', 'SOT', 'LT', 'UTC'];
+export type KachelWert = 'SOG' | 'COG' | 'HDG' | 'VOR' | 'SET' | 'DFT' | 'BRG' | 'DTW' | 'ETA' | 'TTG' | 'XTE' | 'VMG' | 'DTZ' | 'ETZ' | 'ETM' | 'ETR' | 'AVG' | 'SOT' | 'LT' | 'UTC';
+const ALLE_KACHELN: KachelWert[] = ['SOG', 'COG', 'HDG', 'VOR', 'SET', 'DFT', 'BRG', 'DTW', 'ETA', 'TTG', 'XTE', 'VMG', 'DTZ', 'ETZ', 'ETM', 'ETR', 'AVG', 'SOT', 'LT', 'UTC'];
 
 const MODELL_KACHELN: ReadonlySet<KachelWert> = new Set(['HDG', 'VOR', 'SET', 'DFT']);
 
@@ -128,6 +131,15 @@ const wort = (k: string): string => STRINGS[sprache()][k] ?? k;
 const smEinheit = () => (sprache() === 'de' ? 'sm' : 'NM');
 const uhr = (t: number) => uhrLtVon(t);
 const hm = (s: number) => { const m = Math.round(s / 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+
+function fahrzeitText(sm: number): string {
+  return planung.fahrt > 0 && sm > 0 ? `${hm((sm / planung.fahrt) * 3600)} h` : '';
+}
+
+function mitFahrzeit(text: string, sm: number): string {
+  const h = fahrzeitText(sm);
+  return h ? text.replace('{h}', h) : text.replace(' · {h}', '').replace('{h}', '');
+}
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const breit = () => matchMedia('(min-width: 900px)').matches;
 
@@ -288,6 +300,11 @@ function kachelWert(k: KachelWert): { v: string; e: string; band?: { kurz: strin
     case 'VMG': return { v: sm(w?.vmg), e: 'kn' };
     case 'DTZ': return { v: sm(w?.dtz), e: smEinheit() };
     case 'ETZ': return { v: w?.etz == null ? '–' : hhmmInZone(w.etz), e: w?.etz == null ? '' : 'LT', band: w?.etz == null ? null : spanne(w.etz, band.ziel) };
+
+    case 'ETM': {
+      const t = ankunftNachSchnitt(w?.dtz, an.toernSchnitt(), Date.now());
+      return { v: t == null ? '–' : hhmmInZone(t), e: t == null ? '' : 'LT' };
+    }
     case 'ETR': return { v: w?.ttzS == null ? '–' : hm(w.ttzS), e: 'h' };
     case 'LT': return { v: hhmmInZone(Date.now()), e: 'LT' };
     case 'UTC': return { v: hhmmInZone(Date.now(), 'UTC'), e: 'UTC' };
@@ -1555,7 +1572,10 @@ function starteRoute(punkte: NavWegpunkt[], quelle: RoutenQuelle): void {
       .replace('{n}', String(punkte.length - 1)),
   });
   sage(routeGestartet(ziel.name, routenLaengeSm(punkte), quelle === 'gehezu'));
-  toast(lief ? wort(quelle === 'gehezu' ? 'nav.toastGehezu' : 'nav.toastAktiv').replace('{sm}', nf(routenLaengeSm(punkte), 1, sprache())) : wort('nav.toastOhneLog'));
+  const laenge = routenLaengeSm(punkte);
+  toast(lief
+    ? mitFahrzeit(wort(quelle === 'gehezu' ? 'nav.toastGehezu' : 'nav.toastAktiv').replace('{sm}', nf(laenge, 1, sprache())), laenge)
+    : wort('nav.toastOhneLog'));
   schliesseWerkzeug();
   zeichneAlles();
   zeigePunkte(punkte);
@@ -1647,18 +1667,21 @@ function geheZuGetippt(p: Punkt, name?: string): void {
       t: Date.now(), art: 'navigation', lat: boot.lat, lon: boot.lon,
       text: wort('nav.logGehezuUmfahren').replace('{sm}', sm).replace('{n}', String(wegpunkte.length - 1)),
     });
-    toast(wort('nav.toastGehezuUmfahren').replace('{sm}', sm));
+    toast(mitFahrzeit(wort('nav.toastGehezuUmfahren').replace('{sm}', sm), routenLaengeSm(wegpunkte)));
     zeichneAlles();
   }).catch(() => {});
 }
 
-function messText(a: Punkt, b: Punkt): string {
+function messText(a: Punkt, b: Punkt, mitZeit = false): string {
   const m = messe(a, b);
-  return `${kursRw(m.kurs, sprache())} · ${nf(m.sm, 2, sprache())} ${smEinheit()}`;
+  const h = mitZeit ? fahrzeitText(m.sm) : '';
+  return `${kursRw(m.kurs, sprache())} · ${nf(m.sm, 2, sprache())} ${smEinheit()}${h ? ` · ${h}` : ''}`;
 }
 
 function messSumme(kette: readonly Punkt[]): string {
-  return `Σ ${nf(messeKette(kette).summeSm, 2, sprache())} ${smEinheit()}`;
+  const summe = messeKette(kette).summeSm;
+  const h = fahrzeitText(summe);
+  return `Σ ${nf(summe, 2, sprache())} ${smEinheit()}${h ? ` · ${h}` : ''}`;
 }
 
 function messKette(): Punkt[] {
@@ -1668,12 +1691,12 @@ function messKette(): Punkt[] {
 
 function messWert(kette: readonly Punkt[]): string {
   if (kette.length < 2) return '–';
-  return kette.length === 2 ? messText(kette[0]!, kette[1]!) : messSumme(kette);
+  return kette.length === 2 ? messText(kette[0]!, kette[1]!, true) : messSumme(kette);
 }
 
 const messZiehen = {
   get ersterFest() { return messAbBoot && !!messBoot(); },
-  text: messText,
+  text: (a: Punkt, b: Punkt) => messText(a, b),
   summe: messSumme,
   beginn: messMerken,
   gezogen(i: number, p: Punkt, fertig: boolean) {

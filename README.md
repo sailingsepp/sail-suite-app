@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 5.6.4 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 5.12.4 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.21.4 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.24.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 5.2.11 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -342,7 +342,9 @@ never in the middle of a passage still under way.
   language
 - **Anchor watch** with drift alarm and an optional email to an emergency
   contact if nobody is aboard
-- **Preload the chart area** before leaving harbour, so the map still works
+- **Preload the chart area** before leaving harbour, rectangle by rectangle on
+  the map (each as large as one run may load, edges kept within 20 km of the
+  coast, the next one placed alongside), so the map still works
   with no signal at sea; an optional depth layer shows other sailors'
   echo-sounder tracks, for looking at only
 - **Import a track from a chartplotter** (GPX/NMEA) and merge it with the
@@ -371,7 +373,7 @@ never in the middle of a passage still under way.
 - **Backup navigation** on the same screen and
   map as the log (instruments at the top, the chart in the middle, a drawer
   with three stages at the bottom; no separate log view): six
-  selectable tiles (SOG, COG, HDG, VOR, SET, DFT, BRG, DTW, ETA, TTG, XTE, VMG, DTZ, ETZ, ETR, AVG,
+  selectable tiles (SOG, COG, HDG, VOR, SET, DFT, BRG, DTW, ETA, TTG, XTE, VMG, DTZ, ETZ, ETM, ETR, AVG,
   distance logged, local time, UTC; tiles of the next waypoint name it), next waypoint and cross-track bar, and the tools **log** (entry,
   photo, propulsion, ships nearby, wind and sea observed, watch handover as a
   tree at the toolbar); **route** A → B computed around land and charted OpenSeaMap
@@ -1240,7 +1242,8 @@ The formulas and methods behind the suite's figures, kept current with the code.
   ETA = now + TTG from the SOG averaged over 90 s; DTZ = DTW + the remaining
   legs; ETR = DTZ / SOG with the same SOG, ETZ = now + ETR. Below 0.3 kn the boat counts as stationary (no times, no VMG).
   AVG = distance over ground / sailing time since the route was started, from the track as evaluated for the log
-  (outliers dropped, gaps and pauses not counted), shown from 5 min sailing time.
+  (outliers dropped, gaps and pauses not counted), shown from 5 min sailing time. ETM = now + DTZ / v̄,
+  v̄ = Σ distance / Σ sailing time of all passages of the voyage (track as for the log), from 2 h sailing time.
 - **Approach to a waypoint (SailPilot)**: time until the waypoint counts as
   reached, at constant COG and SOG: for each passing line (perpendicular to
   the incoming leg, bisector to the outgoing leg) with unit normal n and boat

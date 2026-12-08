@@ -87,12 +87,14 @@ import { initNetz, aufNetzwechsel, istOnline } from './netz';
 import { initLivestream, liveBeiZustand, meldeStopp } from './livestream';
 import { initBisDatum, merkeBisAusStopp, sendeBisDatum } from './bisDatum';
 import { initTankstopp, sucheTankstelle, merkeTankstelle, nachWeiterfahren, beobachteUnterwegs } from './tankstopp';
-import { ladeRevierVor, vorladePlan, kachelZahl, brichVorladenAb, MAX_KACHELN } from './vorladen';
+import { ladeRevierVor, vorladePlan, kachelZahl, MAX_KACHELN } from './vorladen';
+import { initRevierWerkzeug, oeffneRevierWerkzeug } from './revierWerkzeug';
 import {
   laufendeFahrt, alleFahrten, alleToerne, ladeFixe, ladeEintraege,
   aktuellerToern, fahrtenZuToern,
 } from '@/data/logdb';
 import { werteSpurAus, lueckenAmSelbenOrt, schnittSeit, type Luecke } from '@/core/spur';
+import { toernSchnittKn, type FahrtTeil } from '@/core/toernSchnitt';
 import { initNavigation, navTakt, navStopp, merkeRegion, zielDerRoute } from './navigation';
 import { ladeNavDatenVor } from '@/data/navroute';
 import { ladeLandImGebiet } from '@/data/landKacheln';
@@ -624,6 +626,32 @@ function schnittSeitGemerkt(ms: number): number | null {
   return kn;
 }
 
+const schnittTeile = { fuer: null as string | null, teile: [] as FahrtTeil[], laedt: false };
+async function ladeSchnittTeile(schluessel: string, toern: string, laufend: string | null): Promise<void> {
+  schnittTeile.laedt = true;
+  try {
+    const fertig = (await fahrtenZuToern(toern)).filter((f) => f.id !== laufend && f.beendet != null);
+    const teile: FahrtTeil[] = [];
+    for (const f of fertig) {
+      const a = werteSpurAus(await ladeFixe(f.id), {}, f.manuellePausen ?? []);
+      teile.push({ nm: a.streckeNM, fahrzeitS: a.fahrzeitS });
+    }
+    schnittTeile.teile = teile;
+    schnittTeile.fuer = schluessel;
+  } catch {  } finally {
+    schnittTeile.laedt = false;
+  }
+}
+function toernSchnittJetzt(): number | null {
+  const z = aktuellerZustand();
+  const toern = z.fahrt?.toern ?? null;
+  const schluessel = toern ? `${toern}:${z.fahrt?.id ?? ''}` : null;
+  if (toern && schluessel !== schnittTeile.fuer && !schnittTeile.laedt) void ladeSchnittTeile(schluessel!, toern, z.fahrt?.id ?? null);
+  const fertig = toern && schluessel === schnittTeile.fuer ? schnittTeile.teile : [];
+  const jetzt = z.fahrt && z.abgelegt ? [{ nm: z.streckeNM, fahrzeitS: z.fahrzeitS }] : [];
+  return toernSchnittKn([...fertig, ...jetzt]);
+}
+
 function bekanntePosition(): { lat: number; lon: number } | null {
   const z = aktuellerZustand();
   if (z.position) return { lat: z.position.lat, lon: z.position.lon };
@@ -1142,6 +1170,7 @@ document.documentElement.classList.add('ein-an');
 initNavigation({
   position: bekanntePosition,
   schnittSeit: schnittSeitGemerkt,
+  toernSchnitt: toernSchnittJetzt,
   tiefgangM: () => laufenderToern?.schiff.tiefgangM ?? null,
   async etappen() {
     const toernId = laufenderToern && !laufenderToern.beendet ? laufenderToern.id : null;
@@ -1315,25 +1344,27 @@ async function vorladenAusschnitt(fortschritt: (text: string) => void): Promise<
   return true;
 }
 
-$('btn-vorladen')?.addEventListener('click', () => {
-  void (async () => {
-    const zeile = $('tb-vorladen') as HTMLElement | null;
-    if (!zeile) return;
-    const text = document.createElement('span');
-    const abbruch = document.createElement('button');
-    abbruch.type = 'button';
-    abbruch.className = 'btn';
-    abbruch.textContent = wort('vorladen.abbrechen');
-    abbruch.addEventListener('click', () => brichVorladenAb());
+async function ladeRechteckVor(r: { sued: number; west: number; nord: number; ost: number }, melde: (anteil: number) => void): Promise<{ geladen: number; fehlgeschlagen: number } | null> {
+  if (!istOnline() || kachelZahl(r) > MAX_KACHELN) return null;
+  const plan = await vorladePlan(r);
+  const f = await ladeRevierVor(plan.neu, (p) => melde(p.gesamt > 0 ? (p.geladen + p.fehlgeschlagen) / p.gesamt * 0.8 : 0.8));
+  melde(0.8);
+  const box = { swLat: r.sued, swLon: r.west, neLat: r.nord, neLon: r.ost };
+  await Promise.all([
+    ladeLandImGebiet(box, true).catch(() => false),
+    ladeHoehenImGebiet(box, true).catch(() => false),
+    ladeSeekartenObjekte(box, true).catch(() => false),
+  ]);
+  melde(0.9);
+  await ladeNavDatenVor(box);
+  melde(1);
+  merkeRegion(r);
+  return { geladen: f.geladen, fehlgeschlagen: f.fehlgeschlagen };
+}
 
-    const geladen = await vorladenAusschnitt((t) => {
-      if (zeile.hidden) { zeile.replaceChildren(text, abbruch); zeile.hidden = false; }
-      text.textContent = t;
-    });
-    abbruch.remove();
-    if (geladen) setTimeout(() => { zeile.hidden = true; }, 20_000);
-  })();
-});
+initRevierWerkzeug({ position: bekanntePosition, ladeVor: ladeRechteckVor });
+
+$('btn-vorladen')?.addEventListener('click', () => { void oeffneRevierWerkzeug(); });
 
 ladebildWeg();
 

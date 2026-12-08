@@ -205,7 +205,7 @@ body.trackbook {
 
 #tb-anker-weiterleitung-ergebnis { flex-basis: 100%; margin: 0; }
 
-[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-pane:not(.leaflet-tbSchiff-pane):not(.leaflet-tbVoraus-pane):not(.leaflet-tbRoute-pane):not(.leaflet-tbNamen-pane):not(.leaflet-tbWetter-pane):not(.leaflet-tbSeezeichen-pane):not(.leaflet-tbFeuer-pane):not(.leaflet-seekarte-pane):not(.leaflet-seekartenNamen-pane):not(.leaflet-verkehrswege-pane):not(.leaflet-luftbild-pane):not(.leaflet-tbRadar-pane):not(.leaflet-tbMessText-pane),
+[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-pane:not(.leaflet-tbSchiff-pane):not(.leaflet-tbVoraus-pane):not(.leaflet-tbRoute-pane):not(.leaflet-tbNamen-pane):not(.leaflet-tbWetter-pane):not(.leaflet-tbSeezeichen-pane):not(.leaflet-tbFeuer-pane):not(.leaflet-seekarte-pane):not(.leaflet-seekartenNamen-pane):not(.leaflet-verkehrswege-pane):not(.leaflet-luftbild-pane):not(.leaflet-tbRadar-pane):not(.leaflet-tbMessText-pane):not(.leaflet-tbRevier-pane),
 html:not(.nav-an)[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-tbSeezeichen-pane {
   filter: grayscale(1) invert(1) sepia(1) hue-rotate(-50deg) saturate(6) brightness(.6) contrast(1.1);
 }
@@ -1351,6 +1351,8 @@ button.tb-nav-chip:disabled { opacity: .45; cursor: default; }
   font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1.3; text-align: left; white-space: nowrap;
 
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+
+  touch-action: pan-y; -webkit-user-select: none; user-select: none;
 }
 .tb-laufband[hidden] { display: none; }
 
@@ -2094,3 +2096,37 @@ html.ein-an.nav-an[data-eb-stufe="3"] .tb-kopf-griff { visibility: hidden; }
 @media (min-width: 900px) {
   .tb-nav-panel-mess .tb-nav-mess-sub { display: block; }
 }
+
+.tb-revier-rechteck { stroke: #1F6FAE; stroke-width: 2px; fill: #4F97D6; fill-opacity: .35; cursor: move; }
+.tb-revier-rechteck.laedt { fill-opacity: .25; cursor: default; }
+.tb-revier-rechteck.fertig { stroke: #217A45; fill: #2E9E5B; fill-opacity: .28; }
+[data-theme="nacht"] .tb-revier-rechteck { stroke: #C4442C; fill: #7A1F12; fill-opacity: .4; }
+[data-theme="nacht"] .tb-revier-rechteck.fertig { stroke: #FF8A70; fill: #3A1009; fill-opacity: .55; }
+.tb-revier-ecke span {
+  display: block; width: 18px; height: 18px; margin: 13px; border-radius: 4px;
+  background: #fff; border: 2px solid #1F6FAE; box-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+[data-theme="nacht"] .tb-revier-ecke span { background: #000; border-color: #C4442C; }
+.tb-revier-mitte { display: flex; align-items: center; justify-content: center; }
+.tb-revier-knopf {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border-radius: 22px;
+  background: #1F6FAE; color: #fff; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.35); white-space: nowrap;
+}
+.tb-revier-knopf small { font-size: 12px; font-weight: 600; }
+.tb-revier-knopf:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+[data-theme="nacht"] .tb-revier-knopf { background: #000; color: var(--text); box-shadow: 0 0 0 2px #C4442C; }
+.tb-revier-balken { width: 120px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.85); border: 1px solid #1F6FAE; overflow: hidden; }
+.tb-revier-balken span { display: block; height: 100%; background: #1F6FAE; transition: width .3s linear; }
+[data-theme="nacht"] .tb-revier-balken { background: #000; border-color: #C4442C; }
+[data-theme="nacht"] .tb-revier-balken span { background: #C4442C; }
+@media (prefers-reduced-motion: reduce) { .tb-revier-balken span { transition: none; } }
+.tb-revier-leiste {
+  position: absolute; z-index: 1000; left: 50%; top: 12px; transform: translateX(-50%); white-space: nowrap;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 6px 8px 6px 14px; border-radius: 12px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  font-size: 14px; font-weight: 600;
+}
+.tb-revier-leiste .btn { min-height: 40px; }
+
+@media (max-width: 899px) { .tb-revier-leiste { top: 76px; left: auto; right: 10px; transform: none; } }

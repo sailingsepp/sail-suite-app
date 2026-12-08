@@ -12,6 +12,7 @@ import { sage } from './ansage';
 import { warnungText } from '@/core/ansagen';
 import { aktuellerZustand } from './aufzeichnung';
 import { SCHLUESSEL } from '@/shell/speicherschluessel';
+import { zeitNachWischen } from '@/core/laufbandWischen';
 
 const ABRUF_MS = 10 * 60_000;
 const FEHLER_RUHE_MS = 2 * 60_000;
@@ -72,6 +73,68 @@ const $ = (id: string) => document.getElementById(id);
 const wort = (schluessel: string): string => STRINGS[aktuelleSprache()][schluessel] ?? schluessel;
 const ruhig = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+const WISCH_AB_PX = 8;
+
+export const STEHT_NACH_WISCHEN_MS = 15_000;
+let weiterNach: ReturnType<typeof setTimeout> | null = null;
+let gewischt = false;
+
+function spurAnimation(): Animation | null {
+  const spur = document.querySelector<HTMLElement>('.tb-laufband-spur');
+  return spur?.getAnimations?.()[0] ?? null;
+}
+
+function setzeAngehalten(band: HTMLElement, an: boolean): void {
+  band.setAttribute('aria-pressed', String(an));
+  const a = spurAnimation();
+  if (a) { if (an) a.pause(); else a.play(); } else band.classList.toggle('pausiert', an);
+}
+
+function weiterlaufen(band: HTMLElement): void {
+  if (weiterNach) clearTimeout(weiterNach);
+  weiterNach = null;
+  setzeAngehalten(band, false);
+}
+
+function initWischen(band: HTMLElement): void {
+  let start: { x: number; zeit: number; dauer: number; halbe: number } | null = null;
+  band.addEventListener('pointerdown', (e) => {
+    if ((e.target as Element).closest('#tb-laufband-fest')) return;
+    gewischt = false;
+    const a = ruhig() ? null : spurAnimation();
+    const spur = document.querySelector<HTMLElement>('.tb-laufband-spur');
+    const dauer = Number(a?.effect?.getComputedTiming().duration ?? 0);
+    start = { x: e.clientX, zeit: Number(a?.currentTime ?? 0), dauer: Number.isFinite(dauer) ? dauer : 0, halbe: (spur?.scrollWidth ?? 0) / 2 };
+  });
+  band.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    if (!gewischt) {
+      if (Math.abs(dx) < WISCH_AB_PX) return;
+      gewischt = true;
+      try { band.setPointerCapture(e.pointerId); } catch {  }
+      if (weiterNach) { clearTimeout(weiterNach); weiterNach = null; }
+    }
+    if (ruhig()) return;
+    const a = spurAnimation();
+    if (!a) return;
+    a.pause();
+    band.setAttribute('aria-pressed', 'true');
+    a.currentTime = zeitNachWischen(start.zeit, dx, start.halbe, start.dauer);
+  });
+  const ende = (e: PointerEvent) => {
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    start = null;
+    if (!gewischt) return;
+    if (ruhig()) { einzeln += dx < 0 ? 1 : -1; zeichne(true); return; }
+    if (weiterNach) clearTimeout(weiterNach);
+    weiterNach = setTimeout(() => weiterlaufen(band), STEHT_NACH_WISCHEN_MS);
+  };
+  band.addEventListener('pointerup', ende);
+  band.addEventListener('pointercancel', ende);
+}
+
 export function laufbandAn(): boolean {
   try { return localStorage.getItem(SCHLUESSEL.laufbandAus) !== '1'; } catch { return true; }
 }
@@ -92,11 +155,14 @@ export function initStationen(lage: () => Lage | null): void {
   band?.addEventListener('click', (e) => {
 
     if ((e.target as Element).closest('#tb-laufband-fest')) { oeffneSeewetter(); return; }
+
+    if (gewischt) { gewischt = false; return; }
     if (ruhig()) { einzeln++; zeichne(true); return; }
-    const an = band.getAttribute('aria-pressed') !== 'true';
-    band.setAttribute('aria-pressed', String(an));
-    band.classList.toggle('pausiert', an);
+
+    if (weiterNach) { weiterlaufen(band); return; }
+    setzeAngehalten(band, band.getAttribute('aria-pressed') !== 'true');
   });
+  if (band) initWischen(band);
   aufSprachwechsel(() => zeichne(true));
 
   document.querySelector('.tb-laufband-spur')?.addEventListener('animationiteration', () => {
@@ -225,7 +291,8 @@ function zeichne(sofort: boolean): void {
   if (band.getAttribute('aria-label') !== label) band.setAttribute('aria-label', label);
   if (ruhig()) {
     band.classList.add('ruhig');
-    const i = einzeln % (eintraege.length + 1);
+    const n = eintraege.length + 1;
+    const i = ((einzeln % n) + n) % n;
     if (i < teile.length) setzeTeile(text, [teile[i]!], ''); else text.textContent = quellen;
     kopie.textContent = '';
   } else {
