@@ -388,7 +388,11 @@ const STIL_KEY = 'sail-suite:nav-kartenstil';
 let stil: KartenStil | null = null;
 export function kartenStil(): KartenStil {
   if (!stil) {
-    try { stil = localStorage.getItem(STIL_KEY) === 'basis' ? 'basis' : 'topo'; } catch { stil = 'topo'; }
+
+    try {
+      const g = localStorage.getItem(STIL_KEY);
+      stil = g === 'basis' || g === 'topo2' ? g : 'topo1';
+    } catch { stil = 'topo1'; }
   }
   return stil;
 }

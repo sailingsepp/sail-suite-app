@@ -5,7 +5,7 @@ import { aufKachelrand } from '@/core/seekartenObjekte';
 import { ausschnittStand, bereiteZellen, kartenIndex, ladeLandImGebiet, landRingeJetzt, stufeFuerZoom } from '@/data/landKacheln';
 import { ladeSeekartenObjekte, ortsflaechenJetzt, pistenJetzt, stegeJetzt, strassenJetzt, type Steg } from '@/data/seekartenObjekte';
 import { ORTE_AB_ZOOM, STRASSEN_AB_ZOOM, type StrassenKlasse } from '@/core/seekartenObjekte';
-import { FLACH, HOEHEN_GLAETTEN_MAX_M, RELIEF_NACHT, RELIEF_TAG, linienFuerZoom, reliefPunkt } from '@/core/hoehen';
+import { FLACH, HOEHEN_GLAETTEN_MAX_M, RELIEF_NACHT, RELIEF_TAG, RELIEF_TOPO2, linienFuerZoom, reliefPunkt } from '@/core/hoehen';
 import { bereiteHoehenBilder, hoehenJetzt, hoehenStand, ladeHoehenImGebiet } from '@/data/hoehenKacheln';
 import {
   FLAECHEN_AB_ZOOM, GLAETTEN_AB_ZOOM, HAFEN_PUFFER_M, LINIE_AB_ZOOM, TIEFEN_NACHT, TIEFEN_TAG, ZAHL_NEU_AB_GRAD, aufrechterWinkel, bandFarbe,
@@ -15,18 +15,22 @@ import {
 import { ladeTiefenImGebiet, tiefenJetzt } from '@/data/tiefenKacheln';
 import './seekarte.css';
 
-export interface KartenFarben { wasser: string; land: string; kueste: string; nacht?: boolean; basis?: boolean }
+export interface KartenFarben { wasser: string; land: string; kueste: string; nacht?: boolean; basis?: boolean; topo2?: boolean }
 
-export const FARBEN_TAG: KartenFarben = { wasser: '#B3D7F0', land: '#D3DDE2', kueste: '#0F2839' };
+export const FARBEN_TAG: KartenFarben = { wasser: '#B3D7F0', land: '#E3E6E8', kueste: '#0F2839' };
+
+export const FARBEN_TOPO2_TAG: KartenFarben = { ...FARBEN_TAG, topo2: true };
 
 export const FARBEN_NACHT: KartenFarben = { wasser: '#030000', land: '#3A1009', kueste: '#C4442C', nacht: true };
 
-export type KartenStil = 'topo' | 'basis';
+export type KartenStil = 'topo1' | 'topo2' | 'basis';
 export const FARBEN_BASIS_TAG: KartenFarben = { ...FARBEN_TAG, land: '#F6EBB8', basis: true };
 export const FARBEN_BASIS_NACHT: KartenFarben = { ...FARBEN_NACHT, basis: true };
 
-export function kartenFarben(nacht: boolean, stil: KartenStil = 'topo'): KartenFarben {
+export function kartenFarben(nacht: boolean, stil: KartenStil = 'topo1'): KartenFarben {
   if (stil === 'basis') return nacht ? FARBEN_BASIS_NACHT : FARBEN_BASIS_TAG;
+
+  if (stil === 'topo2' && !nacht) return FARBEN_TOPO2_TAG;
   return nacht ? FARBEN_NACHT : FARBEN_TAG;
 }
 
@@ -106,7 +110,7 @@ const reliefStufe = (z: number): 'z10' | 'z12' => (z >= 12 ? 'z12' : 'z10');
 
 let hilf: HTMLCanvasElement | null = null;
 
-function zeichneRelief(ctx: CanvasRenderingContext2D, x0: number, y0: number, z: number, box: Box, nacht: boolean, skala: number): void {
+function zeichneRelief(ctx: CanvasRenderingContext2D, x0: number, y0: number, z: number, box: Box, nacht: boolean, skala: number, topo2 = false): void {
   if (z < RELIEF_AB_ZOOM) return;
   const breite = ctx.canvas.width, hoehe = ctx.canvas.height;
 
@@ -133,10 +137,12 @@ function zeichneRelief(ctx: CanvasRenderingContext2D, x0: number, y0: number, z:
   for (const c of zellen) h.drawImage(c.bild, c.x, c.y, c.b, c.h);
   const bild = h.getImageData(0, 0, bw, bh);
   const p = bild.data;
-  const farben = nacht ? RELIEF_NACHT : RELIEF_TAG;
+  const farben = nacht ? RELIEF_NACHT : topo2 ? RELIEF_TOPO2 : RELIEF_TAG;
+
+  const ebenLeer = farben.schichten[0]![3] === 0;
   for (let o = 0; o < p.length; o += 4) {
     const a = p[o + 3]!;
-    if (a === 0 || (Math.abs(p[o]! - FLACH) < 3 && p[o + 1]! < 18)) { p[o + 3] = 0; continue; }
+    if (a === 0 || (ebenLeer && Math.abs(p[o]! - FLACH) < 3 && p[o + 1]! < 18)) { p[o + 3] = 0; continue; }
     reliefPunkt(p[o]!, p[o + 1]!, farben, p, o);
     if (a < 255) p[o + 3] = (p[o + 3]! * a) / 255;
   }
@@ -150,7 +156,8 @@ function zeichneRelief(ctx: CanvasRenderingContext2D, x0: number, y0: number, z:
 }
 
 const ORTE_FARBEN = {
-  tag: { flaeche: ['rgba(233,201,174,.85)', 'rgba(226,198,200,.85)', 'rgba(207,200,216,.85)'], umriss: ['#B07A57', '#A07478', '#8E7F99'] },
+
+  tag: { flaeche: ['rgba(214,120,92,.9)', 'rgba(201,120,150,.9)', 'rgba(150,135,180,.9)'], umriss: ['#7E321C', '#6E2E48', '#463B66'] },
   nacht: { flaeche: ['rgba(92,24,14,.85)', 'rgba(84,20,22,.85)', 'rgba(66,18,26,.85)'], umriss: ['rgba(170,56,34,.75)', 'rgba(160,50,42,.75)', 'rgba(140,46,48,.75)'] },
 };
 const STRASSEN_FARBEN: Record<'tag' | 'nacht', Record<StrassenKlasse, [string, string]>> = {
@@ -166,7 +173,7 @@ function zeichneOrte(ctx: CanvasRenderingContext2D, x0: number, y0: number, z: n
   if (!flaechen.length) return;
   const f = nacht ? ORTE_FARBEN.nacht : ORTE_FARBEN.tag;
   ctx.lineJoin = 'round';
-  ctx.lineWidth = z >= 14 ? 1.2 : 0.8;
+  ctx.lineWidth = z >= 14 ? 1.4 : 1;
   for (const o of flaechen) {
     const pfad = new Path2D();
     for (const r of o.ringe) {
@@ -517,7 +524,7 @@ function zeichne(ctx: CanvasRenderingContext2D, x0: number, y0: number, z: numbe
     ctx.clip(land, 'evenodd');
 
     if (!f.basis) {
-      zeichneRelief(ctx, x0, y0, z, box, nacht, skala);
+      zeichneRelief(ctx, x0, y0, z, box, nacht, skala, !!f.topo2);
       zeichneHoehenlinien(ctx, x0, y0, z, box, nacht);
     }
     zeichneOrte(ctx, x0, y0, z, box, nacht);
@@ -666,7 +673,7 @@ export const SEEKARTEN_NAMEN_PANE = 'seekartenNamen';
 export const istNacht = (): boolean => document.documentElement.getAttribute('data-theme') === 'nacht';
 
 export function seekarteAuf(karte: L.Map, netz: () => boolean = () => navigator.onLine, winkel?: () => number,
-  stil: () => KartenStil = () => 'topo'): Seekarte {
+  stil: () => KartenStil = () => 'topo1'): Seekarte {
   if (!karte.getPane(SEEKARTE_PANE)) karte.createPane(SEEKARTE_PANE).style.zIndex = '210';
   karte.getContainer().classList.add('sk-karte');
   const sk = seekartenEbene(() => kartenFarben(istNacht(), stil()), SEEKARTE_PANE, netz, winkel);

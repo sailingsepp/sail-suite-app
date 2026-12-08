@@ -616,11 +616,12 @@ function kartenBaumInhalt(): string {
   const stand = lb?.stand() ?? 'aus';
   const luft = luftbildAn();
   const stil = kartenStil();
-  const eintrag = (a: 'basis' | 'topo' | 'luftbild', ic: IconName, an: boolean, extra = '') =>
+  const eintrag = (a: 'basis' | 'topo1' | 'topo2' | 'luftbild', ic: IconName, an: boolean, extra = '') =>
     `<button type="button" class="tb-nav-log-k${an ? ' an' : ''}" data-aktion="karte:${a}" aria-pressed="${an}"${extra}>`
     + `${icon(ic)}<span>${esc(wort(`nav.karte.${a}`))}</span></button>`;
   return eintrag('basis', 'karten', !luft && stil === 'basis')
-    + eintrag('topo', 'gelaende', !luft && stil === 'topo')
+    + eintrag('topo1', 'gelaende', !luft && stil === 'topo1')
+    + eintrag('topo2', 'gelaende', !luft && stil === 'topo2')
     + eintrag('luftbild', 'luftbild', luft, ` data-stand="${stand}"`
       + (stand === 'fehlt' ? ` title="${esc(wort('nav.karte.luftbildFehlt'))}"` : ''));
 }
@@ -2164,7 +2165,7 @@ function aktion(a: string): void {
     const lb = luftbildObjekt();
     if (a === 'karte:luftbild') { if (lb && !lb.an()) void lb.setze(true); } else {
       if (lb?.an()) void lb.setze(false);
-      setzeKartenStil(a === 'karte:basis' ? 'basis' : 'topo');
+      setzeKartenStil(a === 'karte:basis' ? 'basis' : a === 'karte:topo2' ? 'topo2' : 'topo1');
     }
     letzteLeiste = '';
     zeichneLeisteWerkzeuge();
