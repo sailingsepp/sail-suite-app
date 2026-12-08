@@ -93,15 +93,17 @@ export function kartenwahlAuf(karte: L.Map, wahl: KartenStilWahl, luftbild: Luft
         knopf.setAttribute('aria-expanded', 'true');
         (liste.querySelector('[aria-pressed="true"]') as HTMLElement | null ?? liste.querySelector('button'))?.focus();
       });
+
       liste.addEventListener('click', (ev) => {
+        ev.stopPropagation();
         const b = (ev.target as Element).closest<HTMLElement>('[data-wahl]');
         if (!b) return;
         const e = b.dataset['wahl'] as Eintrag;
+        schliesse(true);
         if (e === 'luftbild') { if (!luftbild.an()) void luftbild.setze(true); } else {
           if (luftbild.an()) void luftbild.setze(false);
           wahl.setze(e);
         }
-        schliesse(true);
       });
       huelle.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') schliesse(true); });
       document.addEventListener('pointerdown', (ev) => { if (!huelle.contains(ev.target as Node)) schliesse(); });
