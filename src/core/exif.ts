@@ -10,9 +10,29 @@ export interface ExifAngaben {
 
 const LEER: ExifAngaben = { aufnahme: null, gps: null };
 
+export function dateiArt(puffer: ArrayBuffer): 'jpeg' | 'heic' | 'png' | 'unbekannt' {
+  const b = new Uint8Array(puffer, 0, Math.min(12, puffer.byteLength));
+  if (b[0] === 0xff && b[1] === 0xd8) return 'jpeg';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'png';
+  const ftyp = String.fromCharCode(...b.slice(4, 8)), marke = String.fromCharCode(...b.slice(8, 12));
+  if (ftyp === 'ftyp' && /^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(marke)) return 'heic';
+  return 'unbekannt';
+}
+
+function liesExifHeic(d: DataView): ExifAngaben {
+  const ende = Math.min(d.byteLength - 10, 512 * 1024);
+  for (let o = 0; o < ende; o++) {
+    if (d.getUint32(o) !== 0x45786966 || d.getUint16(o + 4) !== 0) continue;
+    const tiff = d.getUint32(o + 6);
+    if (tiff === 0x49492a00 || tiff === 0x4d4d002a) return liesTiff(d, o + 6);
+  }
+  return LEER;
+}
+
 export function liesExif(puffer: ArrayBuffer): ExifAngaben {
   try {
     const d = new DataView(puffer);
+    if (d.byteLength >= 12 && dateiArt(puffer) === 'heic') return liesExifHeic(d);
     if (d.byteLength < 4 || d.getUint16(0) !== 0xffd8) return LEER;
     let o = 2;
     while (o + 4 <= d.byteLength) {
