@@ -7,7 +7,7 @@ use at sea without a connection.
 | App | Version | Purpose |
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 6.1.1 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 6.2.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **CourseCast** · Tagesplanung | 6.2.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
 | **SailPilot** · TörnNavLog | 6.26.3 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.1 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
@@ -36,7 +36,7 @@ official warnings are the real data of the day the pictures were taken.
 
 <p><img src="bilder/voyageplan.png" width="98%" alt="VoyagePlan: map, wish destinations and pre-check of the distance"></p>
 
-**CourseCast** · daily briefing Split → Stari Grad, aerial view and rain radar, night view
+**CourseCast** · daily briefing Split → Stari Grad, weather map along the computed passage, aerial view and rain radar, night view
 
 <p>
 <img src="bilder/coursecast-briefing.png" width="49%" alt="CourseCast: recommended departure, passage figures and demand">
@@ -45,6 +45,10 @@ official warnings are the real data of the day the pictures were taken.
 <p>
 <img src="bilder/coursecast-luftbild.png" width="49%" alt="CourseCast: route on the aerial view">
 <img src="bilder/coursecast-briefing-nacht.png" width="49%" alt="CourseCast: briefing in the night view">
+</p>
+<p>
+<img src="bilder/coursecast-wetterkarte.png" width="49%" alt="CourseCast: weather map three hours after departure, yacht on the computed passage">
+<img src="bilder/coursecast-radar.png" width="49%" alt="CourseCast: rain radar layer with legend">
 </p>
 
 **SailPilot** · on the phone: route planning, passage with instruments, aerial view, rain radar, gusts

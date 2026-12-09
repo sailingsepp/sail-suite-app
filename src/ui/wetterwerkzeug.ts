@@ -49,15 +49,32 @@ export function wetterwerkzeugAuf(karte: L.Map, radar: RadarEbene, route: () => 
   const zu = panel.querySelector<HTMLButtonElement>('.cc-wk-zu')!;
   const inhalt = panel.querySelector<HTMLElement>('.cc-wk-inhalt')!;
   const klein = typeof matchMedia === 'function' ? matchMedia('(max-width: 899px), (max-height: 600px)') : null;
-  const platziere = () => {
+
+  const NIEDRIG_PX = 520;
+  const platziere = (vorher?: number) => {
     const c = karte.getContainer();
-    const unten = !!klein?.matches;
-    panel.classList.toggle('unten', unten);
-    if (unten) { if (panel.previousElementSibling !== c) c.after(panel); } else if (panel.parentElement !== c) c.appendChild(panel);
-    karte.invalidateSize();
+    const rechner = !klein?.matches;
+
+    const kartenH = vorher ?? c.clientHeight;
+    const unten = !rechner || kartenH < NIEDRIG_PX;
+    const halten = rechner && unten && !panel.hidden;
+    const minH = halten ? (c.style.minHeight || `${Math.max(320, Math.round(kartenH))}px`) : '';
+    let geaendert = c.style.minHeight !== minH;
+    c.style.minHeight = minH;
+    c.parentElement?.classList.toggle('cc-wk-rollen', halten);
+    const war = panel.classList.contains('unten') && panel.previousElementSibling === c;
+    const warOben = !panel.classList.contains('unten') && panel.parentElement === c;
+    if (!(unten ? war : warOben)) {
+      panel.classList.toggle('unten', unten);
+      if (unten) { if (panel.previousElementSibling !== c) c.after(panel); } else if (panel.parentElement !== c) c.appendChild(panel);
+      geaendert = true;
+    }
+    if (geaendert) karte.invalidateSize();
   };
   platziere();
   klein?.addEventListener('change', () => { platziere(); platz(); });
+
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { platziere(); platz(); }).observe(karte.getContainer());
 
   const platz = () => {
     const c = karte.getContainer();
@@ -126,9 +143,10 @@ export function wetterwerkzeugAuf(karte: L.Map, radar: RadarEbene, route: () => 
     if (fokus) knopf.focus();
   };
   const oeffnePanel = () => {
+    const vorher = karte.getContainer().clientHeight;
     panel.hidden = false;
+    platziere(vorher);
     wetterPanel(inhalt, anbindung);
-    platziere();
     platz();
     zeichneListe();
   };

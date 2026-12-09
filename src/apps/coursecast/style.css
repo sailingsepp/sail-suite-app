@@ -907,7 +907,9 @@ footer a{ color:var(--teal); }
 }
 .cc-wk-panel[hidden]{ display:none; }
 
-.cc-wk-panel.unten{ position:static; width:auto; max-height:none; overflow:visible; margin:8px 0 0; box-shadow:none; z-index:auto; }
+.cc-wk-panel.unten{ position:static; width:auto; max-height:none; overflow:visible; margin:8px 0 0; box-shadow:none; z-index:auto; flex:0 0 auto; }
+.col-map.cc-wk-rollen{ overflow-y:auto; }
+.col-map.cc-wk-rollen > *{ flex-shrink:0; }
 .cc-wk-kopf{ display:flex; align-items:center; gap:8px; min-width:0; }
 .cc-wk-titel{ flex:1; min-width:0; margin:0; font-size:14px; font-weight:700; line-height:1.3; }
 .cc-wk-zu{
