@@ -56,8 +56,9 @@ import { ANSAGE, annaeherungText, faelligeAnnaeherung, offTrackText, routeGestar
 import { vorhaltJetzt } from './vorhalt';
 import { initTimer, schalteTimer, timerOffen, timerPlatzNeu } from './timer';
 import { initStoppuhr, schalteStoppuhr, stoppuhrOffen, stoppuhrPlatzNeu } from './stoppuhr';
-import { wetterPanel, wetterkarteAus, wetterVorab, type WetterAnbindung } from './wetterkarte';
-import { pruefeBlitze } from './blitzwache';
+import { wetterPanel, wetterkarteAus, wetterVorab, type WetterAnbindung } from '@/map/wetterkarte';
+import { pruefeBlitze, blitzRadius, setzeBlitzRadius } from './blitzwache';
+import { SCHLUESSEL } from '@/shell/speicherschluessel';
 import { setzeKompass } from './kompassband';
 import { nurLangDruck } from './langDruck';
 import { initKartenObjekte } from './kartenObjekte';
@@ -1837,11 +1838,18 @@ function restFuerWetter(): Punkt[] | null {
   return plan && plan.punkte.length >= 2 ? plan.punkte.map((p) => ({ lat: p.lat, lon: p.lon })) : null;
 }
 const wetterAnbindung: WetterAnbindung = {
+  karte: () => karteObjekt(),
+  pane: 'tbWetter',
+  namenPane: 'tbNamen',
+  merker: SCHLUESSEL.navWetter,
+  panel: () => $('tb-nav-panel'),
+  titel: (text) => { const t = $('tb-nav-panel-titel'); if (t) t.textContent = text; },
+  folgeNicht,
+  blitzRadius: { lies: blitzRadius, setze: setzeBlitzRadius },
   boot: () => an.position(),
   rest: restFuerWetter,
   fahrtKn: () => (letzteFahrt.sog !== null && letzteFahrt.sog >= 2 ? letzteFahrt.sog : planung.fahrt),
   online: () => istOnline(),
-  wort,
   sprache,
   zeige: (punkte) => zeigeUeberPanel(punkte),
 };

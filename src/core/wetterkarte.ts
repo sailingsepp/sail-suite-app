@@ -230,6 +230,21 @@ export function yachtNach(rest: readonly Punkt[], fahrtKn: number, stunden: numb
   return { p, kurs, sm, amZiel: sm >= gesamt - 1e-9 };
 }
 
+export interface FahrtPunkt { lat: number; lon: number; t: number; nm: number }
+
+export function fahrtUm(fahrt: readonly FahrtPunkt[], t: number): { p: Punkt; kurs: number; sm: number; amZiel: boolean } | null {
+  if (fahrt.length < 2) return null;
+  const letzte = fahrt.length - 1;
+  let i = 0;
+  while (i < letzte - 1 && t >= fahrt[i + 1]!.t) i++;
+  const a = fahrt[i]!, b = fahrt[i + 1]!;
+  const f = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 1;
+  const p = { lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f };
+  return {
+    p, kurs: bearingDeg(a.lat, a.lon, b.lat, b.lon), sm: a.nm + (b.nm - a.nm) * f, amZiel: t >= fahrt[letzte]!.t,
+  };
+}
+
 export function mercatorVerhaeltnis(f: Pick<WetterFeld, 'lats' | 'lons'>): number {
   const breite = (f.lons.at(-1)! - f.lons[0]!) / 360;
   return breite > 0 ? (mercY(f.lats[0]!) - mercY(f.lats.at(-1)!)) / breite : 1;

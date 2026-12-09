@@ -7,8 +7,8 @@ use at sea without a connection.
 | App | Version | Purpose |
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 6.1.1 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 6.1.1 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.26.2 | Automatic logbook and backup navigation on the phone already on board |
+| **CourseCast** · Tagesplanung | 6.2.0 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.26.3 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.1 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -752,7 +752,12 @@ The formulas and methods behind the suite's figures, kept current with the code.
   between its points by bilinear interpolation over the points with a value;
   particles move with it at 7 screen pixels per second per knot, with fading
   trails. Current colours interpolated linearly in RGB between 0, 0.5,
-  1, 1.5, 2, 3, 4 and 5 kn.
+  1, 1.5, 2, 3, 4 and 5 kn. In CourseCast the same grid covers the whole
+  route and is fetched for 14 hours from the departure hour of the computed
+  passage (UTC); the time-lapse yacht stands at the position interpolated
+  linearly in time between the points of the computed passage, at the start
+  before departure and at the destination after arrival; without a computed
+  passage it moves along the route at 5 kn from the current hour.
 - **Compass tape (SailPilot)**: shortest angular difference
   Δ = ((b − a + 540) mod 360) − 180; the displayed course approaches the
   target by Δ · (1 − e^(−Δt/300 ms)) per frame and stays within 0–360°; the

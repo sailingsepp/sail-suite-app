@@ -22,12 +22,10 @@ export interface RadarEbene {
 
 const TEXT = {
   de: {
-    radar: 'Regenradar', laedt: 'Regenradar lädt', fehlt: 'Regenradar nicht verfügbar', offline: 'Regenradar nur mit Netz',
     stand: 'Radar {zeit}', ohne: 'ohne Radar', ab: 'ab', quelle: 'EUMETNET OPERA, Radar-DPC (CC BY-SA 4.0)',
     start: 'Animation starten', stopp: 'Animation anhalten',
   },
   en: {
-    radar: 'Rain radar', laedt: 'Rain radar loading', fehlt: 'Rain radar unavailable', offline: 'Rain radar needs network',
     stand: 'Radar {zeit}', ohne: 'no radar', ab: 'from', quelle: 'EUMETNET OPERA, Radar-DPC (CC BY-SA 4.0)',
     start: 'Play animation', stopp: 'Stop animation',
   },
@@ -247,24 +245,4 @@ export function radarAuf(karte: L.Map, opt: { pane: string; zIndex?: number; spe
     bildZeit: () => gezeigt()?.zeit ?? null,
     beiWechsel: (f) => { rueckrufe.push(f); },
   };
-}
-
-export function radarKnopf(r: RadarEbene, klasse: string): HTMLButtonElement {
-  const k = document.createElement('button');
-  k.type = 'button';
-  k.className = `luftbild-knopf radar-knopf ${klasse}`;
-  k.innerHTML = `${icon('radar')}<span class="luftbild-strich" aria-hidden="true"></span>`;
-  const beschrifte = () => {
-    const s = r.stand();
-    const text = s === 'laedt' ? t().laedt : s === 'fehlt' ? t().fehlt : s === 'offline' ? t().offline : t().radar;
-    k.title = text;
-    k.setAttribute('aria-label', text);
-    k.setAttribute('aria-pressed', String(s === 'an'));
-    k.dataset['stand'] = s === 'offline' ? 'fehlt' : s;
-  };
-  k.addEventListener('click', (e) => { e.stopPropagation(); void r.setze(!r.an()); });
-  r.beiWechsel(beschrifte);
-  aufSprachwechsel(beschrifte);
-  beschrifte();
-  return k;
 }

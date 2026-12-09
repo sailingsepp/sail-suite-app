@@ -116,7 +116,7 @@ export function zeigeStromAnimation(k: L.Map, pane: string, g: StromGitter | nul
     stromAnimationAus();
     gitter = g;
     karte = k;
-    leinwand = L.DomUtil.create('canvas', 'tb-wk-partikel leaflet-zoom-hide', k.getPane(pane));
+    leinwand = L.DomUtil.create('canvas', 'wk-partikel leaflet-zoom-hide', k.getPane(pane));
     leinwand.style.pointerEvents = 'none';
     k.on('movestart zoomstart', beiBeginn);
     k.on('moveend zoomend resize viewreset', beiEnde);

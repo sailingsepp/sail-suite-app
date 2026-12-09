@@ -808,7 +808,7 @@ footer a{ color:var(--teal); }
 
 .footer-legal{ margin:10px 0 0; }
 
-[data-theme="nacht"] #map .leaflet-map-pane > .leaflet-pane:not(.leaflet-seekarte-pane):not(.leaflet-seekartenNamen-pane):not(.leaflet-luftbild-pane):not(.leaflet-ccRadar-pane),
+[data-theme="nacht"] #map .leaflet-map-pane > .leaflet-pane:not(.leaflet-seekarte-pane):not(.leaflet-seekartenNamen-pane):not(.leaflet-luftbild-pane):not(.leaflet-ccRadar-pane):not(.leaflet-ccWetter-pane):not(.leaflet-ccWkNamen-pane),
 [data-theme="nacht"] #map .graticule,
 [data-theme="nacht"] .iso-map .leaflet-map-pane{
   filter:grayscale(1) invert(1) sepia(1) hue-rotate(-50deg) saturate(6) brightness(.6) contrast(1.1);
@@ -895,7 +895,34 @@ footer a{ color:var(--teal); }
 .radar-stufe{ display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
 .radar-stufe i{ display:inline-block; width:10px; height:10px; border-radius:2px; border:1px solid rgba(0,0,0,.25); }
 .radar-einheit{ color:var(--muted); }
-.cc-luftbild-knopf.radar-knopf{ margin-top:6px; }
+
+.cc-wetter{ margin-top:6px; }
+.cc-wetter .kartenwahl-knopf.an{ border-color:var(--amber); color:var(--amber); }
+
+.cc-wk-panel{
+  position:absolute; right:10px; bottom:22px; z-index:1050; width:min(400px, calc(100% - 20px)); box-sizing:border-box;
+  max-height:calc(100% - 80px); overflow-y:auto; padding:8px 12px 10px; border-radius:12px;
+  background:var(--panel); border:1px solid var(--line); color:var(--text); box-shadow:0 2px 12px rgba(0,0,0,.35);
+  display:flex; flex-direction:column; gap:6px; cursor:auto;
+}
+.cc-wk-panel[hidden]{ display:none; }
+
+.cc-wk-panel.unten{ position:static; width:auto; max-height:none; overflow:visible; margin:8px 0 0; box-shadow:none; z-index:auto; }
+.cc-wk-kopf{ display:flex; align-items:center; gap:8px; min-width:0; }
+.cc-wk-titel{ flex:1; min-width:0; margin:0; font-size:14px; font-weight:700; line-height:1.3; }
+.cc-wk-zu{
+  flex:none; width:36px; height:36px; min-height:0; padding:0; border-radius:50%; cursor:pointer; font-size:16px; line-height:1;
+  background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+}
+.cc-wk-zu:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+#map.cc-wk-offen .leaflet-bottom.leaflet-left{ bottom:var(--cc-wk-hoehe, 0px); }
+
+[data-theme="nacht"] #map .leaflet-ccWetter-pane .wk-bild{ filter:brightness(.5); }
+[data-theme="nacht"] #map .leaflet-ccWetter-pane .wk-fahne,
+[data-theme="nacht"] #map .leaflet-ccWetter-pane svg,
+[data-theme="nacht"] #map .leaflet-ccWetter-pane .wk-strom,
+[data-theme="nacht"] #map .leaflet-ccWetter-pane .wk-partikel{ filter:brightness(.8); }
 
 .cc-luftbild-knopf{
   position:relative; display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0;

@@ -1,0 +1,68 @@
+.wk-zeit[hidden] { display: none; }
+.wk-punkt { width: 10px !important; height: 10px !important; }
+.wk-warnen { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); }
+.wk-radius {
+  min-height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); font-family: inherit; font-size: 13px;
+}
+.wk-bild { image-rendering: auto; }
+.wk-fahne { pointer-events: none; }
+
+.wk-strom { pointer-events: none; }
+.wk-strom svg { display: block; margin: 0 auto; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.6)); }
+.wk-strom span {
+  display: block; text-align: center; font: 600 10px/1.1 var(--mono); color: #0B1E2D;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+}
+.wk-strom.messina span { font-size: 11px; }
+[data-theme="nacht"] .wk-strom span { color: #FF8A70; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+
+.wk-strom.klein svg { filter: drop-shadow(0 0 1.5px rgba(0,0,0,.7)); }
+.wk-partikel { position: absolute; left: 0; top: 0; pointer-events: none; }
+.wk-geist { pointer-events: none; }
+.wk-geist svg { overflow: visible; }
+.wk-geist path { fill: rgba(255,255,255,.7); stroke: #0B1E2D; stroke-width: 2; stroke-dasharray: 3 2; }
+.wk-geist-zeit {
+  position: absolute; left: 26px; top: 4px; white-space: nowrap; font-size: 11px; font-weight: 700;
+  padding: 1px 5px; border-radius: 6px; background: rgba(11,30,45,.75); color: #fff;
+}
+[data-theme="nacht"] .wk-geist path { fill: rgba(255,80,60,.2); stroke: #FF6A50; }
+[data-theme="nacht"] .wk-geist-zeit { background: rgba(24,4,2,.85); color: #FF8A70; }
+[data-theme="nacht"] .wk-geist-weg { stroke: #FF8A70; }
+.wk { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.wk-ebenen { display: flex; gap: 6px; min-width: 0; }
+.wk-chip {
+  flex: 1 1 0; min-width: 0; height: 40px; padding: 0; border-radius: 10px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+}
+.wk-chip .icon { width: 22px; height: 22px; }
+.wk-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--bg); }
+.wk-chip:disabled { opacity: .35; cursor: default; }
+.wk-flaeche { margin-left: 6px; }
+.wk-chip:focus-visible, .wk-play:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.wk-zeit { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wk-play {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--teal); background: var(--panel); color: var(--teal);
+}
+.wk-play .icon { width: 18px; height: 18px; }
+.wk-play:disabled, .wk-regler:disabled { opacity: .4; cursor: not-allowed; }
+.wk-regler { flex: 1; min-width: 0; accent-color: var(--teal); height: 32px; }
+.wk-uhr { flex: none; font: 600 13px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; }
+.wk-legende { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--muted); }
+.wk-skala { flex: 1; min-width: 0; }
+.wk-verlauf { height: 8px; border-radius: 4px; }
+.wk-marken { position: relative; height: 14px; }
+.wk-marken span { position: absolute; top: 1px; transform: translateX(-50%); }
+.wk-marken span:first-child { transform: none; }
+.wk-einheit { flex: none; }
+.wk-feld { display: inline-flex; align-items: center; gap: 4px; }
+.wk-feld i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+
+.wk-info { margin: 0; font-size: 13px; line-height: 1.35; min-height: calc(2 * 1.35em); color: var(--text); }
+
+@media (max-width: 380px) { .wk-info { min-height: calc(3 * 1.35em); } }
+.wk-stand { margin: 0; font-size: 11px; color: var(--muted); }

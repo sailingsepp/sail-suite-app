@@ -722,7 +722,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="coursecast" title="Version 6.1.1">v6.1.1</span>
+          <span class="app-version" data-app="coursecast" title="Version 6.2.0">v6.2.0</span>
         </span>
       </a>
     </li>
@@ -757,7 +757,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="trackbook" title="Version 6.26.2">v6.26.2</span>
+          <span class="app-version" data-app="trackbook" title="Version 6.26.3">v6.26.3</span>
         </span>
       </a>
     </li>
@@ -1082,7 +1082,9 @@
  Berechnung selbst. Für Wind-, Strömungs-, Seegang- und Kartendaten fragt die App direkt aus deinem
  Browser externe Dienste ab (u.&nbsp;a. Open-Meteo, OpenStreetMap/Overpass, Nominatim, OpenSeaMap,
  SkipperGuide.de, MyMemory Translation API, EMODnet Bathymetry). Diese sehen dabei jeweils deine IP-Adresse, wie bei
- jedem gewöhnlichen Websitebesuch. Für das <b>Vorlesen</b> lädt der Browser beim ersten Mal das Stimmmodell von
+ jedem gewöhnlichen Websitebesuch. Für die <b>Wetterkarte</b> fragt die Tagesplanung Open-Meteo nach einem Gitter von
+ Punkten um die Route, für ihre Blitze EUMETSAT (view.eumetsat.int) nach einem Rechteck um den Kartenausschnitt; beide
+ sehen damit das Fahrgebiet und deine IP-Adresse. Für das <b>Vorlesen</b> lädt der Browser beim ersten Mal das Stimmmodell von
  Hugging Face, die Sprachlaufzeit von cdnjs.cloudflare.com und den Phonemizer von jsDelivr; auch diese sehen deine
  IP-Adresse, der Ton verlässt das Gerät nicht. Dieselben Dateien lädt TörnNavLog beim ersten Öffnen für seine
  <b>Sprachansagen</b> (Stimme Ellen) und legt sie auf dem Gerät ab. <b>Overpass, Nominatim und SkipperGuide</b> fragen alle Apps zuerst
@@ -1400,7 +1402,9 @@
  in the calculation itself. For wind, current, sea-state and map data the app queries external
  services directly from your browser (among others Open-Meteo, OpenStreetMap/Overpass, Nominatim,
  OpenSeaMap, SkipperGuide.de, the MyMemory Translation API, EMODnet Bathymetry), each of these sees your IP address
- while doing so, as with any ordinary visit to their site. For <b>read aloud</b> the browser loads, the first time,
+ while doing so, as with any ordinary visit to their site. For the <b>weather map</b>, CourseCast asks Open-Meteo for a
+ grid of points around the route and, for its lightning, EUMETSAT (view.eumetsat.int) for a rectangle around the map
+ view; both thus see the sailing area and your IP address. For <b>read aloud</b> the browser loads, the first time,
  the voice model from Hugging Face, the speech runtime from cdnjs.cloudflare.com and the phonemizer from jsDelivr;
  these too see your IP address, and the sound never leaves the device. SailPilot loads the same files on first opening
  for its <b>voice announcements</b> (voice Ellen) and keeps them on the device. <b>Overpass, Nominatim and SkipperGuide</b>

@@ -908,6 +908,8 @@ el<HTMLButtonElement>('btn-calc').addEventListener('click', async () => {
       const verlaufBezug = verlaufAbschnitte(track, aktuelleSprache());
       routeMap.setTrack(gezeigterTrack, limits, verlaufBezug);
 
+      routeMap.setWetterFahrt(track.map((tp) => ({ lat: tp.lat, lon: tp.lon, nm: tp.nm, t: vonRevierzeit(tp.time, tagVersatz).getTime() })));
+
       routeMap.setDunkelphasen(dunkel.phasen.map((p) => ({
         beginn: p.beginn, ende: p.ende, beginnOrt: p.beginnOrt, endeOrt: p.endeOrt,
         vonAnfangAn: p.vonAnfangAn,

@@ -2,7 +2,8 @@ import L from 'leaflet';
 import { escapeHtml } from '@/core/html';
 import { luftbildAuf } from '@/map/luftbild';
 import { kartenStilWahl, kartenwahlAuf } from '@/map/kartenwahl';
-import { radarAuf, radarKnopf } from '@/map/radar';
+import { radarAuf } from '@/map/radar';
+import { wetterwerkzeugAuf, type FahrtPunkt, type Wetterwerkzeug } from './wetterwerkzeug';
 import { seekarteAuf } from '@/map/seekarte';
 import { seekartenNamen } from '@/map/seekartenNamen';
 import { einFingerScrollt } from '@/map/einFinger';
@@ -146,6 +147,10 @@ export class RouteMap {
 
   private landCheckToken = 0;
 
+  private wetter: Wetterwerkzeug;
+
+  private routeSchluessel = '';
+
   constructor(containerId: string, onChange: () => void, onWarnung: (meldungen: LandMeldung[]) => void) {
     this.onChange = onChange;
     this.onWarnung = onWarnung;
@@ -177,14 +182,7 @@ export class RouteMap {
     kartenwahlAuf(this.map, kartenwahl, luftbild, 'cc-luftbild-knopf');
 
     const radar = radarAuf(this.map, { pane: 'ccRadar', zIndex: 230, speicher: 'sail-suite:cc-radar', feld: true });
-    const RadarKnopf = L.Control.extend({
-      onAdd: () => {
-        const k = radarKnopf(radar, 'cc-luftbild-knopf');
-        L.DomEvent.disableClickPropagation(k);
-        return k;
-      },
-    });
-    new RadarKnopf({ position: 'topright' }).addTo(this.map);
+    this.wetter = wetterwerkzeugAuf(this.map, radar, () => this.route.map((p) => ({ lat: p.lat, lon: p.lon })), 'cc-luftbild-knopf');
 
     addLocationSearch(this.map, [
       { text: () => STRINGS[aktuelleSprache()]['search.start'] ?? 'Start', tun: (h) => this.setzeStart(h.lat, h.lon) },
@@ -254,7 +252,17 @@ export class RouteMap {
     void this.pruefeRoute();
   }
 
+  setWetterFahrt(fahrt: FahrtPunkt[] | null): void {
+    this.wetter.setzeFahrt(fahrt);
+  }
+
   redrawPoints(): void {
+
+    const schluessel = this.route.map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join(';');
+    if (schluessel !== this.routeSchluessel) {
+      this.routeSchluessel = schluessel;
+      this.wetter?.setzeFahrt(null);
+    }
     this.route.forEach((p, i) => {
       if (p.marker) this.map.removeLayer(p.marker);
       const istStart = i === 0;

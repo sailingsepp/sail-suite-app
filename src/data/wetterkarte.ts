@@ -6,12 +6,14 @@ import { RECHENMODELL, VERGLEICHSMODELL } from './openMeteo';
 
 const DB_NAME = 'sail-suite-wetter';
 const STORE = 'felder';
-const SCHLUESSEL = 'letztes';
+
+export const ABLAGE_NAV = 'letztes';
+export const ABLAGE_TAGESPLANUNG = 'tagesplanung';
 const FELDER = ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'precipitation', 'weather_code', 'cape', 'lifted_index'] as const;
 type Feldname = typeof FELDER[number];
 
 let db: Promise<IDBDatabase | null> | null = null;
-let imSpeicher: WetterFeld | null | undefined;
+const imSpeicher = new Map<string, WetterFeld | null>();
 
 function oeffne(): Promise<IDBDatabase | null> {
   if (db) return db;
@@ -27,28 +29,31 @@ function oeffne(): Promise<IDBDatabase | null> {
   return db;
 }
 
-export async function abgelegtesWetter(): Promise<WetterFeld | null> {
-  if (imSpeicher !== undefined) return imSpeicher;
+export async function abgelegtesWetter(ablage = ABLAGE_NAV): Promise<WetterFeld | null> {
+  if (imSpeicher.has(ablage)) return imSpeicher.get(ablage)!;
   const d = await oeffne();
-  if (!d) return (imSpeicher = null);
-  try {
-    imSpeicher = await new Promise<WetterFeld | null>((res, rej) => {
-      const q = d.transaction(STORE, 'readonly').objectStore(STORE).get(SCHLUESSEL);
-      q.onsuccess = () => res((q.result as WetterFeld | undefined) ?? null);
-      q.onerror = () => rej(q.error);
-    });
-  } catch { imSpeicher = null; }
-  return imSpeicher;
+  let f: WetterFeld | null = null;
+  if (d) {
+    try {
+      f = await new Promise<WetterFeld | null>((res, rej) => {
+        const q = d.transaction(STORE, 'readonly').objectStore(STORE).get(ablage);
+        q.onsuccess = () => res((q.result as WetterFeld | undefined) ?? null);
+        q.onerror = () => rej(q.error);
+      });
+    } catch { f = null; }
+  }
+  imSpeicher.set(ablage, f);
+  return f;
 }
 
-async function lege(f: WetterFeld): Promise<void> {
-  imSpeicher = f;
+async function lege(f: WetterFeld, ablage: string): Promise<void> {
+  imSpeicher.set(ablage, f);
   const d = await oeffne();
   if (!d) return;
   try {
     await new Promise<void>((res, rej) => {
       const tx = d.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(f, SCHLUESSEL);
+      tx.objectStore(STORE).put(f, ablage);
       tx.oncomplete = () => res();
       tx.onerror = () => rej(tx.error);
     });
@@ -94,11 +99,18 @@ function bloecke(lats: readonly number[], lons: readonly number[]): { la: string
   return aus;
 }
 
-export function wetterAnfragen(lats: readonly number[], lons: readonly number[]): Anfrage[] {
+export function zeitfenster(ab?: number): string {
+  if (ab === undefined) return `forecast_hours=${WETTER_ABRUF_STUNDEN}`;
+  const h = (t: number) => `${new Date(t).toISOString().slice(0, 13)}:00`;
+  const start = Math.floor(ab / 3600_000) * 3600_000;
+  return `start_hour=${h(start)}&end_hour=${h(start + (WETTER_ABRUF_STUNDEN - 1) * 3600_000)}`;
+}
+
+export function wetterAnfragen(lats: readonly number[], lons: readonly number[], ab?: number): Anfrage[] {
   return bloecke(lats, lons).map((b) => ({
     url: 'https://api.open-meteo.com/v1/forecast',
     body: `latitude=${b.la}&longitude=${b.lo}&models=${RECHENMODELL},${VERGLEICHSMODELL}&hourly=${FELDER.join(',')}`
-      + `&wind_speed_unit=kn&timezone=UTC&forecast_hours=${WETTER_ABRUF_STUNDEN}&cell_selection=sea`,
+      + `&wind_speed_unit=kn&timezone=UTC&${zeitfenster(ab)}&cell_selection=sea`,
   }));
 }
 
@@ -111,11 +123,11 @@ async function holeBloecke(anfragen: readonly Anfrage[]): Promise<unknown[]> {
   return aus;
 }
 
-export function stromAnfragen(lats: readonly number[], lons: readonly number[]): Anfrage[] {
+export function stromAnfragen(lats: readonly number[], lons: readonly number[], ab?: number): Anfrage[] {
   return bloecke(lats, lons).map((b) => ({
     url: 'https://marine-api.open-meteo.com/v1/marine',
     body: `latitude=${b.la}&longitude=${b.lo}&hourly=ocean_current_velocity,ocean_current_direction`
-      + `&timezone=UTC&forecast_hours=${WETTER_ABRUF_STUNDEN}&cell_selection=sea`,
+      + `&timezone=UTC&${zeitfenster(ab)}&cell_selection=sea`,
   }));
 }
 
@@ -154,7 +166,10 @@ const stromVersucht = new Set<number>();
 async function ergaenzeStrom(f: WetterFeld): Promise<boolean> {
   stromVersucht.add(f.geholt);
   try {
-    const s = stromAusAntwort(await holeBloecke(stromAnfragen(f.lats, f.lons)), f);
+
+    const erste = f.zeiten[0];
+    const ab = erste !== undefined && erste > f.geholt + 3600_000 ? erste : undefined;
+    const s = stromAusAntwort(await holeBloecke(stromAnfragen(f.lats, f.lons, ab)), f);
     if (!s) return false;
     f.reihen.strom = s.strom; f.reihen.stromNach = s.stromNach;
     return true;
@@ -163,30 +178,41 @@ async function ergaenzeStrom(f: WetterFeld): Promise<boolean> {
 
 export type WetterLaden = { feld: WetterFeld | null; neu: boolean; fehler?: 'kontingent' | 'netz' | 'ohneOrt' };
 
-export async function ladeWetterkarte(route: readonly Punkt[], netz: boolean, jetzt = Date.now()): Promise<WetterLaden> {
-  const alt = await abgelegtesWetter();
+export interface WetterWahl { ablage?: string | undefined; ab?: number | undefined }
+
+export function zeitDeckt(f: Pick<WetterFeld, 'zeiten'>, ab: number): boolean {
+  const start = Math.floor(ab / 3600_000) * 3600_000;
+  const erste = f.zeiten[0], letzte = f.zeiten.at(-1);
+  return erste !== undefined && letzte !== undefined && erste <= start && letzte >= start + (WETTER_ABRUF_STUNDEN - 3) * 3600_000;
+}
+
+export async function ladeWetterkarte(route: readonly Punkt[], netz: boolean, jetzt = Date.now(), wahl: WetterWahl = {}): Promise<WetterLaden> {
+  const ablage = wahl.ablage ?? ABLAGE_NAV;
+  const ab = wahl.ab !== undefined && wahl.ab > jetzt + 3600_000 ? wahl.ab : undefined;
+  const alt = await abgelegtesWetter(ablage);
 
   const punkte = wetterAbschnitt(route);
   if (!punkte.length) return alt ? { feld: alt, neu: false } : { feld: null, neu: false, fehler: 'ohneOrt' };
 
   const altesRaster = !!alt && alt.lats.length > 1 && alt.lats[1]! - alt.lats[0]! > wetterGitter(punkte).schritt + 1e-6;
-  if (alt && !altesRaster && feldDeckt(alt, punkte) && jetzt - alt.geholt < WETTER_NEU_MS) {
+  const zeitPasst = !alt || wahl.ab === undefined || zeitDeckt(alt, ab ?? jetzt);
+  if (alt && !altesRaster && zeitPasst && feldDeckt(alt, punkte) && jetzt - alt.geholt < WETTER_NEU_MS) {
 
-    if (netz && !alt.reihen.strom && !stromVersucht.has(alt.geholt) && await ergaenzeStrom(alt)) await lege(alt);
+    if (netz && !alt.reihen.strom && !stromVersucht.has(alt.geholt) && await ergaenzeStrom(alt)) await lege(alt, ablage);
     return { feld: alt, neu: false };
   }
   if (!netz) return { feld: alt, neu: false, fehler: 'netz' };
   const { lats, lons } = wetterGitter(punkte);
   try {
-    const roh = await holeBloecke(wetterAnfragen(lats, lons));
+    const roh = await holeBloecke(wetterAnfragen(lats, lons, ab));
     const f = feldAusAntwort(roh, lats, lons, jetzt);
     if (!f) return { feld: alt, neu: false, fehler: 'netz' };
     await ergaenzeStrom(f);
-    await lege(f);
+    await lege(f, ablage);
     return { feld: f, neu: true };
   } catch (e) {
     return { feld: alt, neu: false, fehler: e instanceof OpenMeteoKontingent ? 'kontingent' : 'netz' };
   }
 }
 
-export function _vergessen(): void { db = null; imSpeicher = undefined; stromVersucht.clear(); }
+export function _vergessen(): void { db = null; imSpeicher.clear(); stromVersucht.clear(); }
