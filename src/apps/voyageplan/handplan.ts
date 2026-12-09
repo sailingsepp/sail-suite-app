@@ -13,6 +13,7 @@ import {
   type EtappeEntwurf,
 } from './kontext';
 import { escapeHtml } from '@/core/html';
+import { punktLage, landDerPunkte } from '@/data/landcheck';
 import {
   ankunftsTag, naechteUnterwegs, sortiereEtappen, alsNeueEtappe, ausNeuerEtappe, hafentagVorschlag,
 } from './handplanUmbau';
@@ -294,13 +295,24 @@ export function initHandplan(karte: L.Map | null): void {
   if (vonInput) bindeOrtsAutocomplete(vonInput);
   if (nachInput) bindeOrtsAutocomplete(nachInput);
 
+  let klicks: Promise<void> = Promise.resolve();
   karte?.on('click', (ev: L.LeafletMouseEvent) => {
     if (!amZeichnen || app.nurLesen) return;
+    const p = { lat: ev.latlng.lat, lon: ev.latlng.lng };
+    klicks = klicks.then(async () => {
+      const lage = await punktLage(p);
+      if (!amZeichnen) return;
+      if (lage === 'land') {
+        const hinweis = $('vp-zeichnen-hinweis');
+        if (hinweis) { hinweis.hidden = false; hinweis.textContent = wort('land.punktAnLand'); }
+        return;
+      }
 
-    if (zeichnenArt === 'hafentag') zeichnenPunkte = [];
-    zeichnenPunkte.push({ lat: ev.latlng.lat, lon: ev.latlng.lng });
-    zeichneEntwurf();
-    setzeZeichenWerkzeuge();
+      if (zeichnenArt === 'hafentag') zeichnenPunkte = [];
+      zeichnenPunkte.push(p);
+      zeichneEntwurf();
+      setzeZeichenWerkzeuge();
+    });
   });
 
   $('btn-neue-etappe')?.addEventListener('click', () => beginneZeichnen());
@@ -320,8 +332,17 @@ export function initHandplan(karte: L.Map | null): void {
   });
   $('btn-zeichnen-abbrechen')?.addEventListener('click', beendeZeichnen);
 
-  $('btn-etappe-uebernehmen')?.addEventListener('click', () => {
+  $('btn-etappe-uebernehmen')?.addEventListener('click', () => { void uebernehmen(); });
+  async function uebernehmen(): Promise<void> {
     if (zeichnenPunkte.length < mindestPunkte()) return;
+
+    const land = await landDerPunkte(zeichnenPunkte);
+    if (land.anLand.length || land.ungeprueft.length) {
+      const f = $('vp-formular-fehler');
+      const nr = (ii: number[]) => ii.map((i) => String(i + 1)).join(', ');
+      if (f) f.textContent = land.anLand.length ? wort('land.etappeAnLand', { n: nr(land.anLand) }) : wort('land.etappeUngeprueft', { n: nr(land.ungeprueft) });
+      return;
+    }
     const istHafentag = zeichnenArt === 'hafentag';
     const datum = feld('in-etappe-datum')?.value || null;
     const ankunftDatum = istHafentag ? null : (feld('in-etappe-ankunft-datum')?.value || null);
@@ -352,7 +373,7 @@ export function initHandplan(karte: L.Map | null): void {
     else liste.push(entwurf);
     beendeZeichnen();
     setzeHandplan(liste);
-  });
+  }
   $('btn-etappe-verwerfen')?.addEventListener('click', beendeZeichnen);
 
   $('btn-plan-gpx-export')?.addEventListener('click', () => {

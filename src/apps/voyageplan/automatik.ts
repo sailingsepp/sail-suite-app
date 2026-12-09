@@ -13,6 +13,7 @@ import type { Kandidatennetz } from '@/core/hafennetz';
 import type { Begruendungsspur } from '@/core/begruendung';
 import type { Punkt } from '@/core/types';
 import { pruefeMachbarkeit } from '@/core/wunschziele';
+import { landDerPunkte } from '@/data/landcheck';
 import { planKennzahlen } from '@/core/zielfunktion';
 import { wochenBriefingAbschnitte } from '@/briefing/wochenplan';
 import { initVorlesen } from '@/ui/vorlesen';
@@ -468,6 +469,27 @@ function liesOptionsname2(): string {
   return input?.value.trim() || wort('automatik.optionZwei');
 }
 
+async function landFrei(kontextUeberschreibung?: WunschlisteKontext): Promise<boolean> {
+  const status = $('vp-automatik-status');
+  const toern = app.toern;
+  if (!toern) return true;
+  const z = wunschlisteEins.liesZustand();
+  const punkte: { p: Punkt; name: string }[] = [];
+  const start = kontextUeberschreibung?.start ?? (toern.start_hafen ? { lat: toern.start_hafen.lat, lon: toern.start_hafen.lon } : null);
+  if (start) punkte.push({ p: start, name: kontextUeberschreibung?.startName || toern.start_hafen?.name || wort('land.start') });
+  if (toern.rueckgabe_hafen) punkte.push({ p: { lat: toern.rueckgabe_hafen.lat, lon: toern.rueckgabe_hafen.lon }, name: toern.rueckgabe_hafen.name });
+  for (const w of z.wunschziele) if (w.art !== 'poi' && !w.ungenauerOrt) punkte.push({ p: w.ort, name: w.name });
+  if (z.endziel && !z.endziel.ungenauerOrt) punkte.push({ p: z.endziel.ort, name: z.endziel.name });
+  if (!punkte.length) return true;
+  if (status) status.textContent = wort('land.pruefung');
+  const r = await landDerPunkte(punkte.map((x) => x.p));
+  const namen = (ii: number[]) => ii.map((i) => punkte[i]!.name).join(', ');
+  if (r.anLand.length) { if (status) status.textContent = wort('land.anLand', { namen: namen(r.anLand) }); return false; }
+  if (r.ungeprueft.length) { if (status) status.textContent = wort('land.ungeprueft', { namen: namen(r.ungeprueft) }); return false; }
+  if (status) status.textContent = '';
+  return true;
+}
+
 export async function planVorschlagenKlick(kontextUeberschreibung?: WunschlisteKontext): Promise<void> {
   letzterKontext = kontextUeberschreibung;
 
@@ -476,6 +498,8 @@ export async function planVorschlagenKlick(kontextUeberschreibung?: WunschlisteK
 
   letzteAntwort = null;
   planEbenen?.clearLayers();
+
+  if (!(await landFrei(kontextUeberschreibung))) return;
 
   if (!kontextUeberschreibung && planungJetzt().planungsart === 'ueberstellung') {
     renderOptionenVergleich(null, aktuelleSprache());

@@ -10,6 +10,7 @@ import { VTG_FLAECHEN, vtgInBox } from '@/core/messinaVtg';
 import { verkehrJetzt, namenJetzt, ladeSeekartenObjekte } from '@/data/seekartenObjekte';
 import { naechsteHaefen, NOTHAFEN_MAX_SM, abstandVonYacht, ORTSSUCHE_ROUTE_MAX_SM, type Nothafen } from '@/core/nothafen';
 import { kuestenlinienUmGebiet } from '@/data/overpass';
+import { punktLage, landDerPunkte } from '@/data/landcheck';
 import { boxUm, randFuer } from '@/core/landumfahrung';
 import { liesNavUrl, ohneNavParameter } from '@/core/navUebergabe';
 import { positionText } from '@/core/koordinaten';
@@ -174,6 +175,8 @@ interface Plan {
   schritt?: PlanSchritt | null;
 
   grenze?: Grenze | null;
+
+  land?: { anLand: string[]; ungeprueft: string[] };
 }
 
 type Grenze = { von: string; nach: string; art: 'binnen' | 'aussen' | 'ohne'; international: boolean | null };
@@ -958,7 +961,7 @@ function panelPlan(): string {
     html += knopf('neuerStart', wort('nav.startKarte'));
   }
   html += `<div class="tb-nav-k2">${knopf('ausPlan', wort('nav.ausPlan'))}${knopf('ausTrack', wort('nav.ausTrack'))}</div>`;
-  html += knopf('starten', wort('nav.starten'), 'primaer', !(p.punkte.length >= 2 && !p.rechnet));
+  html += knopf('starten', wort('nav.starten'), 'primaer', !(p.punkte.length >= 2 && !p.rechnet && p.land && !p.land.anLand.length));
   html += `<p class="tb-nav-leise">${esc(wort('nav.seekarte'))}</p>`;
   return html;
 }
@@ -969,6 +972,8 @@ function gefahrenBox(p: Plan): string {
   const pr = p.pruefung;
   const name = (g: Gefahr | null) => (g ? (g.name || wort(`nav.gefahr.${g.art}`)) : '');
   if (p.ohneWeg) zeilen.push({ stufe: 'rot', text: wort('nav.gefOhneWeg') });
+  if (p.land?.anLand.length) zeilen.push({ stufe: 'rot', text: wort('nav.gefPunktLand').replace('{namen}', p.land.anLand.join(', ')) });
+  if (p.land?.ungeprueft.length) zeilen.push({ stufe: 'orange', text: wort('nav.gefPunktUngeprueft').replace('{namen}', p.land.ungeprueft.join(', ')) });
   if (pr?.ueberLand.length) zeilen.push({ stufe: 'rot', text: wort('nav.gefLand').replace('{n}', String(pr.ueberLand[0]! + 1)) });
   if (pr?.durchVtg.length) zeilen.push({ stufe: 'orange', text: wort('nav.gefVtg').replace('{n}', String(pr.durchVtg[0]! + 1)) });
   if (pr?.gefahr.stufe === 'rot') zeilen.push({ stufe: 'rot', text: wort('nav.gefRot').replace('{name}', name(pr.gefahr.gefahr)) });
@@ -1286,6 +1291,13 @@ function startAusGps(lauf: Plan): void {
 }
 
 function zielGetippt(p: Punkt): void {
+  void punktLage(p).then((l) => {
+    if (l === 'land') { toast(wort('nav.punktAnLand')); return; }
+    zielGetipptJetzt(p);
+  });
+}
+
+function zielGetipptJetzt(p: Punkt): void {
   gewaehlt = null;
   const boot = bootFuerPlan();
 
@@ -1342,8 +1354,17 @@ function zuFlach(p: Plan): boolean {
 function pruefePlan(): void {
   if (!plan) return;
   if (plan.daten) plan.pruefung = pruefeRoute(plan.punkte, plan.daten);
+  delete plan.land;
   zeichneAlles();
   const lauf = plan;
+
+  const pruefen = lauf.punkte.map((q, i) => ({ q, i })).filter(({ q, i }) => !(i === 0 && q.name === wort('nav.eigenePos')));
+  const nameVon = (k: number): string => { const i = pruefen[k]!.i; return lauf.punkte[i]!.name || wort('nav.wp').replace('{n}', String(i)); };
+  void landDerPunkte(pruefen.map((x) => x.q)).then((r) => {
+    if (plan !== lauf) return;
+    lauf.land = { anLand: r.anLand.map(nameVon), ungeprueft: r.ungeprueft.map(nameVon) };
+    zeichneAlles();
+  });
   void flachsteStelle(lauf.punkte).then((u) => { if (plan === lauf) { lauf.flachste = u; zeichneAlles(); } });
   void grenzeDerRoute(lauf.punkte).then((g) => { if (plan === lauf) { lauf.grenze = g; zeichneAlles(); } });
 }
@@ -1453,18 +1474,25 @@ function bearbeitet(): { punkte: NavWegpunkt[]; fest: number; setze: (p: NavWegp
 
 const griffAktionen: GriffAktionen = {
   ziehen(k, p) {
-    const b = bearbeitet();
-    const neu = b && verschiebe(b.punkte, k, p, b.fest);
-    if (b && neu) { gewaehlt = k; b.setze(neu); }
+
+    void punktLage(p).then((l) => {
+      if (l === 'land') { toast(wort('nav.punktAnLand')); zeichneAlles(); return; }
+      const b = bearbeitet();
+      const neu = b && verschiebe(b.punkte, k, p, b.fest);
+      if (b && neu) { gewaehlt = k; b.setze(neu); }
+    });
   },
   waehlen(k) {
     gewaehlt = gewaehlt === k ? null : k;
     zeichneAlles();
   },
   einfuegen(nach, p) {
-    const b = bearbeitet();
-    const neu = b && fuegeEin(b.punkte, nach, p, (q) => ({ lat: q.lat, lon: q.lon, name: 'WP 0' }), b.fest);
-    if (b && neu) { gewaehlt = nach + 1; b.setze(neu); }
+    void punktLage(p).then((l) => {
+      if (l === 'land') { toast(wort('nav.punktAnLand')); zeichneAlles(); return; }
+      const b = bearbeitet();
+      const neu = b && fuegeEin(b.punkte, nach, p, (q) => ({ lat: q.lat, lon: q.lon, name: 'WP 0' }), b.fest);
+      if (b && neu) { gewaehlt = nach + 1; b.setze(neu); }
+    });
   },
 };
 
@@ -1639,6 +1667,14 @@ export function routeHierher(p: Punkt): void {
 function geheZuGetippt(p: Punkt, name?: string): void {
   const boot = an.position();
   if (!boot) { toast(wort('nav.keinePos')); return; }
+
+  void punktLage(p).then((l) => {
+    if (l === 'land') { toast(wort('nav.punktAnLand')); return; }
+    geheZuJetzt(boot, p, name);
+  });
+}
+
+function geheZuJetzt(boot: Punkt, p: Punkt, name?: string): void {
   const zielName = name ?? wort('nav.punkt');
   starteRoute([{ ...boot, name: wort('nav.eigenePos') }, { ...p, name: zielName }], 'gehezu');
   const lauf = route;
@@ -2232,7 +2268,10 @@ function aktion(a: string): void {
       return;
     case 'ausPlan': void ausToernplanung(); return;
     case 'ausTrack': ausTrack(); return;
-    case 'starten': if (plan && plan.punkte.length >= 2) starteRoute(plan.punkte, plan.quelle); return;
+    case 'starten':
+      if (plan?.land?.anLand.length) { toast(wort('nav.gefPunktLand').replace('{namen}', plan.land.anLand.join(', '))); return; }
+      if (plan && plan.punkte.length >= 2 && plan.land) starteRoute(plan.punkte, plan.quelle);
+      return;
     case 'wpLoeschen': loescheGewaehlten(); return;
     case 'wpRadius': {
       const b = bearbeitet();

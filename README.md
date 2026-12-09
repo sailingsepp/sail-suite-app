@@ -6,9 +6,9 @@ use at sea without a connection.
 
 | App | Version | Purpose |
 |---|---|---|
-| **VoyagePlan** · Törnplanung | 6.1.1 | Plans the whole voyage: which harbour on which day |
-| **CourseCast** · Tagesplanung | 6.2.2 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.26.3 | Automatic logbook and backup navigation on the phone already on board |
+| **VoyagePlan** · Törnplanung | 6.1.2 | Plans the whole voyage: which harbour on which day |
+| **CourseCast** · Tagesplanung | 6.2.3 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
+| **SailPilot** · TörnNavLog | 6.26.4 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.1 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -845,7 +845,7 @@ The formulas and methods behind the suite's figures, kept current with the code.
   the right of its symbol, otherwise to the left, otherwise left out, with
   boxes in screen pixels; at night the lights and their characteristics
   are placed first.
-- **Waypoint on land (CourseCast)**: a point is on land when it lies inside
+- **Waypoint on land (CourseCast, SailPilot, VoyagePlan)**: a point is on land when it lies inside
   the fine land rings of its 0.5° tile of the own chart (even–odd rule); a
   tile of the chart without land is water. Outside the chart: OSM coastline
   within 1.5, 4 or 10 NM, land when most of the 5 nearest segments have the
@@ -853,6 +853,10 @@ The formulas and methods behind the suite's figures, kept current with the code.
   rings of 0.03, 0.06, 0.1, 0.2, 0.35, 0.5, 0.75, 1 and 1.5 NM in 16 directions,
   only when the chart also has water there; otherwise it is not set, and a
   route with a point on land or an unchecked point is not calculated.
+  SailPilot and VoyagePlan block only points without water within 1.5 NM
+  (berths on a quay stay); SailPilot does not start such a route, VoyagePlan
+  does not plan with one, also with an unchecked point; SailPilot marks an
+  unchecked point only.
 - **Built-up areas and roads of the own chart**: OSM
   `landuse=residential/commercial/retail/industrial` areas and
   `highway=motorway/trunk/primary/secondary/tertiary` ways within 3 km of
