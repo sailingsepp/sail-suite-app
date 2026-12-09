@@ -499,6 +499,12 @@ el<HTMLButtonElement>('btn-calc').addEventListener('click', async () => {
     return;
   }
 
+  setStatus(aktuelleSprache() === 'en' ? 'Land/water check running …' : 'Land-/Wasser-Prüfung läuft …');
+  const landSperre = await routeMap.landSperre();
+  if (lauf !== laufToken) return;
+  if (landSperre) { setStatus(landSperre, true); return; }
+  setStatus('');
+
   for (let i = 1; i < routeMap.route.length - 1; i++) {
     const p = routeMap.route[i]!;
     if (p.halt !== undefined) continue;

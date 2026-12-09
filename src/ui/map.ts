@@ -147,6 +147,10 @@ export class RouteMap {
 
   private landCheckToken = 0;
 
+  private landLauf: Promise<void> = Promise.resolve();
+
+  private landSperreText: string | null = null;
+
   private wetter: Wetterwerkzeug;
 
   private routeSchluessel = '';
@@ -196,9 +200,10 @@ export class RouteMap {
     addStandortStart(this.map, (lat, lon) => this.setzeStart(lat, lon));
 
     const setze = (p: { lat: number; lon: number }): void => {
-      this.route.push({ lat: p.lat, lon: p.lon, marker: null });
+      const neu: RoutenPunkt = { lat: p.lat, lon: p.lon, marker: null };
+      this.route.push(neu);
       this.redrawPoints();
-      void this.pruefeRoute();
+      void this.pruefeRoute({ punkt: neu, vorher: null });
     };
 
     const objekte = objektFensterAuf(this.map, {
@@ -211,24 +216,28 @@ export class RouteMap {
   }
 
   setzeStart(lat: number, lon: number): void {
-    const start = this.route[0];
+    let start = this.route[0];
+    const vorher = start ? { lat: start.lat, lon: start.lon } : null;
     if (start) { start.lat = lat; start.lon = lon; }
-    else this.route.push({ lat, lon, marker: null });
+    else { start = { lat, lon, marker: null }; this.route.push(start); }
     this.redrawPoints();
     this.map.setView([lat, lon], Math.max(this.map.getZoom(), 13));
-    void this.pruefeRoute();
+    void this.pruefeRoute({ punkt: start, vorher });
   }
 
   setzeZiel(lat: number, lon: number): void {
     if (this.route.length === 0) return;
-    if (this.route.length === 1) this.route.push({ lat, lon, marker: null });
+    let ziel: RoutenPunkt;
+    let vorher: { lat: number; lon: number } | null = null;
+    if (this.route.length === 1) { ziel = { lat, lon, marker: null }; this.route.push(ziel); }
     else {
-      const ziel = this.route[this.route.length - 1]!;
+      ziel = this.route[this.route.length - 1]!;
+      vorher = { lat: ziel.lat, lon: ziel.lon };
       ziel.lat = lat; ziel.lon = lon;
     }
     this.redrawPoints();
     this.map.fitBounds(L.latLngBounds(this.route.map((p) => [p.lat, p.lon] as [number, number])), { padding: [30, 30], maxZoom: 13 });
-    void this.pruefeRoute();
+    void this.pruefeRoute({ punkt: ziel, vorher });
   }
 
   undo(): void {
@@ -277,17 +286,30 @@ export class RouteMap {
         .addTo(this.map).bindTooltip(escapeHtml(name), { direction: 'top', offset: [0, -16] });
       p.marker.on('dragend', () => {
         const pos = p.marker!.getLatLng();
+        const vorher = { lat: p.lat, lon: p.lon };
         p.lat = pos.lat; p.lon = pos.lng;
         this.redrawPoints();
-        void this.pruefeRoute();
+        void this.pruefeRoute({ punkt: p, vorher });
       });
     });
     this.onChange();
   }
 
-  private async pruefeRoute(): Promise<void> {
+  private pruefeRoute(neu?: { punkt: RoutenPunkt; vorher: { lat: number; lon: number } | null }, vorab: LandMeldung[] = []): Promise<void> {
+    const lauf = this.pruefeRouteJetzt(neu, vorab);
+    this.landLauf = lauf;
+    return lauf;
+  }
+
+  async landSperre(): Promise<string | null> {
+    let lauf: Promise<void>;
+    do { lauf = this.landLauf; await lauf; } while (lauf !== this.landLauf);
+    return this.route.length ? this.landSperreText : null;
+  }
+
+  private async pruefeRouteJetzt(neu: { punkt: RoutenPunkt; vorher: { lat: number; lon: number } | null } | undefined, vorab: LandMeldung[]): Promise<void> {
     const token = ++this.landCheckToken;
-    if (this.route.length === 0) { this.onWarnung([]); return; }
+    if (this.route.length === 0) { this.landSperreText = null; this.onWarnung(vorab); return; }
     const en = aktuelleSprache() === 'en';
     const wegpunktName = (i: number, istStart: boolean, istZiel: boolean): string =>
       istStart ? 'Start' : (istZiel ? (en ? 'Destination' : 'Ziel') : (en ? 'Waypoint ' : 'Wegpunkt ') + i);
@@ -298,22 +320,37 @@ export class RouteMap {
     if (token !== this.landCheckToken) return;
 
     if (wegpunktPruefungen.every((pr) => !pr.geprueft)) {
-      this.onWarnung([{
-        art: 'info',
+      this.landSperreText = en
+        ? 'The land/water check could not run: no calculation without it. Please try again in a minute.'
+        : 'Die Land-/Wasser-Prüfung konnte nicht durchgeführt werden: Ohne sie wird nicht gerechnet. Bitte in einer Minute erneut versuchen.';
+      this.onWarnung([...vorab, {
+        art: 'warnung',
         text: en
-          ? '<b>The land/water check could not run</b>. The coastline data (OpenStreetMap) is '
-            + 'currently unavailable. No warning appearing here does <b>not</b> mean the points are '
-            + 'in the water: please check against the nautical chart yourself.'
-          : '<b>Die Land-/Wasser-Prüfung konnte nicht durchgeführt werden</b>. Die '
-            + 'Küstenlinien-Daten (OpenStreetMap) sind gerade nicht abrufbar. Dass keine Warnung '
-            + 'erscheint, heißt hier <b>nicht</b>, dass die Punkte im Wasser liegen: bitte selbst '
-            + 'gegen die Seekarte prüfen.',
+          ? '<b>The land/water check could not run</b>. The own chart does not cover these points and the '
+            + 'coastline data (OpenStreetMap) is currently unavailable. No calculation until the points are checked.'
+          : '<b>Die Land-/Wasser-Prüfung konnte nicht durchgeführt werden</b>. Die eigene Seekarte deckt diese '
+            + 'Punkte nicht, und die Küstenlinien-Daten (OpenStreetMap) sind gerade nicht abrufbar. Gerechnet wird erst, '
+            + 'wenn die Punkte geprüft sind.',
       }]);
       return;
     }
 
-    const warnungen: LandMeldung[] = [];
+    const warnungen: LandMeldung[] = [...vorab];
     let verschoben = false;
+    const anLand: string[] = [];
+
+    const zurueck = neu && wegpunktPruefungen.findIndex((pr, i) => pr.aufLand && !pr.korrektur && this.route[i] === neu.punkt);
+    if (neu && zurueck !== undefined && zurueck >= 0) {
+      const istStart = zurueck === 0, istZiel = zurueck === this.route.length - 1 && this.route.length > 1;
+      const name = wegpunktName(zurueck, istStart, istZiel);
+      if (neu.vorher) { neu.punkt.lat = neu.vorher.lat; neu.punkt.lon = neu.vorher.lon; }
+      else { if (neu.punkt.marker) this.map.removeLayer(neu.punkt.marker); this.route.splice(zurueck, 1); }
+      this.redrawPoints();
+      const text = neu.vorher
+        ? (en ? `${name} would be on land: moved back.` : `${name} läge an Land: zurückgesetzt.`)
+        : (en ? 'The point is on land and was not set.' : 'Der Punkt liegt an Land und wurde nicht gesetzt.');
+      return this.pruefeRouteJetzt(undefined, [...vorab, { text, art: 'warnung' }]);
+    }
     wegpunktPruefungen.forEach((pr, i) => {
       if (!pr.aufLand) return;
       const istStart = i === 0, istZiel = i === this.route.length - 1 && this.route.length > 1;
@@ -327,7 +364,8 @@ export class RouteMap {
           art: 'warnung',
         });
       } else {
-        warnungen.push({ text: en ? `${name} is on land: please move it.` : `${name} liegt an Land: bitte verschieben.`, art: 'warnung' });
+        anLand.push(name);
+        warnungen.push({ text: en ? `${name} is on land: please move it. No calculation until then.` : `${name} liegt an Land: bitte verschieben. Bis dahin wird nicht gerechnet.`, art: 'warnung' });
       }
     });
     if (verschoben) this.redrawPoints();
@@ -370,13 +408,20 @@ export class RouteMap {
     }, []);
     if (ungeprueft.length) {
       warnungen.push({
-        art: 'info',
+        art: 'warnung',
         text: en
-          ? `No coastline data was available for ${ungeprueft.join(', ')}: not checked there.`
-          : `Für ${ungeprueft.join(', ')} lagen keine Küstenlinien-Daten vor: dort wurde nicht geprüft.`,
+          ? `No chart or coastline data was available for ${ungeprueft.join(', ')}: not checked there. No calculation until then.`
+          : `Für ${ungeprueft.join(', ')} lagen weder Seekarte noch Küstenlinien-Daten vor: dort nicht geprüft. Bis dahin wird nicht gerechnet.`,
       });
     }
 
+    this.landSperreText = anLand.length
+      ? (en ? `${anLand.join(', ')} ${anLand.length > 1 ? 'are' : 'is'} on land. Please move ${anLand.length > 1 ? 'them' : 'it'} into the water.`
+        : `${anLand.join(', ')} ${anLand.length > 1 ? 'liegen' : 'liegt'} an Land. Bitte ins Wasser verschieben.`)
+      : ungeprueft.length
+        ? (en ? `${ungeprueft.join(', ')} could not be checked for land: no calculation without it. Please try again in a minute.`
+          : `${ungeprueft.join(', ')}: Land-/Wasser-Prüfung nicht möglich, ohne sie wird nicht gerechnet. Bitte in einer Minute erneut versuchen.`)
+        : null;
     this.onWarnung(warnungen);
   }
 
