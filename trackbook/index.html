@@ -7,7 +7,7 @@
 <meta name="author" content="Sepp">
 <meta name="description" content="TörnNavLog: zeichnet Position, Fahrt und Kurs auf und macht daraus ein Logbuch. Teil der Segler-Suite &quot;Sail-Suite&quot;. © 2026 by Sepp.">
 <meta name="application-name" content="Sail-Suite">
-<meta name="app-version" content="6.26.4">
+<meta name="app-version" content="6.27.0">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -500,6 +500,17 @@
     <h2 id="tb-seewetter-titel">Seewetterbericht</h2>
     <div class="tb-seewetter-inhalt" id="tb-seewetter-inhalt" aria-live="polite"></div>
     <button type="button" class="btn tb-gross" id="btn-seewetter-erneut" hidden data-i18n="seewetter.erneut">Erneut versuchen</button>
+  </div>
+</div>
+
+<div class="tb-modal tb-modal-lang" id="tb-navtex-modal" hidden tabindex="-1" role="dialog"
+     aria-modal="true" aria-labelledby="tb-navtex-titel">
+  <div class="tb-modal-inhalt tb-modal-mit-x">
+    <button type="button" class="tb-modal-x" id="btn-navtex-zu" data-i18n-aria-label="navtex.schliessen"
+            aria-label="Schließen">×</button>
+    <h2 id="tb-navtex-titel" data-i18n="navtex.titel">Nautische Warnungen (NAVTEX)</h2>
+    <button type="button" class="btn" id="btn-navtex-karte" aria-pressed="false" data-i18n="navtex.karteEin">Auf der Karte zeigen</button>
+    <div class="tb-navtex-inhalt" id="tb-navtex-inhalt" aria-live="polite"></div>
   </div>
 </div>
 

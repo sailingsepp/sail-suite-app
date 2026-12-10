@@ -436,6 +436,23 @@ html.nav-an[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-tbSeezeic
 [data-theme="nacht"] .tb-sw-mw.stufe-3 { border-color: #C9731A; }
 .tb-sw-mw-dienst { font-size: 12px; color: var(--muted); }
 
+.tb-navtex-inhalt h3 { margin: 16px 0 8px; font-size: 14px; }
+.tb-navtex-stand { margin: 10px 0 0; }
+.tb-navtex-w { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--gelb); border-left-width: 4px; color: var(--text); }
+.tb-navtex-w > summary { display: flex; flex-direction: column; gap: 2px; cursor: pointer; list-style-position: outside; min-width: 0; }
+.tb-navtex-w > summary b, .tb-navtex-w > summary span { overflow-wrap: anywhere; }
+.tb-navtex-quelle { font-size: 12px; color: var(--muted); }
+.tb-navtex-text {
+  margin: 8px 0 0; padding: 8px; border-radius: 6px; border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.4;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%;
+}
+.tb-navtex-karte { margin-top: 8px; }
+.tb-navtex-quellen a { color: var(--teal); }
+.tb-navtex-flaeche { stroke: var(--gelb); fill: var(--gelb); }
+.tb-navtex-punkt { stroke: var(--gelb); fill: var(--gelb); }
+.tb-navtex-flaeche.tb-navtex-alt, .tb-navtex-punkt.tb-navtex-alt { stroke: var(--muted); fill: var(--muted); stroke-opacity: 0.7; }
+
 .tb-sw-zweit { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); }
 .tb-sw-zweit .brief-src { font-size: 11px; color: var(--muted); margin-top: 10px; }
 

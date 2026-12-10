@@ -52,6 +52,7 @@ import { initToernAuswahl, oeffneToernFenster } from './toernauswahl';
 import { initCoastguard, aktualisiereCoastguard } from './coastguard';
 import { initFunkspruch } from './funkspruch';
 import { initSeewetter, seewetterNeuZeichnen } from './seewetter';
+import { navtexNeuZeichnen } from './navtex';
 import { initGezeiten, gezeitenNeuZeichnen, gezeitenStreifen } from './gezeiten';
 import { initKompendium } from '@/shell/kompendium';
 import { initTechnik } from '@/shell/technik';
@@ -1115,6 +1116,7 @@ aufSprachwechsel(() => {
   aisNeuZeichnen();
   beschrifteAusrichtung();
   seewetterNeuZeichnen();
+  navtexNeuZeichnen();
   gezeitenNeuZeichnen();
 });
 

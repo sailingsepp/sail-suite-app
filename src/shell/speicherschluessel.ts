@@ -60,6 +60,10 @@ export const SCHLUESSEL = {
   liveErsetzen: 'sail-suite:live-ersetzen',
 
   bisOffen: 'sail-suite:bis-offen',
+
+  navtex: 'sail-suite:navtex',
+
+  navtexKarte: 'sail-suite:navtex-karte',
 } as const;
 
 const ALT = 'leinen-los:';

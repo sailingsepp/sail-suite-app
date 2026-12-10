@@ -757,7 +757,7 @@
         </span>
         <span class="marke-block">
           <span class="marke" data-de="Prod 6" data-en="Prod 6">Prod 6</span>
-          <span class="app-version" data-app="trackbook" title="Version 6.26.4">v6.26.4</span>
+          <span class="app-version" data-app="trackbook" title="Version 6.27.0">v6.27.0</span>
         </span>
       </a>
     </li>
@@ -1179,6 +1179,7 @@
         <p><b>Amtliche Wetterwarnungen:</b> Für die Warnungen schickt die Tagesplanung ein Rechteck um die Route, TörnNavLog eines
  von rund einem Grad um die Position an diesen Server. Er antwortet aus seinem eigenen Bestand, den er unabhängig davon alle
  10 Minuten für ganze Länder bei MeteoAlarm (EUMETNET) holt; Rechteck und Position gehen nicht weiter. Gespeichert wird nichts.</p>
+        <p><b>Nautische Warnungen (NAVTEX):</b> TörnNavLog schickt für die Warnungen ein Rechteck von rund drei Grad um Position und Route an diesen Server. Er antwortet aus seinem eigenen Bestand, den er unabhängig davon alle 30 Minuten von den Seiten von Plovput, Guardia Costiera und IHM holt; Rechteck und Position gehen nicht weiter. Am Server wird nichts davon gespeichert; das Gerät behält die letzte Antwort für die Fahrt ohne Netz.</p>
         <p><b>Amtliche Warnung an die Crew:</b> Ist TörnNavLog in einem aktiven Törn offen, meldet es
  mit Netz an diesen Server, welcher amtliche Seewetterbericht (Kroatien, Griechenland, Italien, Spanien)
  und welche Seegebiete für die eigene Position gelten, auch ohne laufende Aufzeichnung. Übertragen werden
@@ -1495,6 +1496,7 @@
         <p><b>Official weather warnings:</b> for the warnings CourseCast sends a rectangle around the route, SailPilot one of
  about one degree around the position, to this server. It answers from its own store, which it fetches every 10 minutes for
  whole countries from MeteoAlarm (EUMETNET) regardless; rectangle and position go no further. Nothing is stored.</p>
+        <p><b>Navigational warnings (NAVTEX):</b> for the warnings SailPilot sends a rectangle of about three degrees around position and route to this server. It answers from its own store, which it fetches every 30 minutes from the pages of Plovput, Guardia Costiera and IHM regardless; rectangle and position go no further. The server stores none of it; the device keeps the last answer for sailing without network.</p>
         <p><b>Official warning to the crew:</b> while SailPilot is open within an active voyage, it reports to that
  server, when online, which official marine forecast (Croatia, Greece, Italy, Spain) and which sea areas apply
  to its own position, also without a running recording. Only the country and the names of the sea areas are
@@ -1794,7 +1796,7 @@
   var lies = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var schreib = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {  } };
 
-  ['merken', 'sprache', 'theme', 'tour-gesehen', 'einstieg-gesehen', 'sidebar-width', 'map-height', 'plan-map-height', 'plan-sidebar-width', 'plan-sidebar-left', 'plan-seamarks', 'book-list', 'routes', 'stream-name', 'stopp-gemeldet', 'tankstelle', 'seegrenze-zuletzt', 'seegrenze-verlassen', 'anker-drossel', 'ziel-namen', 'theme-ort', 'nav-wetter', 'nav-kartenstil', 'blitz-radius', 'blitz-gewarnt', 'laufband-aus', 'ein-bildschirm-stufe', 'nav-kopf-klein', 'meeresgebiet', 'meerengen', 'bordkasse-ausstand', 'bordkasse-waehrung', 'wechselkurse', 'fehlstart-bereinigt', 'live-ersetzen', 'bis-offen']
+  ['merken', 'sprache', 'theme', 'tour-gesehen', 'einstieg-gesehen', 'sidebar-width', 'map-height', 'plan-map-height', 'plan-sidebar-width', 'plan-sidebar-left', 'plan-seamarks', 'book-list', 'routes', 'stream-name', 'stopp-gemeldet', 'tankstelle', 'seegrenze-zuletzt', 'seegrenze-verlassen', 'anker-drossel', 'ziel-namen', 'theme-ort', 'nav-wetter', 'nav-kartenstil', 'blitz-radius', 'blitz-gewarnt', 'laufband-aus', 'ein-bildschirm-stufe', 'nav-kopf-klein', 'meeresgebiet', 'meerengen', 'bordkasse-ausstand', 'bordkasse-waehrung', 'wechselkurse', 'fehlstart-bereinigt', 'live-ersetzen', 'bis-offen', 'navtex', 'navtex-karte']
     .forEach(function (n) {
       var alt = lies('leinen-los:' + n);
       if (alt === null) return;

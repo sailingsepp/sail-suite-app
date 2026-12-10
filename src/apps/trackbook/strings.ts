@@ -346,6 +346,37 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'menu.karten': 'Karten und Seezeichen',
     'menu.wetter': 'Wind & See beobachtet',
     'menu.ais': 'Schiffe in meiner Nähe',
+    'navtex.titel': 'Nautische Warnungen (NAVTEX)',
+    'navtex.schliessen': 'Schließen',
+    'navtex.karteEin': 'Auf der Karte zeigen',
+    'navtex.karteAus': 'Von der Karte nehmen',
+    'navtex.aufKarte': 'Auf der Karte',
+    'navtex.laedt': 'Warnungen werden geladen …',
+    'navtex.nichtVerfuegbar': 'Nautische Warnungen nicht verfügbar',
+    'navtex.offline': 'Ohne Netz, kein gespeicherter Stand',
+    'navtex.stand': 'Stand',
+    'navtex.standAblage': 'Ohne Netz, gespeicherter Stand vom',
+    'navtex.teilweise': 'Der gespeicherte Stand deckt die Position nur teilweise ab.',
+    'navtex.quelleFehlt': 'Beim letzten Abruf nicht lesbar:',
+    'navtex.ohnePosition': 'Ohne Position: Ausschnitt der Karte.',
+    'navtex.nahTitel': 'Bis {n} sm um die Yacht und an der Route',
+    'navtex.keine': 'Keine Warnung mit Position in diesem Bereich',
+    'navtex.fehlend': 'Split Radio führt außerdem als gültig, ohne Text auf NAVTEX:',
+    'navtex.fehlendLink': 'Plovput',
+    'navtex.ohneOrtTitel': 'Ohne Position im Text',
+    'navtex.quellen': 'Quellen:',
+    'navtex.q.plovput': 'Split Radio (Plovput)',
+    'navtex.q.guardiacostiera': 'Guardia Costiera',
+    'navtex.q.ihm': 'NAVAREA III (IHM)',
+    'navtex.nr': 'Nr.',
+    'navtex.navarea': 'NAVAREA III',
+    'navtex.innen': 'Position im Gebiet',
+    'navtex.anRoute': 'an der Route',
+    'navtex.aussendung': 'Aussendung',
+    'navtex.bis': 'bis',
+    'navtex.gesendet': 'gesendet',
+    'navtex.ausgegeben': 'ausgegeben',
+    'navtex.sm': 'sm',
     'seewetter.titel': 'Seewetterbericht',
     'seewetter.warnTitel': 'Warnungen für die Küste (MeteoAlarm)',
     'seewetter.warnUnter': 'Bezirke an Land bis 12 sm um die Position, nächste 24 Stunden; zusätzlich zum Seewetterbericht.',
@@ -517,6 +548,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 <b>Straße von Messina</b> (Ebene Strom der Wetterkarte): eigene Stromkurven für die zehn Zonen, geeicht an den Stromwerten der Messina-Lotsen, die Zonen nach ihrer Zonenkarte verortet (<a href="https://www.pilotimessina.it/correnti-dello-stretto/" target="_blank" rel="noopener">pilotimessina.it</a>, © Messina Strait Pilot), gerechnet aus den harmonischen Konstanten des Istituto Idrografico della Marina. Im Log steht dabei immer „laut Vorhersage“ mit Modell und Abrufzeit.<br>
  <b>Blitze</b> (Wetterkarte und Blitzwache): <a href="https://view.eumetsat.int/" target="_blank" rel="noopener">EUMETView</a>, Ebene „LI Accumulated Flash Area“ des Lightning Imager auf Meteosat Third Generation, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>. Contains modified EUMETSAT Meteosat product 2026.<br>
  <b>Wetterwarnungen</b> (Fenster Seewetterbericht): die Warnungen der staatlichen Wetterdienste über <a href="https://meteoalarm.org/" target="_blank" rel="noopener">MeteoAlarm</a> auf EUMETNET MeteoGate, Daten der EUMETNET-Mitglieder, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>; über den eigenen Server.<br>
+ <b>Nautische Warnungen</b> (Werkzeug Wetter → NAVTEX): Split Radio von <a href="https://www.plovput.hr/en/radio-service/navtex-system/navtex-messages?MessageType=Q" target="_blank" rel="noopener">Plovput</a> (Kroatien), Avvisi urgenti ai naviganti der <a href="https://www.guardiacostiera.gov.it/portale/avvisi-urgenti-ai-naviganti" target="_blank" rel="noopener">Guardia Costiera</a> (Italien) und NAVAREA III des <a href="https://armada.defensa.gob.es/ihm/Aplicaciones/Navareas/Index_Navareas_xml_en.html" target="_blank" rel="noopener">Instituto Hidrográfico de la Marina</a> (Mittelmeer), Texte im Originalwortlaut; über den eigenen Server.<br>
  <b>Regenradar</b> (Werkzeug Wetter → WX): OPERA-Komposit der größten Reflektivität von <a href="https://www.eumetnet.eu/observations/weather-radar-network/" target="_blank" rel="noopener">EUMETNET</a> über die Open Radar Data API auf <a href="https://meteogate.eu/" target="_blank" rel="noopener">MeteoGate</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>; über Italien, wo OPERA keine Messung hat, das Produkt VMI von <a href="https://mappe.protezionecivile.gov.it/en/risks-maps-and-dashboards/radar-map/" target="_blank" rel="noopener">Radar-DPC</a> (Dipartimento della Protezione Civile), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC&nbsp;BY-SA&nbsp;4.0</a>. Das zusammengesetzte Bild steht unter <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC&nbsp;BY-SA&nbsp;4.0</a>. Die Bilder der letzten Stunde werden alle 5 Minuten über den eigenen Server abgerufen und als Bilder gerechnet, nur mit Netz, nicht gespeichert.<br>
  <b>Leuchtfeuer</b> (Blinken in der Navigation bei Nacht): Kennung, Farbe, Periode und Sektoren aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), einmal die Woche je Revier vorgerechnet.<br>
  <b>Eigene Seekarte</b>: Land, Küste, Stege und Molen, Ortsflächen und Hauptstraßen an der Küste, ausgewiesene Ankerplätze, Namen von Häfen, Marinas, Orten, Inseln, Gipfeln und Kaps, Flugplätze mit ICAO-Kennung, Pisten und Windräder im Küstenstreifen von 20&nbsp;km, Fährlinien und Verkehrstrennungsgebiete aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), einmal die Woche je Revier vorgerechnet; ob ein Flugplatz METAR meldet, aus der Stationsliste des <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA Aviation Weather Center</a> (gemeinfrei), beim Vorrechnen; das METAR selbst beim Antippen des Flugplatzes von dort über den eigenen Server; Gipfel nach der Sichtweite 2,07&nbsp;·&nbsp;√h sm aus Bowditch, <i>The American Practical Navigator</i>, Art. 2202.<br>
@@ -560,6 +592,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
  Die <b>Blitze</b> sind Beobachtungen des Wettersatelliten (Flächen von rund 4 km, in denen es in 5 Minuten mindestens einmal blitzte), beim Abruf rund 15 Minuten alt. Einzelne Blitze können fehlen oder falsch gemeldet sein, nach Manövern des Satelliten und frühmorgens auch ungenau liegen. Die <b>Blitzwache</b> fragt nur mit Netz und nur, solange das Log läuft, pausiert oder vor Anker liegt, alle 5 Minuten; ohne Netz warnt sie nicht. Keine Warnung heißt nicht, dass kein Gewitter in der Nähe ist.
  „<b>Wetterwarnung aktiv!!</b>“ im Laufband heißt: Der amtliche Seewetterbericht warnt für das eigene Seegebiet, oder MeteoAlarm warnt orange oder rot für einen Bezirk bis 12 sm. Das Feld ist rot bei einer Warnung im Seewetterbericht und bei Rot von MeteoAlarm, orange bei Orange. Fehlt die Zeile, kann trotzdem eine Warnung gelten (gelb, ohne Netz, Seegebiet nicht erkannt); maßgeblich ist der Bericht selbst.
  Die <b>Wetterwarnungen</b> im Fenster Seewetterbericht gelten für Bezirke an Land, deren Rand bis 12 sm von der eigenen Position liegt; ob eine Warnung auf See draußen gilt, sagt nur der Seewetterbericht. Sie kommen nur mit Netz, beim Abruf bis rund 20 Minuten alt.
+ Die <b>nautischen Warnungen</b> (NAVTEX) liest der Server alle 30 Minuten von den Webseiten der Dienste; neue Warnungen erscheinen deshalb mit Verzögerung, Positionen und Flächen sind aus dem Text gelesen. Maßgeblich bleibt die Aussendung über NAVTEX und UKW. Griechenland, Frankreich und die spanischen Küstenwarnungen fehlen.
  Das <b>Regenradar</b> zeigt gemessene Echos, beim Abruf 5 bis 15 Minuten alt, in Stufen der Regenrate nach Marshall-Palmer: Hagel und Schmelzschicht wirken stärker, als es regnet, fern vom Radar und hinter Bergen fehlt schwacher Regen. Griechenland, die Türkei, Zypern und Montenegro liefern keine Radare ins Komposit, Italien ergänzt der italienische Zivilschutz, in Echtzeit und ohne Prüfung verarbeitet; wo kein Radar reicht, zeigt es nichts (grau). Die Animation zeigt die Bilder der letzten Stunde und hält auf dem jüngsten. Ohne Netz kein Bild.
  Die <b>blinkenden Leuchtfeuer</b> zeigen Kennung und Farbe nach den Einträgen in OpenStreetMap; wo dort keine Taktfolge steht, ist sie aus Kennung und Periode nachgebildet, und die Feuer blinken nicht zur selben Zeit wie draußen. Auch das Fenster eines Feuers (Kennung, Wiederkehr, Höhe, Tragweite, Sektoren) gibt die Einträge in OpenStreetMap wieder; fehlende Angaben bleiben leer. Ist dort keine Kennung eingetragen, steht am Feuer ein ruhiger Ring, und es blinkt nicht. Maßgeblich sind Seekarte und Leuchtfeuerverzeichnis.
  Die Fenster von <b>Tonnen, Baken, Gefahrenstellen, Häfen und Tankstellen</b> geben die Einträge in OpenSeaMap und OpenStreetMap wieder: Fehlt dort ein Objekt oder eine Angabe (Tiefe, Kanal, Kraftstoff, Versorgung), fehlt es auch hier. Die Bedeutung einer Tonne folgt aus ihrer eingetragenen Art und Kategorie nach IALA Region A; ob sie draußen so liegt, zeigt nur der Blick. Die Versorgung eines Hafens umfasst eingetragene Einrichtungen im Umkreis von 500 m. Gefahrenstellen lädt die App mit Netz nach; ohne Netz sind nur die schon geladenen da. Eigene Symbole zeichnet sie nur, wenn die OpenSeaMap-Seezeichen aus sind oder kein Netz da ist. Maßgeblich sind amtliche Seekarte und Hafenhandbuch.
@@ -672,6 +705,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'nav.w.wetter': 'Wetter',
     'nav.wetter.karte': 'Wetterkarte', 'nav.wetter.wx': 'WX', 'nav.wetter.wxLang': 'WX: Regenradar auf der Karte',
     'nav.wetter.seewetter': 'Seewetterbericht',
+    'nav.wetter.navtex': 'NAVTEX', 'nav.wetter.navtexLang': 'NAVTEX: nautische Warnungen',
     'nav.w.karte': 'Karte',
     'nav.karte.basis': 'Basiskarte', 'nav.karte.topo1': 'Topographische Karte 1', 'nav.karte.topo2': 'Topographische Karte 2', 'nav.karte.luftbild': 'Luftbild',
     'nav.karte.luftbildFehlt': 'Luftbild nicht verfügbar',
@@ -1200,6 +1234,37 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'menu.karten': 'Charts and sea marks',
     'menu.wetter': 'Wind & sea observed',
     'menu.ais': 'Ships near me',
+    'navtex.titel': 'Navigational warnings (NAVTEX)',
+    'navtex.schliessen': 'Close',
+    'navtex.karteEin': 'Show on the chart',
+    'navtex.karteAus': 'Remove from the chart',
+    'navtex.aufKarte': 'On the chart',
+    'navtex.laedt': 'Loading warnings …',
+    'navtex.nichtVerfuegbar': 'Navigational warnings unavailable',
+    'navtex.offline': 'No network, no saved data',
+    'navtex.stand': 'As of',
+    'navtex.standAblage': 'No network, saved data from',
+    'navtex.teilweise': 'The saved data only partly covers the position.',
+    'navtex.quelleFehlt': 'Not readable at the last update:',
+    'navtex.ohnePosition': 'No position: area shown on the chart.',
+    'navtex.nahTitel': 'Within {n} NM of the yacht and along the route',
+    'navtex.keine': 'No warning with a position in this area',
+    'navtex.fehlend': 'Split Radio also lists as in force, without text on NAVTEX:',
+    'navtex.fehlendLink': 'Plovput',
+    'navtex.ohneOrtTitel': 'No position in the text',
+    'navtex.quellen': 'Sources:',
+    'navtex.q.plovput': 'Split Radio (Plovput)',
+    'navtex.q.guardiacostiera': 'Guardia Costiera',
+    'navtex.q.ihm': 'NAVAREA III (IHM)',
+    'navtex.nr': 'No.',
+    'navtex.navarea': 'NAVAREA III',
+    'navtex.innen': 'position inside the area',
+    'navtex.anRoute': 'along the route',
+    'navtex.aussendung': 'Broadcast',
+    'navtex.bis': 'to',
+    'navtex.gesendet': 'sent',
+    'navtex.ausgegeben': 'issued',
+    'navtex.sm': 'NM',
     'seewetter.titel': 'Marine forecast',
     'seewetter.warnTitel': 'Warnings for the coast (MeteoAlarm)',
     'seewetter.warnUnter': 'Districts ashore within 12 NM of the position, next 24 hours; in addition to the marine forecast.',
@@ -1394,6 +1459,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
 <b>Strait of Messina</b> (current layer of the weather map): stream curves of our own for the ten zones, fitted to the current values of the Messina pilots, the zones placed from their zone map (<a href="https://www.pilotimessina.it/correnti-dello-stretto/" target="_blank" rel="noopener">pilotimessina.it</a>, © Messina Strait Pilot), computed from the harmonic constants of the Istituto Idrografico della Marina. The log always reads "per forecast" with model and retrieval time.<br>
  <b>Lightning</b> (weather map and lightning watch): <a href="https://view.eumetsat.int/" target="_blank" rel="noopener">EUMETView</a>, layer “LI Accumulated Flash Area” of the Lightning Imager on Meteosat Third Generation, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>. Contains modified EUMETSAT Meteosat product 2026.<br>
  <b>Weather warnings</b> (marine forecast window): the warnings of the national weather services via <a href="https://meteoalarm.org/" target="_blank" rel="noopener">MeteoAlarm</a> on EUMETNET MeteoGate, data provided by EUMETNET members, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>; through our own server.<br>
+ <b>Navigational warnings</b> (Weather tool → NAVTEX): Split Radio from <a href="https://www.plovput.hr/en/radio-service/navtex-system/navtex-messages?MessageType=Q" target="_blank" rel="noopener">Plovput</a> (Croatia), the Avvisi urgenti ai naviganti of the <a href="https://www.guardiacostiera.gov.it/portale/avvisi-urgenti-ai-naviganti" target="_blank" rel="noopener">Guardia Costiera</a> (Italy) and NAVAREA III from the <a href="https://armada.defensa.gob.es/ihm/Aplicaciones/Navareas/Index_Navareas_xml_en.html" target="_blank" rel="noopener">Instituto Hidrográfico de la Marina</a> (Mediterranean), texts in their original wording; through our own server.<br>
  <b>Rain radar</b> (Weather tool → WX): OPERA maximum reflectivity composite by <a href="https://www.eumetnet.eu/observations/weather-radar-network/" target="_blank" rel="noopener">EUMETNET</a> via the Open Radar Data API on <a href="https://meteogate.eu/" target="_blank" rel="noopener">MeteoGate</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>; over Italy, where OPERA has no measurement, the VMI product of <a href="https://mappe.protezionecivile.gov.it/en/risks-maps-and-dashboards/radar-map/" target="_blank" rel="noopener">Radar-DPC</a> (Dipartimento della Protezione Civile), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC&nbsp;BY-SA&nbsp;4.0</a>. The combined image is licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC&nbsp;BY-SA&nbsp;4.0</a>. The images of the last hour are fetched every 5 minutes through our own server and rendered as images, only with network, not stored.<br>
  <b>Lights</b> (flashing in navigation at night): character, colour, period and sectors from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), precomputed weekly per sailing area.<br>
  <b>Own nautical chart</b>: land, coastline, piers and moles, built-up areas and main roads along the coast, designated anchorages, names of harbours, marinas, towns, islands, peaks and capes, airfields with ICAO code, runways and wind turbines within 20&nbsp;km of the coast, ferry routes and traffic separation schemes from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), precomputed once a week per cruising area; whether an airfield reports METAR from the station list of the <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA Aviation Weather Center</a> (public domain), at precomputation; the METAR itself, when the airfield is tapped, from there through our own server; peaks by the visibility range 2.07&nbsp;·&nbsp;√h nm from Bowditch, <i>The American Practical Navigator</i>, Art. 2202.<br>
@@ -1437,6 +1503,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
  The <b>lightning</b> shown is observed by weather satellite (areas of about 4 km in which lightning occurred at least once within 5 minutes) and is about 15 minutes old when downloaded. Single flashes may be missing or false, and after satellite manoeuvres and in the early morning their position may be less accurate. The <b>lightning watch</b> checks every 5 minutes, only with network and only while the log is running, paused or at anchor; without network it gives no warning. No warning does not mean there is no thunderstorm nearby.
  “<b>Weather warning in force!!</b>” in the ticker means: the official marine forecast warns for the own sea area, or MeteoAlarm warns orange or red for a district within 12 NM. The box is red for a warning in the marine forecast and for MeteoAlarm red, orange for orange. Without the line a warning may still apply (yellow, no network, sea area not recognised); the report itself is authoritative.
  The <b>weather warnings</b> in the marine forecast window apply to districts ashore, whose edge lies within 12 NM of the own position; whether a warning applies further out at sea only the marine forecast says. They need network and are up to about 20 minutes old when downloaded.
+ The <b>navigational warnings</b> (NAVTEX) are read by the server from the services’ web pages every 30 minutes, so new warnings appear with a delay; positions and areas are read from the text. The broadcast on NAVTEX and VHF remains authoritative. Greece, France and the Spanish coastal warnings are missing.
  The <b>rain radar</b> shows measured echoes, 5 to 15 minutes old when downloaded, in steps of rain rate after Marshall-Palmer: hail and the melting layer look heavier than the rain, and light rain far from a radar or behind mountains is missed. Greece, Turkey, Cyprus and Montenegro supply no radars to the composite; Italy is filled in by the Italian Civil Protection, processed in real time without validation; where no radar reaches, it shows nothing (grey). The animation shows the images of the last hour and pauses on the latest. No image without network.
  The <b>flashing lights</b> show character and colour as entered in OpenStreetMap; where no timing sequence is given, it is reconstructed from character and period, and the lights do not flash in step with the real ones. The window of a light (character, period, elevation, range, sectors) also shows the OpenStreetMap entries; missing details stay blank. Where no characteristic is recorded there, a steady ring marks the light, and it does not flash. The chart and the list of lights prevail.
  The windows of <b>buoys, beacons, hazards, harbours and fuel stations</b> show the entries in OpenSeaMap and OpenStreetMap: if an object or a detail (depth, channel, fuel, facilities) is missing there, it is missing here too. The meaning of a buoy follows from its recorded type and category under IALA Region A; only a look outside confirms it is there. A harbour's facilities include recorded facilities within 500 m. Hazards are loaded with a connection; offline only those already loaded are available. Own symbols are drawn only when the OpenSeaMap seamarks are off or there is no connection. The official chart and pilot book prevail.
@@ -1549,6 +1616,7 @@ export const STRINGS: Record<Sprache, Record<string, string>> = {
     'nav.w.wetter': 'Weather',
     'nav.wetter.karte': 'Weather map', 'nav.wetter.wx': 'WX', 'nav.wetter.wxLang': 'WX: rain radar on the map',
     'nav.wetter.seewetter': 'Marine forecast',
+    'nav.wetter.navtex': 'NAVTEX', 'nav.wetter.navtexLang': 'NAVTEX: navigational warnings',
     'nav.w.karte': 'Map',
     'nav.karte.basis': 'Base map', 'nav.karte.topo1': 'Topographic map 1', 'nav.karte.topo2': 'Topographic map 2', 'nav.karte.luftbild': 'Aerial imagery',
     'nav.karte.luftbildFehlt': 'Aerial imagery unavailable',

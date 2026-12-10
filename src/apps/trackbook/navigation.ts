@@ -51,6 +51,7 @@ import { istOnline } from './netz';
 import { seekartenNamen } from '@/map/seekartenNamen';
 import { zentriere, folgeNicht, seezeichenAn, setzeSeezeichen, sichtbarerAusschnitt, karteZiehenNeu, karteObjekt, seekarteObjekt, kartenWinkel, radarObjekt, luftbildObjekt, kartenStil, setzeKartenStil } from './karte';
 import { oeffneSeewetter } from './seewetter';
+import { oeffneNavtex, navtexKarteAn, navtexBeiWechsel, initNavtex } from './navtex';
 import { stoppeTon } from './ton';
 import { sage, verwirf } from './ansage';
 import { ANSAGE, annaeherungText, faelligeAnnaeherung, offTrackText, routeGestartet, vtgText, wegpunktText, ANNAEHERUNG_ANSAGEN_S } from '@/core/ansagen';
@@ -635,7 +636,9 @@ function wetterBaumInhalt(): string {
   return `<button type="button" class="tb-nav-log-k${karte ? ' an' : ''}" data-aktion="wetter:karte" aria-pressed="${karte}">${icon('wind')}<span>${esc(wort('nav.wetter.karte'))}</span></button>`
     + `<button type="button" class="tb-nav-log-k${wx ? ' an' : ''}" data-aktion="wetter:wx" aria-pressed="${wx}" aria-label="${esc(wort('nav.wetter.wxLang'))}" title="${esc(wort('nav.wetter.wxLang'))}">${icon('radar')}<span>${esc(wort('nav.wetter.wx'))}</span></button>`
 
-    + `<button type="button" class="tb-nav-log-k" data-aktion="wetter:seewetter">${icon('dokument')}<span>${esc(wort('nav.wetter.seewetter'))}</span></button>`;
+    + `<button type="button" class="tb-nav-log-k" data-aktion="wetter:seewetter">${icon('dokument')}<span>${esc(wort('nav.wetter.seewetter'))}</span></button>`
+
+    + `<button type="button" class="tb-nav-log-k${navtexKarteAn() ? ' an' : ''}" data-aktion="wetter:navtex" aria-label="${esc(wort('nav.wetter.navtexLang'))}" title="${esc(wort('nav.wetter.navtexLang'))}">${icon('warnung')}<span>${esc(wort('nav.wetter.navtex'))}</span></button>`;
 }
 
 function chronoBaumInhalt(): string {
@@ -2043,6 +2046,12 @@ export function initNavigation(anbindung: NavAnbindung): void {
 
   radarObjekt()?.beiWechsel(() => { letzteLeiste = ''; zeichneLeisteWerkzeuge(); });
 
+  initNavtex({
+    position: () => an.position(),
+    route: () => (route ? [...(an.position() ? [an.position()!] : []), ...route.wegpunkte.slice(route.naechster)] : []),
+  });
+  navtexBeiWechsel(() => { letzteLeiste = ''; letzterBaum.clear(); zeichneLeisteWerkzeuge(); });
+
   luftbildObjekt()?.beiWechsel(() => { letzteLeiste = ''; zeichneLeisteWerkzeuge(); });
 
   schreibe(K.leisteZu, true);
@@ -2228,6 +2237,13 @@ function aktion(a: string): void {
     letzteLeiste = '';
     zeichneLeisteWerkzeuge();
     oeffneSeewetter();
+    return;
+  }
+  if (a === 'wetter:navtex') {
+    wetterBaum = false;
+    letzteLeiste = '';
+    zeichneLeisteWerkzeuge();
+    oeffneNavtex();
     return;
   }
   if (a === 'wetter:wx') {

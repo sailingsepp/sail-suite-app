@@ -55,6 +55,14 @@ export function decktBox(index: Pick<KuestenIndex, 'kachelGrad' | 'gebiete'>, b:
   });
 }
 
+export const MITTELMEER_GEBIETE: readonly [number, number, number, number][] = [
+  [-6, 34.5, 3, 41],
+  [3, 36, 12.5, 41],
+  [9.5, 30, 25.5, 35],
+  [12, 34.5, 22.5, 40],
+  [25, 30.5, 36.5, 37.5],
+];
+
 export function aufKachelkanten([w, s, o, n]: [number, number, number, number], g: number): [number, number, number, number] {
   return [Math.floor(w / g) * g, Math.floor(s / g) * g, Math.ceil(o / g) * g, Math.ceil(n / g) * g];
 }

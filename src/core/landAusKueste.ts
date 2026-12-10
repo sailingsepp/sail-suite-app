@@ -57,6 +57,28 @@ function randLage(p: Pkt, b: KachelBox): number {
   return 2 * B + H + (b.n - p[0]);
 }
 
+const NAH = 1e-5;
+
+function verbindeNahe(offen: Pkt[][], ringe: number[][]): void {
+  const nah = (p: Pkt, q: Pkt) => Math.abs(p[0] - q[0]) < NAH && Math.abs(p[1] - q[1]) < NAH;
+  for (let weiter = true; weiter;) {
+    weiter = false;
+    for (let a = 0; a < offen.length && !weiter; a++) {
+      const ende = offen[a]![offen[a]!.length - 1]!;
+      const c = offen.findIndex((k) => nah(ende, k[0]!));
+      if (c < 0) continue;
+      if (c === a) {
+        ringe.push([...offen[a]!, offen[a]![0]!].flat());
+        offen.splice(a, 1);
+      } else {
+        offen[a] = offen[a]!.concat(offen[c]!);
+        offen.splice(c, 1);
+      }
+      weiter = true;
+    }
+  }
+}
+
 export function landAusKueste(stuecke: readonly Pkt[][], b: KachelBox): LandAusKueste {
   const ketten = verbinde(stuecke);
   const ringe: number[][] = [];
@@ -66,6 +88,7 @@ export function landAusKueste(stuecke: readonly Pkt[][], b: KachelBox): LandAusK
     else if (amRand(k[0]!, b) && amRand(k[k.length - 1]!, b)) offen.push(k);
     else return { ringe: [], hintergrund: null, fehler: `Kette endet nicht am Rand (${schluessel(k[0]!)} → ${schluessel(k[k.length - 1]!)})` };
   }
+  verbindeNahe(offen, ringe);
   if (!offen.length) return { ringe, hintergrund: null };
   const B = b.o - b.w, H = b.n - b.s, U = 2 * (B + H);
   const ecken: [number, Pkt][] = [[0, [b.s, b.w]], [B, [b.s, b.o]], [B + H, [b.n, b.o]], [2 * B + H, [b.n, b.w]]];

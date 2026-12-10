@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 6.1.2 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 6.2.3 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.26.4 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.27.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.1 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -813,8 +813,10 @@ The formulas and methods behind the suite's figures, kept current with the code.
   anew.
 - **Own nautical chart (SailPilot, CourseCast, VoyagePlan)**: land per 0.5° tile is closed from the
   coastline pieces of that tile: pieces are joined into chains, closed rings
-  counterclockwise are islands, clockwise water; open chains are closed along
-  the tile boundary counterclockwise (land to the left); a tile without
+  counterclockwise are islands, clockwise water; an open chain whose end lies
+  within 1e-5° of the start of an open chain is joined to it directly; the
+  remaining open chains are closed along the tile boundary counterclockwise
+  (land to the left); a tile without
   coastline takes land or water from its neighbours (breadth-first, probe at a
   third of the shared edge). Rings are simplified with Douglas–Peucker at 3 m
   (from zoom 11) and 120 m, keeping every point on a tile edge, and filled by
@@ -925,6 +927,19 @@ The formulas and methods behind the suite's figures, kept current with the code.
   since; a warning referenced by a newer one is dropped. It saves the store
   after each round; after a restart a country whose last fetch is at most
   23 h old applies at once and fetches only what came since.
+- **Navigational warnings (SailPilot)**: NAVTEX warnings from Split Radio,
+  the urgent notices of the Italian Coast Guard and NAVAREA III. Positions are
+  read from the text in degrees and decimal minutes or in degrees, minutes and
+  seconds (minutes and seconds below 60), a latitude followed by a longitude at
+  most 16 characters later; an area bounded by at least three points becomes a
+  polygon, one per letter line. A warning is listed when a point, a polygon edge
+  (distance in a local equirectangular projection) or the polygon itself lies
+  within 50 NM of the yacht or within 10 NM of the remaining route; warnings
+  without a position are listed separately. A Split Radio warning applies while
+  the latest "in force" list names it or when it was sent after that list, a
+  Coast Guard notice until the end of its broadcast period, NAVAREA III as
+  published. The server reads the sources every 30 minutes; the device keeps the
+  last answer for 3° latitude and 4° longitude around yacht and route.
 - **“Weather warning in force!!” (SailPilot)**: in force when the official
   marine forecast warns for the sea area of the position (a report with sea
   areas applies when it is from today or yesterday, the DHMZ report until its
