@@ -26,6 +26,8 @@ export interface NavtexDaten {
   fehlend: string[];
 }
 
+export const OHNE_ORT_TAGE = 30;
+
 export const UMKREIS_SM = 50;
 export const KORRIDOR_SM = 10;
 
@@ -124,7 +126,8 @@ export function navtexFuer(
     nah.push({ warnung: w, abstand: a, peilung: pos && np && a ? bearingDeg(pos.lat, pos.lon, np[0], np[1]) : null, nurRoute });
   }
   nah.sort((x, y) => Number(x.nurRoute) - Number(y.nurRoute) || (x.abstand ?? Infinity) - (y.abstand ?? Infinity));
-  const ohneOrt = gilt.filter((w) => !w.punkte.length).sort((a, b) => (b.gesendet ?? '').localeCompare(a.gesendet ?? ''));
+
+  const ohneOrt = gilt.filter((w) => !w.punkte.length && !(Date.parse(w.gesendet ?? '') < jetzt - OHNE_ORT_TAGE * 86_400_000)).sort((a, b) => (b.gesendet ?? '').localeCompare(a.gesendet ?? ''));
   return { nah, ohneOrt };
 }
 
