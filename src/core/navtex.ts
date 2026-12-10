@@ -26,7 +26,7 @@ export interface NavtexDaten {
   fehlend: string[];
 }
 
-export const OHNE_ORT_TAGE = 30;
+export const HOECHSTENS_TAGE = 30;
 
 export const UMKREIS_SM = 50;
 export const KORRIDOR_SM = 10;
@@ -106,7 +106,9 @@ export interface NavAuswahl {
 export function navtexFuer(
   d: NavtexDaten, pos: { lat: number; lon: number } | null, route: readonly { lat: number; lon: number }[], jetzt: number,
 ): NavAuswahl {
-  const gilt = d.warnungen.filter((w) => !w.bis || Date.parse(w.bis) >= jetzt);
+
+  const gilt = d.warnungen.filter((w) => (!w.bis || Date.parse(w.bis) >= jetzt)
+    && !(Date.parse(w.gesendet ?? '') < jetzt - HOECHSTENS_TAGE * 86_400_000));
   const nah: NavTreffer[] = [];
   for (const w of gilt) {
     if (!w.punkte.length) continue;
@@ -126,8 +128,7 @@ export function navtexFuer(
     nah.push({ warnung: w, abstand: a, peilung: pos && np && a ? bearingDeg(pos.lat, pos.lon, np[0], np[1]) : null, nurRoute });
   }
   nah.sort((x, y) => Number(x.nurRoute) - Number(y.nurRoute) || (x.abstand ?? Infinity) - (y.abstand ?? Infinity));
-
-  const ohneOrt = gilt.filter((w) => !w.punkte.length && !(Date.parse(w.gesendet ?? '') < jetzt - OHNE_ORT_TAGE * 86_400_000)).sort((a, b) => (b.gesendet ?? '').localeCompare(a.gesendet ?? ''));
+  const ohneOrt = gilt.filter((w) => !w.punkte.length).sort((a, b) => (b.gesendet ?? '').localeCompare(a.gesendet ?? ''));
   return { nah, ohneOrt };
 }
 

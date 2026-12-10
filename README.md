@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 6.1.2 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 6.2.3 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.27.1 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.27.2 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.1 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -935,10 +935,10 @@ The formulas and methods behind the suite's figures, kept current with the code.
   polygon, one per letter line. A warning is listed when a point, a polygon edge
   (distance in a local equirectangular projection) or the polygon itself lies
   within 50 NM of the yacht or within 10 NM of the remaining route; warnings
-  without a position are listed separately, for at most 30 days after issue and
-  not when their area names only the Black Sea, the Sea of Azov or the Sea of
-  Marmara. Only warnings with a point in one of the suite's sailing areas
-  (with a margin of 0.5°) are kept. A Split Radio warning applies while
+  without a position are listed separately, not when their area names only the
+  Black Sea, the Sea of Azov or the Sea of Marmara. Only warnings issued within
+  the past 30 days and, with a position, with a point in one of the suite's
+  sailing areas (with a margin of 0.5°) are kept. A Split Radio warning applies while
   the latest "in force" list names it or when it was sent after that list, a
   Coast Guard notice until the end of its broadcast period, NAVAREA III as
   published. The server reads the sources every 30 minutes; the device keeps the
