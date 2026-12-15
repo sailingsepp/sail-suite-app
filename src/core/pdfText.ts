@@ -63,8 +63,8 @@ export function briefingTextFuerPdf(html: string): string {
 }
 
 export const PDF_COPYRIGHT: Record<'de' | 'en', string> = {
-  de: '© 2026 Sail-Suite · Alle Rechte vorbehalten. Entwickelt von Sepp · Österreich',
-  en: '© 2026 Sail-Suite · All rights reserved. Developed by Sepp · Austria',
+  de: '© 2026 Sail-Suite · Alle Rechte vorbehalten. Entwickelt an Bord von Sepp · Österreich',
+  en: '© 2026 Sail-Suite · All rights reserved. Developed on board by Sepp · Austria',
 };
 
 const URL_TEIL = String.raw`https?:\/\/[^\s<>"“”„]+[^\s<>"“”„.,;:!?)\]]`;

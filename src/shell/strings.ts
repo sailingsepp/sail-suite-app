@@ -105,7 +105,7 @@ export const SCHALE_STRINGS: Record<Sprache, Record<string, string>> = {
     'menu.logout': 'Abmelden',
     'menu.logoutAlle': 'Auf allen Geräten abmelden',
 
-    'footer.copyright': '© 2026 Sail-Suite · Alle Rechte vorbehalten.<br>Entwickelt von Sepp · Österreich',
+    'footer.copyright': '© 2026 Sail-Suite · Alle Rechte vorbehalten.<br>Entwickelt an Bord von Sepp · Österreich',
     'footer.version': 'Version',
     'footer.sourcesSummary': 'Datenquellen & Lizenzen',
     'footer.disclaimerSummary': 'Hinweise & Haftungsausschluss',
@@ -201,7 +201,7 @@ export const SCHALE_STRINGS: Record<Sprache, Record<string, string>> = {
     'menu.betrieb': 'Operations',
     'menu.logout': 'Log out',
     'menu.logoutAlle': 'Log out on all devices',
-    'footer.copyright': '© 2026 Sail-Suite · All rights reserved.<br>Developed by Sepp · Austria',
+    'footer.copyright': '© 2026 Sail-Suite · All rights reserved.<br>Developed on board by Sepp · Austria',
     'footer.version': 'Version',
     'footer.sourcesSummary': 'Data sources & licences',
     'footer.disclaimerSummary': 'Notes & disclaimer',
