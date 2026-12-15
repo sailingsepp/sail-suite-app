@@ -70,7 +70,8 @@ export async function kartenIndex(netz: boolean, basis = API_BASIS): Promise<Kar
   const abgelegt = index?.wert ?? await lies<KartenIndex>(INDEX_SCHLUESSEL);
   if (netz) {
     try {
-      const r = await fetch(`${basis}/api/vorrechnung/karte`, { signal: AbortSignal.timeout(10_000) });
+
+      const r = await fetch(`${basis}/api/vorrechnung/karte`, { signal: AbortSignal.timeout(10_000), cache: 'no-cache' });
       if (r.ok) {
         const neu: unknown = await r.json();
         if (gueltig(neu)) {
