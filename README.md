@@ -520,11 +520,14 @@ The formulas and methods behind the suite's figures, kept current with the code.
   clock by its duration at that point, without distance.
 - **Gusts and showers**: hourly maxima and sums; between two hours the
   larger neighbour applies. The gust factor is formed point by point.
-- **Demand**: points per driver (passage time, mean wind and gusts in
-  Beaufort, official warning on the route or in the sea area, without one the Bora pressure pattern, recognised regional wind at strong-wind strength, gustiness, course not laid directly, sea state, darkness, thunderstorms,
-  time window, forecast uncertainty, crew comfort), the highest step of the Fibonacci
-  sequence 1, 2, 3, 5, 8, 13 that the sum reaches (`src/briefing/anspruch.ts`);
-  in VoyagePlan per leg and as the maximum over the voyage.
+- **Demand**: each driver adds points: passage time, mean wind and gusts in
+  Beaufort, gustiness, sea state, darkness, thunderstorms, course not laid directly,
+  time window, forecast uncertainty, crew comfort, a recognised regional wind at
+  strong-wind strength and an official warning on the route or in the sea area.
+  Without an official warning, a pressure pattern that fits the Bora counts instead.
+  The demand is the highest step of the Fibonacci sequence 1, 2, 3, 5, 8, 13 that the
+  sum of the points reaches (`src/briefing/anspruch.ts`). VoyagePlan rates each leg
+  this way and gives the highest value for the voyage.
 - **Sail or engine**: a segment is under engine when no sailing course is
   possible or the speed over ground under sail is below the set share of the
   speed over ground under engine (minimum sailing gain, default 60 %).
