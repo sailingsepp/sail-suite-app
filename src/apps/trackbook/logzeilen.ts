@@ -11,6 +11,9 @@ import {
 import { ortsangabeLogbuch } from '@/data/places';
 import { loescheBild, type LogEintrag } from '@/data/logdb';
 import { bearbeiteEintrag, loescheEintragVonHand, fahrtZeitraum } from './aufzeichnung';
+import { logpunkteAn, zeigeEintragAufKarte } from './logpunkte';
+
+const EIN_KNOPF_PX = KNOPF_BREITE_PX / 2;
 
 const RUECKGAENGIG_MS = 6000;
 
@@ -49,8 +52,27 @@ export function macheBedienbar(li: HTMLLIElement, e: LogEintrag): void {
   loeschen.className = 'tb-akt-loeschen';
   loeschen.innerHTML = icon('papierkorb');
   loeschen.setAttribute('aria-label', wort('loeschen.knopf'));
+
+  const mitKarte = logpunkteAn() && e.lat !== null && e.lon !== null;
+  if (mitKarte) {
+    const karte = document.createElement('button');
+    karte.type = 'button';
+    karte.className = 'tb-akt-karte';
+    karte.innerHTML = icon('zielpunkt');
+    karte.setAttribute('aria-label', wort('karte.zeigen'));
+    karte.title = wort('karte.zeigen');
+    karte.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      schliesseOffene();
+      zeigeEintragAufKarte(e);
+    });
+    aktionen.append(karte);
+  }
   aktionen.append(bearbeiten, loeschen);
+  const knopfBreite = (mitKarte ? 3 : 2) * EIN_KNOPF_PX;
+  aktionen.style.width = `${knopfBreite}px`;
   li.classList.add('tb-wisch');
+  if (mitKarte) li.classList.add('tb-drei-knoepfe');
   li.append(aktionen, inhalt);
 
   bearbeiten.addEventListener('click', (ev) => {
@@ -78,13 +100,13 @@ export function macheBedienbar(li: HTMLLIElement, e: LogEintrag): void {
   let dx = 0;
   const setze = (px: number): void => {
     inhalt.style.transform = px > 0 ? `translateX(${-px}px)` : '';
-    aktionen.style.width = `${Math.max(KNOPF_BREITE_PX, px)}px`;
+    aktionen.style.width = `${Math.max(knopfBreite, px)}px`;
   };
   inhalt.addEventListener('pointerdown', (ev) => {
     if (ev.pointerType !== 'touch') return;
     if (offeneZeile && offeneZeile !== li) schliesseOffene();
     startX = ev.clientX; startY = ev.clientY;
-    basis = offeneZeile === li ? KNOPF_BREITE_PX : 0;
+    basis = offeneZeile === li ? knopfBreite : 0;
     richtung = 'offen';
     dx = basis;
   });
@@ -102,7 +124,7 @@ export function macheBedienbar(li: HTMLLIElement, e: LogEintrag): void {
     }
     if (richtung !== 'waagrecht') return;
     dx = Math.max(0, basis + mx);
-    stufe = wischStufe(dx, li.clientWidth);
+    stufe = wischStufe(dx, li.clientWidth, knopfBreite);
     li.classList.toggle('tb-voll-rot', stufe === 'loeschen');
     setze(dx);
   });
@@ -116,7 +138,7 @@ export function macheBedienbar(li: HTMLLIElement, e: LogEintrag): void {
       offeneZeile = null;
       void loesche(e);
     } else if (stufe === 'offen') {
-      setze(KNOPF_BREITE_PX);
+      setze(knopfBreite);
       li.classList.remove('tb-voll-rot');
       offeneZeile = li;
     } else {

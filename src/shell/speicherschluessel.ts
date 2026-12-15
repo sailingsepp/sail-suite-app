@@ -64,6 +64,10 @@ export const SCHLUESSEL = {
   navtex: 'sail-suite:navtex',
 
   navtexKarte: 'sail-suite:navtex-karte',
+
+  logpunkteAus: 'sail-suite:logpunkte-aus',
+
+  feuerBlinkenAus: 'sail-suite:feuer-blinken-aus',
 } as const;
 
 const ALT = 'leinen-los:';

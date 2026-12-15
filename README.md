@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 6.1.3 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 6.2.4 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.27.3 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.28.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.2 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -313,7 +313,10 @@ never in the middle of a passage still under way.
 
 - **One-tap entries**: no text required to record an event; time and
   position are set immediately, wording can follow later. Large touch
-  targets; an entry is edited or deleted with a swipe to the left
+  targets; an entry is edited or deleted with a swipe to the left, and with a
+  position it can be shown on the chart. Each entry also sits as a small dot on
+  the track (entries by hand and photos marked differently); a tap jumps to it
+  in the log. Both can be switched off, as can the flashing of lights
 - **Engine/sail detection by sound**: with the engine watch switched on, the
   microphone tells engine from sail on the device; course, speed and forecast
   wind only hold back a sail verdict. A suggestion the crew confirms

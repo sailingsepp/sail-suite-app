@@ -6,6 +6,7 @@ import { feuerAusTags, istFeuer, imSektor, sichtbarerSektor, verdunkelt, taktSch
 import { umgebungLokal, ladeUmgebungFuer } from '@/data/umgebung';
 import type { UmgebungPaket } from '@/core/umgebung';
 import { escapeHtml } from '@/core/html';
+import { SCHLUESSEL } from '@/shell/speicherschluessel';
 
 const PANE = 'tbFeuer';
 
@@ -47,7 +48,15 @@ const aktiv = () => {
   const h = document.documentElement;
   return h.classList.contains('nav-an') && h.getAttribute('data-theme') === 'nacht';
 };
-const ruhig = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ruhig = () => !feuerBlinkenAn() || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+export function feuerBlinkenAn(): boolean {
+  try { return localStorage.getItem(SCHLUESSEL.feuerBlinkenAus) !== '1'; } catch { return true; }
+}
+export function setzeFeuerBlinkenAn(an: boolean): void {
+  try { if (an) localStorage.removeItem(SCHLUESSEL.feuerBlinkenAus); else localStorage.setItem(SCHLUESSEL.feuerBlinkenAus, '1'); } catch {  }
+  if (gebunden) bald();
+}
 
 function animation(s: Sektor): string {
   const k = taktSchluessel(s);

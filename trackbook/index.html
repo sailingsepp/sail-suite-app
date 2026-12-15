@@ -7,7 +7,7 @@
 <meta name="author" content="Sepp">
 <meta name="description" content="TörnNavLog: zeichnet Position, Fahrt und Kurs auf und macht daraus ein Logbuch. Teil der Segler-Suite &quot;Sail-Suite&quot;. © 2026 by Sepp.">
 <meta name="application-name" content="Sail-Suite">
-<meta name="app-version" content="6.27.3">
+<meta name="app-version" content="6.28.0">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,6 +71,16 @@
           <label class="menu-remember">
             <input type="checkbox" id="in-laufband">
             <span data-i18n="menu.laufband">Wetterstationsticker</span>
+          </label>
+
+          <label class="menu-remember">
+            <input type="checkbox" id="in-logpunkte">
+            <span data-i18n="menu.logpunkte">Logeinträge auf der Spur</span>
+          </label>
+
+          <label class="menu-remember">
+            <input type="checkbox" id="in-feuerblinken">
+            <span data-i18n="menu.feuerBlinken">Feuer blinken nach Kennung</span>
           </label>
           <span class="menu-label" data-i18n="theme.title">Ansicht</span>
           <div class="menu-choice-group" id="menu-theme-options" role="group">
@@ -278,6 +288,9 @@
     <span><i class="tb-sl tb-sl-luecke"></i><span data-i18n="karte.luecke">Aufzeichnungslücke</span></span>
     <span><i class="tb-sl tb-sl-route"></i><span data-i18n="karte.route">Route</span></span>
     <span><i class="tb-sl tb-sl-kurs"></i><span data-i18n="karte.kurslinie">Kurslinie voraus</span></span>
+    <span class="tb-sl-logpunkt"><i class="tb-sl-punkt tb-sl-punkt-auto"></i><span data-i18n="karte.logpunkt">Logeintrag</span></span>
+    <span class="tb-sl-logpunkt"><i class="tb-sl-punkt tb-sl-punkt-hand"></i><span data-i18n="karte.logpunktHand">von Hand</span></span>
+    <span class="tb-sl-logpunkt"><i class="tb-sl-punkt tb-sl-punkt-foto"></i><span data-i18n="karte.logpunktFoto">Foto</span></span>
   </p>
   <div class="tb-gz-streifen" id="tb-gz-streifen" hidden role="button" tabindex="0"
        data-i18n-aria-label="gezeiten.streifenOeffnen" aria-label="Gezeitenfenster öffnen">

@@ -75,6 +75,8 @@ import {
 } from './wetterlog';
 import { initFoto, zeigeVorschau } from './foto';
 import { initLogBearbeiten, macheBedienbar, listeGesperrt } from './logzeilen';
+import { eintragHervorgehoben, logpunkteAn, setzeLogpunkteAn, zeichneLogpunkte } from './logpunkte';
+import { feuerBlinkenAn, setzeFeuerBlinkenAn } from './leuchtfeuer';
 import { initSpurimport } from './spurimport';
 import { initStatistik, zeigeStatistik } from './statistik';
 import { ergaenzeRevier, revierZuruecksetzen } from './revier';
@@ -542,6 +544,9 @@ function zeichne(z: Zustand): void {
         text.append(art, document.createTextNode(eintragInhalt(e.art, e.text, de ? 'de' : 'en')));
       }
       li.append(zeit, text);
+
+      if (e.id !== undefined) li.dataset['eintrag'] = String(e.id);
+      if (eintragHervorgehoben(e.id)) li.classList.add('tb-log-hervor');
       if (zeile.nurLesen) li.classList.add('tb-frueher');
       else macheBedienbar(li, e);
       liste.appendChild(li);
@@ -557,6 +562,8 @@ function zeichne(z: Zustand): void {
       ...manuellePausen.map((p) => ({ von: p.von, bis: p.bis, dauer: (p.bis - p.von) / 1000, sehneNM: 0 })),
     ];
     zeichneSpur(auswertung.punkte, lueckenFuerKarte, wechselAusEintraegen(z.eintraege));
+
+    zeichneLogpunkte(z.eintraege);
     const legende = $('tb-spurlegende');
     if (legende) legende.hidden = auswertung.punkte.length < 2;
     if (z.position) setzePosition(z.position.lat, z.position.lon, z.betriebsart === 'laeuft' ? z.cog : null);
@@ -768,6 +775,21 @@ initMikrofon();
   aufSprachwechsel(zeigeStatus);
   setInterval(zeigeStatus, 5000);
   zeigeStatus();
+}
+
+{
+  const punkte = $('in-logpunkte') as HTMLInputElement | null;
+  const legende = (): void => { document.documentElement.classList.toggle('tb-logpunkte-an', logpunkteAn()); };
+  if (punkte) {
+    punkte.checked = logpunkteAn();
+    punkte.addEventListener('change', () => { setzeLogpunkteAn(punkte.checked); legende(); });
+  }
+  legende();
+  const feuer = $('in-feuerblinken') as HTMLInputElement | null;
+  if (feuer) {
+    feuer.checked = feuerBlinkenAn();
+    feuer.addEventListener('change', () => setzeFeuerBlinkenAn(feuer.checked));
+  }
 }
 
 function ankerwacheMitAnsage(ziel: Parameters<typeof aktiviereAnkerwache>[0]): ReturnType<typeof aktiviereAnkerwache> {

@@ -15,6 +15,7 @@ import type { NavRoute } from '@/core/navigation';
 import { STRINGS } from './strings';
 import { API_BASIS } from '@/shell/api';
 import { istOnline } from './netz';
+import { logpunktAm, springeZuEintrag, verbindeSchublade } from './logpunkte';
 
 const STUFE_KEY = SCHLUESSEL.einBildschirmStufe;
 const TREFFER_PX = 28;
@@ -534,6 +535,9 @@ function bindeFenster(): void {
       fenster(`<h3>${esc(wp.name)}</h3>${zeilen.map((z) => `<p>${esc(z)}</p>`).join('')}`);
       return;
     }
+
+    const lp = logpunktAm(k, e.latlng);
+    if (lp) { springeZuEintrag(lp.id); return; }
     if (warOffen) return;
     window.clearTimeout(warte);
     warte = window.setTimeout(() => {
@@ -699,6 +703,7 @@ export function initEinBildschirm(): void {
   }).observe(html, { attributes: true, attributeFilter: ['class'] });
   baueSchublade();
   setzeStufe(liesStufe());
+  verbindeSchublade(setzeStufe);
   baueKopfGriff();
   initKartenmenue();
   bindeFenster();

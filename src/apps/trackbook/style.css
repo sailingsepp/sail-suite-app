@@ -791,7 +791,16 @@ html.nav-an[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-tbSeezeic
 .tb-akt-bearbeiten { background: #fff; color: #0B1E2D; }
 .tb-akt-loeschen { background: var(--red); color: #fff; }
 
-.tb-wisch.tb-voll-rot .tb-akt-bearbeiten { display: none; }
+.tb-wisch.tb-voll-rot .tb-akt-bearbeiten, .tb-wisch.tb-voll-rot .tb-akt-karte { display: none; }
+
+.tb-akt-karte { background: var(--akzent); color: #0B1E2D; }
+.tb-wisch.tb-drei-knoepfe.tb-offen-klick .tb-wisch-inhalt { padding-right: 200px; }
+:root[data-theme="nacht"] .tb-akt-karte { background: var(--panel-2); color: var(--akzent); }
+
+.tb-log li.tb-log-hervor .tb-wisch-inhalt, .tb-log li.tb-log-hervor:not(.tb-wisch) {
+  background: color-mix(in srgb, var(--akzent) 22%, var(--bg));
+  box-shadow: inset 3px 0 0 var(--akzent);
+}
 .tb-wisch.tb-voll-rot .tb-akt-loeschen { flex: 1 1 auto; }
 
 .tb-wisch.tb-offen-klick .tb-wisch-aktionen { z-index: 2; }
@@ -882,6 +891,12 @@ html.nav-an[data-theme="nacht"] #tb-karte .leaflet-map-pane > .leaflet-tbSeezeic
 .tb-sl-luecke { border-top: 2px dashed #89A3AF; }
 .tb-sl-route { border-color: #D6409F; }
 .tb-sl-kurs { border-color: #3B7DD8; }
+
+.tb-sl-punkt { display: inline-block; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; }
+.tb-sl-punkt-auto { background: #FFFFFF; border: 1px solid #0B1E2D; width: 6px; height: 6px; }
+.tb-sl-punkt-hand { background: #0B1E2D; border: 1.5px solid #FFFFFF; box-shadow: 0 0 0 1px #0B1E2D; width: 9px; height: 9px; }
+.tb-sl-punkt-foto { background: #E0457B; border: 1.5px solid #FFFFFF; box-shadow: 0 0 0 1px #0B1E2D; width: 9px; height: 9px; }
+html:not(.tb-logpunkte-an) .tb-spurlegende .tb-sl-logpunkt { display: none; }
 
 .tb-modus { display: none; }
 @media (min-width: 900px) {
