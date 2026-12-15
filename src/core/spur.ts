@@ -131,7 +131,8 @@ export const SPUR_VORGABEN: Required<SpurOptionen> = {
   wechselHaltS: 30,
   pauseUnterKn: 0.8,
   pauseAbS: 600,
-  standortAlleS: 600,
+
+  standortAlleS: 900,
 };
 
 const UNPLAUSIBEL_KN = 40;

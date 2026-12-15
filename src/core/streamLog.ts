@@ -1,4 +1,4 @@
-export const STANDORT_ABSTAND_MS = 20 * 60_000;
+export const STANDORT_ABSTAND_MS = 30 * 60_000;
 
 const IMMER: ReadonlySet<string> = new Set([
   'start', 'ziel', 'anlegen', 'ankern', 'liegeplatz', 'ankerplatz', 'treiben', 'navigation', 'tanken', 'mob',

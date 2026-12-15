@@ -10,6 +10,8 @@ const TREFFER_PX = 22;
 
 const HERVOR_MS = 4000;
 
+export const AUTO_AB_ZOOM = 13;
+
 const STIL: Record<Logpunkt['art'], L.CircleMarkerOptions> = {
   auto: { radius: 2.5, color: '#0B1E2D', weight: 1, fillColor: '#FFFFFF', fillOpacity: 1 },
   hand: { radius: 4, color: '#FFFFFF', weight: 1.5, fillColor: '#0B1E2D', fillOpacity: 1 },
@@ -25,6 +27,7 @@ let ringTimer = 0;
 let hervorId: number | null = null;
 let hervorBis = 0;
 let stufeSetzen: ((s: 1 | 2 | 3) => void) | null = null;
+let zoomGebunden = false;
 
 export function logpunkteAn(): boolean {
   try { return localStorage.getItem(SCHLUESSEL.logpunkteAus) !== '1'; } catch { return true; }
@@ -42,7 +45,13 @@ export function zeichneLogpunkte(eintraege: readonly LogpunktQuelle[]): void {
   letzteQuelle = eintraege;
   const k = karteObjekt();
   if (!k) return;
-  const neu = logpunkteAn() ? logpunkteAus(eintraege) : [];
+  if (!zoomGebunden) {
+    zoomGebunden = true;
+
+    k.on('zoomend', () => zeichneLogpunkte(letzteQuelle));
+  }
+  const mitAuto = k.getZoom() >= AUTO_AB_ZOOM;
+  const neu = logpunkteAn() ? logpunkteAus(eintraege).filter((p) => mitAuto || p.art !== 'auto') : [];
   const sig = logpunkteSignatur(neu);
   if (sig === signatur && gruppe) return;
   signatur = sig;
