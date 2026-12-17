@@ -59,7 +59,7 @@ export function pausenZusammen(
   return { pausen: aus, offenSeit: offen };
 }
 
-export const START_TOLERANZ_NM = 5;
+export const START_TOLERANZ_NM = 3;
 
 export type StartLage = 'wasser' | 'ufer' | 'land' | 'unbekannt';
 
