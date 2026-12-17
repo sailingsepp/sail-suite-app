@@ -57,7 +57,7 @@ export const SCHLUESSEL = {
 
   fehlstartBereinigt: 'sail-suite:fehlstart-bereinigt',
 
-  wienBereinigt: 'sail-suite:wien-bereinigt',
+  wienBereinigt: 'sail-suite:wien-bereinigt-2',
 
   liveErsetzen: 'sail-suite:live-ersetzen',
 
@@ -87,7 +87,7 @@ export function zieheSchluesselUm(speicher: Pick<Storage, 'getItem' | 'setItem' 
   return umgezogen;
 }
 
-export const AUFGEGEBEN = ['sail-suite:ki-schluessel', 'sail-suite:technik-merkliste'] as const;
+export const AUFGEGEBEN = ['sail-suite:ki-schluessel', 'sail-suite:technik-merkliste', 'sail-suite:wien-bereinigt'] as const;
 
 export function raeumeAufgegebene(speicher: Pick<Storage, 'removeItem'>): void {
   for (const k of AUFGEGEBEN) speicher.removeItem(k);

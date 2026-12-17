@@ -433,14 +433,15 @@ function zeichne(z: Zustand): void {
   setzeTaste('btn-start', bart === 'laeuft' || keinToernAusgewaehlt,
     setztFort ? 'btn.fortsetzen' : 'btn.start',
     keinToernAusgewaehlt ? 'btn.startOhneToern' : setztFort ? 'btn.fortsetzenTitel' : 'btn.startTitel');
-  setzeTaste('btn-pause', bart !== 'laeuft', 'btn.pause', 'btn.pauseTitel');
+
+  setzeTaste('btn-pause', bart !== 'laeuft' || keinToernAusgewaehlt, 'btn.pause', 'btn.pauseTitel');
 
   const ankerAn = bart === 'pausiert-anker';
-  setzeTaste('btn-pause-anker', bart === 'gestoppt',
+  setzeTaste('btn-pause-anker', bart === 'gestoppt' || keinToernAusgewaehlt,
     ankerAn ? 'btn.ankerwacheAufheben' : 'btn.pauseAnker',
     ankerAn ? 'btn.ankerwacheAufhebenTitel' : 'btn.pauseAnkerTitel');
   $('btn-pause-anker')?.setAttribute('aria-pressed', String(ankerAn));
-  setzeTaste('btn-stop', bart === 'gestoppt', 'btn.stop', 'btn.stopTitel');
+  setzeTaste('btn-stop', bart === 'gestoppt' || keinToernAusgewaehlt, 'btn.stop', 'btn.stopTitel');
   const wachwechselKnopf = $('btn-wachwechsel') as HTMLButtonElement | null;
   if (wachwechselKnopf) wachwechselKnopf.disabled = keinToernAusgewaehlt;
 

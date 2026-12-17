@@ -887,12 +887,16 @@ async function bereinigeWien(): Promise<void> {
   const ab = Date.UTC(2026, 10, 30, 23, 0);
   if (Date.now() > Date.UTC(2027, 1, 1)) { merken(); return; }
   for (const fahrt of await alleFahrten()) {
-    if (fahrt.toern || fahrt.begonnen < ab) continue;
+    if (fahrt.begonnen < ab) continue;
+    const offen = fahrt.offeneUebernachtung;
     const orte = [
       ...(await ladeFixe(fahrt.id)).map((x) => ({ lat: x.lat, lon: x.lon })),
-      ...(await ladeEintraege(fahrt.id)).filter((e) => e.lat != null && e.lon != null).map((e) => ({ lat: e.lat, lon: e.lon })),
-    ];
-    if (!orte.length || orte.some((o) => istFern(o, WIEN, 30))) continue;
+      ...(await ladeEintraege(fahrt.id)).map((e) => ({ lat: e.lat, lon: e.lon })),
+      ...(await ortsmarken(fahrt.id)).map((o) => ({ lat: o.lat, lon: o.lon })),
+      ...(offen ? [{ lat: offen.lat, lon: offen.lon }] : []),
+    ].filter((o): o is Ort => o.lat != null && o.lon != null && Number.isFinite(o.lat) && Number.isFinite(o.lon));
+    const inWien = orte.length > 0 && !orte.some((o) => istFern(o, WIEN, 15));
+    if (!inWien && (orte.length > 0 || fahrt.toern)) continue;
     await loescheFahrt(fahrt.id);
   }
   merken();
@@ -930,8 +934,8 @@ export async function initAufzeichnung(rueckmeldung: (z: Zustand) => void): Prom
     return;
   }
 
-  if (fahrt.toern) {
-    const toern = await holeToern(fahrt.toern);
+  {
+    const toern = fahrt.toern ? await holeToern(fahrt.toern) : null;
     if (!toern || toern.beendet) {
       const fixeAlt = await ladeFixe(fahrt.id);
       const letzterFix = fixeAlt[fixeAlt.length - 1];
