@@ -35,6 +35,8 @@ export interface Toern {
   dieselGetanktL?: number;
 
   tankvorgaenge?: Tankvorgang[];
+
+  startHafen?: { name: string; lat: number; lon: number };
 }
 
 export interface Schiff {

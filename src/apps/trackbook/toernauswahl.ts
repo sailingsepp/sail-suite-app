@@ -91,6 +91,7 @@ function baueLokalenToern(
     ...(echterToern.revier ? { revier: echterToern.revier } : {}),
     ...(echterToern.von ? { von: echterToern.von } : {}),
     ...(echterToern.bis ? { bis: echterToern.bis } : {}),
+    ...(echterToern.start_hafen ? { startHafen: echterToern.start_hafen } : {}),
     ...(bisherLokal?.unterschriften ? { unterschriften: bisherLokal.unterschriften } : {}),
     ...(bisherLokal?.motorstunden ? { motorstunden: bisherLokal.motorstunden } : {}),
     ...(bisherLokal?.dieselGetanktL !== undefined ? { dieselGetanktL: bisherLokal.dieselGetanktL } : {}),

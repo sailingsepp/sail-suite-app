@@ -36,6 +36,11 @@ export async function landNachKarte(p: Punkt, netz = typeof navigator === 'undef
   return r ? anLand(r.fein, p.lat, p.lon) : null;
 }
 
+export async function karteDeckt(p: Punkt, netz = typeof navigator === 'undefined' || navigator.onLine): Promise<boolean | null> {
+  const idx = await kartenIndex(netz).catch(() => null);
+  return idx ? karteGedeckt(idx, p.lat, p.lon) : null;
+}
+
 const WASSER_RINGE_SM = [0.03, 0.06, 0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5];
 
 export async function wasserNachKarte(p: Punkt): Promise<Punkt | null> {

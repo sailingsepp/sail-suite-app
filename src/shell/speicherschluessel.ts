@@ -57,6 +57,8 @@ export const SCHLUESSEL = {
 
   fehlstartBereinigt: 'sail-suite:fehlstart-bereinigt',
 
+  wienBereinigt: 'sail-suite:wien-bereinigt',
+
   liveErsetzen: 'sail-suite:live-ersetzen',
 
   bisOffen: 'sail-suite:bis-offen',

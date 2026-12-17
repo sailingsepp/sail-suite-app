@@ -18,7 +18,7 @@ import {
   loescheFehlstart, speichereOrt, uebernehmeFahrt,
   type Fahrt, type LogEintrag, type SpeicherZustand,
 } from '@/data/logdb';
-import { FEHLSTART_TROPEA, bezugVor, fernImFenster, imFenster, istFern, pausenZusammen, type Fenster } from '@/core/fehlstart';
+import { FEHLSTART_TROPEA, bezugVor, fernImFenster, imFenster, istFern, pausenZusammen, type Fenster, type Ort, type StartBezug } from '@/core/fehlstart';
 import { SCHLUESSEL } from '@/shell/speicherschluessel';
 
 export type WakeZustand = 'aktiv' | 'fehlt' | 'nicht-unterstuetzt';
@@ -880,6 +880,35 @@ async function bereinigeFehlstart(f: Fenster = FEHLSTART_TROPEA): Promise<void> 
 }
 const LIEGE_ARTEN_FS = new Set(['anlegen', 'ankern', 'liegeplatz', 'ankerplatz']);
 
+const WIEN: Ort = { lat: 48.2082, lon: 16.3738 };
+async function bereinigeWien(): Promise<void> {
+  try { if (localStorage.getItem(SCHLUESSEL.wienBereinigt)) return; } catch { return; }
+  const merken = () => { try { localStorage.setItem(SCHLUESSEL.wienBereinigt, String(Date.now())); } catch {  } };
+  const ab = Date.UTC(2026, 10, 30, 23, 0);
+  if (Date.now() > Date.UTC(2027, 1, 1)) { merken(); return; }
+  for (const fahrt of await alleFahrten()) {
+    if (fahrt.toern || fahrt.begonnen < ab) continue;
+    const orte = [
+      ...(await ladeFixe(fahrt.id)).map((x) => ({ lat: x.lat, lon: x.lon })),
+      ...(await ladeEintraege(fahrt.id)).filter((e) => e.lat != null && e.lon != null).map((e) => ({ lat: e.lat, lon: e.lon })),
+    ];
+    if (!orte.length || orte.some((o) => istFern(o, WIEN, 30))) continue;
+    await loescheFahrt(fahrt.id);
+  }
+  merken();
+}
+
+export async function startBezug(toern: { id: string; startHafen?: { name: string; lat: number; lon: number } }): Promise<StartBezug | null> {
+  let letzter: Fix | null = null;
+  for (const fahrt of (await alleFahrten()).filter((x) => x.toern === toern.id)) {
+    const f = (await ladeFixe(fahrt.id)).at(-1);
+    if (f && (!letzter || f.t > letzter.t)) letzter = f;
+  }
+  if (letzter) return { lat: letzter.lat, lon: letzter.lon, art: 'spur' };
+  const h = toern.startHafen;
+  return h && Number.isFinite(h.lat) && Number.isFinite(h.lon) ? { lat: h.lat, lon: h.lon, art: 'hafen', name: h.name } : null;
+}
+
 export async function initAufzeichnung(rueckmeldung: (z: Zustand) => void): Promise<void> {
   melde = rueckmeldung;
   if (!speicherVerfuegbar()) {
@@ -891,6 +920,8 @@ export async function initAufzeichnung(rueckmeldung: (z: Zustand) => void): Prom
   await ordneEtappenToernZu().catch(() => 0);
 
   await bereinigeFehlstart().catch(() => {});
+
+  await bereinigeWien().catch(() => {});
   const fahrt = await laufendeFahrt();
   if (fahrt?.toern && !toernId) toernId = fahrt.toern;
   if (!fahrt) {

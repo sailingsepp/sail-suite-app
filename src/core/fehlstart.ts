@@ -58,3 +58,28 @@ export function pausenZusammen(
   }
   return { pausen: aus, offenSeit: offen };
 }
+
+export const START_TOLERANZ_NM = 5;
+
+export type StartLage = 'wasser' | 'ufer' | 'land' | 'unbekannt';
+
+export interface StartBezug extends Ort { art: 'spur' | 'hafen'; name?: string }
+
+export type StartUrteil =
+  | { ok: true }
+  | { ok: false; grund: 'keinFix' | 'land' | 'fernVomMeer' }
+  | { ok: false; grund: 'fernVomBezug'; abstandNm: number; bezug: StartBezug };
+
+export function startUrteil(
+  fix: (Ort & { accM?: number | null }) | null, lage: StartLage, karteDeckt: boolean | null, bezug: StartBezug | null,
+): StartUrteil {
+  if (!fix || !Number.isFinite(fix.lat) || !Number.isFinite(fix.lon)) return { ok: false, grund: 'keinFix' };
+  if (lage === 'land') return { ok: false, grund: 'land' };
+  if (lage === 'unbekannt' && karteDeckt === false) return { ok: false, grund: 'fernVomMeer' };
+  if (bezug) {
+    const d = distNM(fix.lat, fix.lon, bezug.lat, bezug.lon);
+    const acc = fix.accM != null && Number.isFinite(fix.accM) ? fix.accM / 1852 : 0;
+    if (d > START_TOLERANZ_NM + acc) return { ok: false, grund: 'fernVomBezug', abstandNm: d, bezug };
+  }
+  return { ok: true };
+}

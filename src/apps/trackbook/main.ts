@@ -29,12 +29,13 @@ import { wechselAusEintraegen } from '@/core/antriebsbilanz';
 import { initHandbuchModal } from '@/shell/handbuch';
 import { initSupport } from '@/shell/support';
 import { kursGrad, nf, uhrLtVon, zeitzoneText } from '@/core/time';
-import { abstandZurYacht } from '@/core/fehlstart';
+import { abstandZurYacht, startUrteil, type StartUrteil } from '@/core/fehlstart';
+import { karteDeckt, punktLage } from '@/data/landcheck';
 import { positionText } from '@/core/koordinaten';
 import { STRINGS, TITLE, DESCRIPTION, TOUR_STEPS } from './strings';
 import {
   initAufzeichnung, setzeNurLesen, starte, pausiere, fortsetzen, aktiviereAnkerwache, hebeAnkerwacheAuf,
-  beendeToernJetzt,
+  beendeToernJetzt, startBezug,
   wachHolen, neuerEintrag, setzeAntrieb,
   aktuelleFixe, aktuelleManuellePausen, setzeToern, aktuellerZustand, ergaenzeEintrag, ergaenzeEintragText,
   uebernehmeFixe,
@@ -429,9 +430,9 @@ function zeichne(z: Zustand): void {
     }
   }
 
-  setzeTaste('btn-start', bart === 'laeuft',
+  setzeTaste('btn-start', bart === 'laeuft' || keinToernAusgewaehlt,
     setztFort ? 'btn.fortsetzen' : 'btn.start',
-    setztFort ? 'btn.fortsetzenTitel' : 'btn.startTitel');
+    keinToernAusgewaehlt ? 'btn.startOhneToern' : setztFort ? 'btn.fortsetzenTitel' : 'btn.startTitel');
   setzeTaste('btn-pause', bart !== 'laeuft', 'btn.pause', 'btn.pauseTitel');
 
   const ankerAn = bart === 'pausiert-anker';
@@ -932,10 +933,51 @@ $('btn-start')?.addEventListener('click', () => {
     })();
     return;
   }
-  motorwacheZuruecksetzen();
-  wetterlogZuruecksetzen();
-  void starte().then(() => sage(ANSAGE.logGestartet));
+  if (startPrueftGerade) return;
+  void (async () => {
+
+    if (!(await startPruefen())) return;
+    motorwacheZuruecksetzen();
+    wetterlogZuruecksetzen();
+    await starte();
+    sage(ANSAGE.logGestartet);
+  })();
 });
+let startPrueftGerade = false;
+
+async function startPruefen(): Promise<boolean> {
+  const toern = laufenderToern;
+  if (!toern || toern.beendet) return false;
+  startPrueftGerade = true;
+  const knopf = $('btn-start') as HTMLButtonElement | null;
+  if (knopf) knopf.disabled = true;
+  try {
+    const fix = await new Promise<GeolocationPosition | null>((ok) => {
+      if (!('geolocation' in navigator)) { ok(null); return; }
+      try {
+        navigator.geolocation.getCurrentPosition(ok, () => ok(null), { enableHighAccuracy: true, maximumAge: 30_000, timeout: 15_000 });
+      } catch { ok(null); }
+    });
+    const ort = fix ? { lat: fix.coords.latitude, lon: fix.coords.longitude, accM: fix.coords.accuracy } : null;
+    const [lage, deckt, bezug] = ort
+      ? await Promise.all([punktLage(ort), karteDeckt(ort).catch(() => null), startBezug(toern).catch(() => null)])
+      : ['unbekannt' as const, null, null];
+    const urteil = startUrteil(ort, lage, deckt, bezug);
+    if (!urteil.ok) alert(startMeldung(urteil));
+    return urteil.ok;
+  } finally {
+    startPrueftGerade = false;
+    zeichne(aktuellerZustand());
+  }
+}
+function startMeldung(u: Exclude<StartUrteil, { ok: true }>): string {
+  if (u.grund !== 'fernVomBezug') return wort(`start.${u.grund}`);
+  const sprache = aktuelleSprache();
+  const abstand = `${nf(u.abstandNm, u.abstandNm < 10 ? 1 : 0, sprache)} ${sprache === 'en' ? 'NM' : 'sm'}`;
+  return u.bezug.art === 'hafen'
+    ? wort('start.fernVomHafen').replace('{abstand}', abstand).replace('{hafen}', u.bezug.name ?? '')
+    : wort('start.fernVonYacht').replace('{abstand}', abstand);
+}
 
 async function geraetBeiDerYacht(): Promise<boolean> {
   const yacht = aktuellerZustand().position;

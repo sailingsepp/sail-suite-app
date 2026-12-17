@@ -8,7 +8,7 @@ use at sea without a connection.
 |---|---|---|
 | **VoyagePlan** · Törnplanung | 6.1.3 | Plans the whole voyage: which harbour on which day |
 | **CourseCast** · Tagesplanung | 6.2.4 | Daily weather briefing for a fixed route: when to cast off, what to expect on the way |
-| **SailPilot** · TörnNavLog | 6.28.1 | Automatic logbook and backup navigation on the phone already on board |
+| **SailPilot** · TörnNavLog | 6.29.0 | Automatic logbook and backup navigation on the phone already on board |
 | **VoyageBook** · TörnBuch | 6.0.3 | Voyage, crew list, crew kitty, equipment manuals, statistics and PDFs |
 
 A fifth page, `stream/`, lets people at home follow a shared voyage read-only.
@@ -1275,7 +1275,12 @@ The formulas and methods behind the suite's figures, kept current with the code.
 - **False start away from the yacht**: start, pause, resume, anchor, stop and
   entry trigger only after a 600 ms press. On “Resume” a fresh fix (at most
   8 s) is checked against the yacht’s last position; if it is farther than
-  1 NM plus the reported accuracy, the app asks.
+  1 NM plus the reported accuracy, the app asks. “Start” needs an active
+  voyage and a fresh fix (at most 15 s); it is refused on land (at the shore
+  with water within 1.5 NM it is allowed), outside the own chart where no
+  coastline is known, and farther than 5 NM plus the reported accuracy from
+  the yacht’s last position in the voyage, before the first leg from the
+  departure port.
 
 ### Backup navigation (SailPilot)
 
